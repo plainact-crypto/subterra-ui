@@ -1,4 +1,4 @@
-# SUBTERRA v2.5 — Deterministic XYZ geometry
+# SUBTERRA v2.6 — Adaptive field survey and deterministic XYZ geometry
 
 SUBTERRA is a browser-local, deterministic survey workspace for provisional gravity sewer sectors. Start with Total Station XYZ for visible covers, then record typed evidence, manual detail XYZ and attributable review records. The technical director has withheld operational baseline approval. See the [pinned TASK 00 audit](docs/TASK_00_BASELINE_AUDIT.md) and [development status](docs/DEVELOPMENT_STATUS.md).
 
@@ -27,6 +27,10 @@ The direct gravity-span solver permits unmatched ports and disconnected hypothes
 
 Open **Geometry & Depth** and select an enumerated candidate. Record internal invert, internal or external crown, centreline and ground as distinct XYZ references. Ground comes from co-located observations, an explicitly documented local cover tie, or a selected linear profile or terrain model. To inspect a straight, constant-gradient hypothesis, select it explicitly. The workspace shows plan, longitudinal section, and a rotatable 3D view with discrete observation markers and dashed conditional geometry. Use **Freeze Geometry Assessment** before project export to preserve the versioned result and its evidence. [TASK 02 specification and verification](docs/TASK_02_GEOMETRY_DEPTH.md)
 
+## Field survey checklist
+
+Open **Field Survey Checklist** and select an asset, opening or network candidate. R0–R3 group acquisition work from visible covers and control to conditional documentary or instrument-assisted evidence. Existing eligible observations close tasks. Use **Record disposition** to document unknown, inaccessible or inapplicable observations, and preserve the reason when access is limited. The complete 430-field catalog is searchable, and its versioned implementation mapping can be exported. [TASK 03 workflow and verification](docs/TASK_03_ADAPTIVE_CHECKLIST.md)
+
 ## NCSF retrospective demo
 
 The pinned fixtures contain 87 synthetic cover records derived from historical GIS manholes. There are 38 historical cover elevations and 49 simulated fills. The original historical vertical datum is unconfirmed and fixture-generation implementation is unavailable. The digest-pinned demo uses an explicitly synthetic UTM 17N working frame. Pen, CCTV, sonde, and QA observations in the fixture are fictional.
@@ -52,12 +56,15 @@ node --check v2-geometry.js
 node --check v2-geometry-view.js
 node --check v2-engine.js
 node --check v2-app.js
+node --check v2-checklist.js
+node --check v2-checklist-view.js
 node tests/test-v2.js
 node tests/test-ncsf-ui.js
 node tests/test-task-00a.js
 node tests/test-task-00b.js
 node tests/test-task-01.js
 node tests/test-task-02.js
+node tests/test-task-03.js
 ```
 
 CI uses Node.js 22. See the [master execution plan](docs/MASTER_EXECUTION_PLAN.md), [engineering decisions](docs/ENGINEERING_DECISIONS.md), and [defect register](docs/DEFECT_REGISTER.md).

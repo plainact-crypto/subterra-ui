@@ -128,4 +128,8 @@ The Technical Director subsequently approved TASK 01 at `2e367350077a58e301e2193
 
 ## TASK 02 — Deterministic 3D Geometry, Depth and Longitudinal Profile Engine
 
-TASK 02 is on `task-02-geometry-depth`, stacked on the approved TASK 01 branch. The [TASK 02 report](TASK_02_GEOMETRY_DEPTH.md) captures the formulas, physical reference model, actual test results, browser evidence and prospective UNDP pilot protocol. TASK 03 and execution of the pilot require separate authorization. Operational engineering approval and TRL 4 remain withheld.
+TASK 02 is on `task-02-geometry-depth`, stacked on the approved TASK 01 branch. The Technical Director approved `cfa2bf8c6ed208d0417c054baff5ed08240deb50` within its deterministic software scope. The [TASK 02 report](TASK_02_GEOMETRY_DEPTH.md) captures the formulas, physical reference model, actual test results, browser evidence and prospective UNDP pilot protocol.
+
+## TASK 03 — Adaptive Field Survey Checklist
+
+TASK 03 is on `task-03-adaptive-checklist`, stacked on the approved TASK 02 branch. The [TASK 03 report](TASK_03_ADAPTIVE_CHECKLIST.md) records catalog coverage, conditional acquisition, disposition and capture controls, the acceptance outputs, and Chromium screenshots. TASK 04 and pilot execution require separate authorization. Operational engineering approval and TRL 4 remain withheld.

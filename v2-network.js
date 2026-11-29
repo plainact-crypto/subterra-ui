@@ -51,9 +51,11 @@ const knownText=v=>{
  const value=I.text(v).toUpperCase();
  return ["","UNKNOWN","UNVERIFIED","UNSPECIFIED","N/A","NA","NONE","NULL","-","?"].includes(value)?null:value;
 };
-function compareAttributes(a,b,dimension,units){
- const av=dimension(a.opening),bv=dimension(b.opening),value=av==null||bv==null?null:av===bv?"MATCH":"DIFFERENT";
- return {...feature(value,units,{sources:[a.opening,b.opening],calculated:true,conflict:value==="DIFFERENT",
+function compareAttributes(a,b,kind,dimension,units){
+ const current=root.SubterraV2.openingAttribute,first=current(a.opening,kind),second=current(b.opening,kind);
+ const av=dimension(first),bv=dimension(second),comparable=kind!=="DIAMETER"||first.diameterBasis===second.diameterBasis;
+ const value=av==null||bv==null||!comparable?null:av===bv?"MATCH":"DIFFERENT";
+ return {...feature(value,units,{sources:[first,second],calculated:true,conflict:value==="DIFFERENT",
   assumptions:["Exact agreement on recorded attributes. Compatibility is unresolved when either value is unknown."]}),recordedValues:[av,bv]};
 }
 const diameter=o=>num(o.diameterMm)&&o.diameterMm>0?o.diameterMm:null;
@@ -175,8 +177,8 @@ function makeCandidate(p,first,second,fromPort,toPort,shared,context){
   chordGrade:feature(grade==null?null:round(grade,2),"%",{points:[invA,invB].filter(Boolean),calculated:true,conflict:fall!=null&&fall<=0,
    assumptions:["Signed fall divided by horizontal invert chord length. Flow and connectivity remain unresolved."]}),
   openingDirectionFrom:direction(fromPort,north),openingDirectionTo:direction(toPort,north),
-  material:portBased?compareAttributes(fromPort,toPort,o=>knownText(o.material),"relation"):feature(null,"relation"),
-  diameter:portBased?compareAttributes(fromPort,toPort,diameter,"relation"):feature(null,"relation"),
+  material:portBased?compareAttributes(fromPort,toPort,"MATERIAL",o=>knownText(o.material),"relation"):feature(null,"relation"),
+  diameter:portBased?compareAttributes(fromPort,toPort,"DIAMETER",diameter,"relation"):feature(null,"relation"),
   openingRoles:feature(roles,"role",{sources:portBased?[fromPort.opening,toPort.opening]:[],conflict:roleConflict}),
   openingConditions:feature(condition,"condition",{sources:portBased?[fromPort.opening,toPort.opening]:[]}),
   continuity:feature(null,"review status"),

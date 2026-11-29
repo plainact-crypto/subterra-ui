@@ -187,7 +187,8 @@ function trianglePoint(a,b,c,q){
  return {z:finite(a.z+u*(b.z-a.z)+v*(c.z-a.z)),interior:u>EPS&&v>EPS&&w>EPS};
 }
 function surfaceModel(ctx,config,from,to){
- const ground=sorted([...ctx.index.values()].filter(p=>p.pointDefinition==="GROUND_SURFACE_POINT"&&admissible(p)),p=>p.observationId);
+ const points=[...ctx.index.values()];
+ const ground=sorted(root.SubterraSurvey.activePoints(points.filter(p=>p.pointDefinition==="GROUND_SURFACE_POINT"&&admissible(p)),points),p=>p.observationId);
  const tied=config.covers.map(({id,ref})=>{
   const point=ctx.index.get(id);
   if(point?.pointDefinition!=="COVER_CENTER"||!admissible(point))throw Error("A local ground tie must reference a compatible observed cover");

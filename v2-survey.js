@@ -154,6 +154,25 @@ function evaluated(p,obs,asset,definition,duplicates){
   calculationStatus:reasons.length?"QUARANTINED":"METRIC_COMPATIBLE",calculationIssues:reasons};
 }
 const component=(definition,openingId=null)=>openingId?JSON.stringify(["OPENING",openingId,definition]):definition;
+function validCorrection(point,records){
+ const correction=point.checklistCorrection;
+ if(!text(point.evidenceRef)||!text(correction?.reason)||!Array.isArray(correction?.supersedes)||
+    !correction.supersedes.length||new Set(correction.supersedes).size!==correction.supersedes.length||
+    !Number.isSafeInteger(point.captureRevision)||point.kind==="PIPE_TRACE_POINT")return false;
+ return correction.supersedes.every(id=>{
+  const matches=records.filter(other=>other.observationId===id),prior=matches[0];
+  return matches.length===1&&text(id)&&id!==point.observationId&&prior.projectId===point.projectId&&
+   prior.assetId===point.assetId&&prior.openingId===point.openingId&&prior.pointDefinition===point.pointDefinition&&
+   (prior.captureRevision??0)<point.captureRevision&&
+   (point.pointDefinition!=="GROUND_SURFACE_POINT"||prior.raw?.x===point.raw?.x&&prior.raw?.y===point.raw?.y);
+ });
+}
+function activePoints(records,history=records){
+ if(!records.some(point=>point.checklistCorrection))return records;
+ const retired=new Set(records.filter(point=>point.normalized&&["FIELD_OBSERVED","SIMULATED"].includes(point.sourceClass)&&
+  point.checklistCorrection&&validCorrection(point,history)).flatMap(point=>point.checklistCorrection.supersedes));
+ return records.filter(point=>!retired.has(point.observationId));
+}
 const emptyUncertainty=()=>({horizontal:null,vertical:null,covariance:null,groupId:null});
 function legacy(p,record,assetId,definition,primary=null){
  const openingId=record.openingId??null;
@@ -195,5 +214,5 @@ function summary(p){
   quarantined:points.filter(pt=>!pt.normalized).map(pt=>({observationId:pt.observationId??null,reasons:pt.calculationIssues}))};
 }
 root.SubterraSurvey=Object.freeze({VERSION,REGISTRY,AXES,HORIZONTAL,VERTICAL,POINTS,OPENING_POINTS,start,addFrame,documentBenchmark,
- frame,identity,component,observation,prepare,legacy,covarianceValid,summary,isUtcTime:time});
+ frame,identity,component,observation,prepare,legacy,covarianceValid,summary,isUtcTime:time,validCorrection,activePoints});
 })(window);

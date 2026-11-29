@@ -1,14 +1,14 @@
 /* SUBTERRA v2 browser survey workspace. */
 (() => {
   "use strict";
-  const E=window.SubterraV2,I=window.SubterraIntegrity,S=window.SubterraSurvey,N=window.SubterraNetwork,STORE="subterra_v2_survey_first";
+  const E=window.SubterraV2,I=window.SubterraIntegrity,S=window.SubterraSurvey,N=window.SubterraNetwork,C=window.SubterraChecklist,STORE="subterra_v2_survey_first";
   const NCSF={
     projectId:"NCSF-87-MH-PIPE56-SIM-V21",pair:["NCSF-MH-42","NCSF-MH-45"],stage:3,
     bundleHash:"eb5dbdccd7f5ed6947c8b38f9ed8832e6d3df8b21622ad9b817b78e4596470fc",
     holdoutHash:"0b126d0b6c6e9c024e4ced7f7ae24c9d1391995a7acfaf17228450f4fcf306ab"
   };
   const el=document.getElementById("app");
-  const state={p:null,catalog:[],tab:"survey",filter:"",section:"ALL",lastError:null,mapScope:"sector",demoBundle:null,historicalComparison:null,network:null,candidateId:null,networkLimits:{},
+  const state={p:null,catalog:null,checklistMode:"focused",checklistOpen:null,tab:"survey",filter:"",section:"ALL",lastError:null,mapScope:"sector",demoBundle:null,historicalComparison:null,network:null,candidateId:null,networkLimits:{},
     geometry:null,geometryConfig:null,geometryForm:{},geometrySnapshotId:null,geometryYaw:35,geometryTilt:24};
   const safe=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const n=(v,d=2)=>Number.isFinite(v)?Number(v).toFixed(d):"—";
@@ -33,7 +33,7 @@
     if(p){p.textContent=state.lastError;p.hidden=false;}
   }
   function update(p,message,snapshot=null){
-    if(state.p?.id!==p.id){state.networkLimits={};state.candidateId=null;state.geometryForm={};}
+    if(state.p?.id!==p.id){state.networkLimits={};state.candidateId=null;state.geometryForm={};state.checklistOpen=null;state.checklistMode="focused";}
     state.p=p;
     state.network=null;
     state.geometry=snapshot?.result??null;state.geometryConfig=null;state.geometrySnapshotId=snapshot?.id??null;
@@ -44,17 +44,6 @@
     else if(message)notify(message);
   }
   const allVisible=p=>p?.manholes?.length||0;
-  function sections(){
-    const s=[...new Set(state.catalog.map(x=>x.section))];
-    return [["ALL","All 430 fields"],...s.map(x=>[x,x])];
-  }
-  function catalogRows(){
-    let list=state.catalog;
-    if(state.section!=="ALL")list=list.filter(f=>f.section===state.section);
-    const q=state.filter.trim().toLowerCase();
-    if(q)list=list.filter(f=>(f.id+" "+f.key+" "+f.description+" "+f.scope).toLowerCase().includes(q));
-    return list;
-  }
   async function simulationBundle(){
     if(state.demoBundle)return state.demoBundle;
     const res=await fetch("data/demo/NCSF_87_MH_Pipe56_Four_Rounds.json?v=2.1",{cache:"no-store"});
@@ -325,24 +314,19 @@
       '<h3>Connection and trace evidence</h3>'+ev+reconciliation+(r.survey.quarantined.length?'<p class="caution">Coordinate quarantine contains observations excluded from geometry. Review their reasons in Total Station.</p>':'')+
       '<p class="caution">Collect trace XYZ before documenting its review. The review links a named reviewer and supporting record to the submitted data. Field source and reviewer identities are user-declared. Independent verification is unestablished.</p>'+
       '<h3>Evidence review and revocation</h3>'+quick+reviewLog+
-      '<div class="next-footer"><button class="btn btn-primary" data-action="next-round">Recalculate and Save Verification Round</button><button class="btn secondary" data-tab="catalog">Open Complete 430-Field Checklist</button></div></div>';
+      '<div class="next-footer"><button class="btn btn-primary" data-action="next-round">Recalculate and Save Verification Round</button><button class="btn secondary" data-tab="catalog">Open Field Survey Checklist</button></div></div>';
   }
+  const checklistSelection=p=>p.checklist?.selection??(p.manholes.length?{assetId:p.manholes[0].id}:{});
+  const checklistContext=p=>({...checklistSelection(p),search:state.networkLimits});
   function catalogTab(p){
-    const list=catalogRows(),view=list.slice(0,60);
-    const options=view.map(f=>[f.id,f.id+" · "+f.key]);
-    const saved=p.fieldValues.slice(-12).reverse().map(r=>'<tr><td>'+safe(r.fid)+'</td><td>'+safe(r.scope)+'</td><td>'+safe(r.value)+'</td></tr>').join("");
-    return '<div class="block"><div class="step">03 · FULL FIELD DATA DICTIONARY</div><h2>Complete 430-Field Checklist</h2>'+
-      '<p class="muted">All 430 atomic fields from the supplied engineering checklist are available. Repeat opening fields for each opening and keep attributes separate from XYZ coordinates. Missing is never zero.</p>'+
-      dataForm("filter",'<div class="form-grid">'+field("Search field ID, description or name",txt("query","e.g. invert / OPN-020",false,state.filter))+
-      field("Section",select("section",sections().map(([a,b])=>[a,b])))+'</div>','Filter Fields')+
-      '<div class="table-scroll catalog-table"><table><thead><tr><th>ID</th><th>Field / measurement</th><th>Scope</th><th>Type</th><th>Rule</th></tr></thead><tbody>'+
-      view.map(f=>'<tr><td>'+safe(f.id)+'</td><td><strong>'+safe(f.key)+'</strong><small>'+safe(f.description)+'</small></td><td>'+safe(f.scope)+'</td><td>'+safe(f.type)+' · '+safe(f.unit)+'</td><td>'+safe(f.requirement)+'</td></tr>').join("")+
-      '</tbody></table></div><p class="muted">Showing '+view.length+' of '+list.length+' matching fields. Filter to locate any of the 430.</p>'+
-      (options.length?dataForm("catalog",'<div class="form-grid">'+field("Catalog field",select("fieldId",options))+
-      field("Associated asset / scope",select("scope",[["PROJECT","Project"],[p.pair.join("|"),"Active sector"],...p.manholes.map(m=>[m.id,m.id]),...p.manholes.flatMap(m=>m.openings.map(o=>[m.id+"|"+o.id,m.id+" / "+o.id]))]))+
-      field("Value / observation",txt("value","Recorded value or UNKNOWN"))+sourceField()+
-      field("Source reference",txt("evidenceRef","Record ID (optional)",false))+'</div>','Record Checklist Field'):"")+
-      '<h3>Latest field observations</h3><div class="table-scroll"><table><thead><tr><th>Field</th><th>Scope</th><th>Value</th></tr></thead><tbody>'+saved+'</tbody></table></div></div>';
+    const view=window.SubterraChecklistView,T={safe,field,txt,number,select,form:dataForm,sourceField,xyzFields,observationFields,human};
+    if(state.checklistMode==="full")return view.catalog(p,state.catalog,{query:state.filter,section:state.section},T);
+    return view.focused(p,checklistSelection(p),reportNetwork(p),C.assess(p,checklistContext(p)),state.checklistOpen,T);
+  }
+  function downloadJson(name,value,indent=0){
+    const a=document.createElement("a"),blob=new Blob([JSON.stringify(value,null,indent)],{type:"application/json"});
+    a.href=URL.createObjectURL(blob);a.download=name;
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   }
   function roundsTab(p,r){
     const rows=p.rounds.slice().reverse().map(x=>
@@ -444,7 +428,8 @@
        '</td><td>'+safe(human(feature.conflictStatus))+
        '<small>'+safe([...feature.observationIds,...feature.evidenceRefs,...feature.assumptions].join(" · "))+'</small></td></tr>').join("")+
       '</tbody></table></div>'+(candidate.features.trace.conflictStatus==="UNRESOLVED_CONFLICT"?'<p class="caution">Trace reconciliation required. Measurements remain separate from the connector.</p>':'')+
-      '<button type="button" class="btn secondary" data-action="inspect-network-sector">Open This Sector for Field Verification</button>':"";
+      '<button type="button" class="btn secondary" data-action="inspect-network-sector">Open This Sector for Field Verification</button> '+
+      '<button type="button" class="btn secondary" data-action="checklist-candidate">Open Checklist for Candidate</button>':"";
     const archived=p.networkAssessments??[];
     const history=archived.length?'<h3>Frozen network assessments</h3><ul>'+archived.map(snapshot=>'<li>'+safe(snapshot.id)+' · '+
       snapshot.result.candidates.length+' candidates · '+safe(human(snapshot.result.search.status))+' · '+snapshot.result.changes.length+' candidate changes'+
@@ -507,7 +492,7 @@
       (state.geometry?window.SubterraGeometryView.render(state.geometry,state.geometryYaw,state.geometryTilt):"")+'</div>';
   }
   function main(p,r){
-    const networkMode=state.tab==="network",geometryMode=state.tab==="geometry";
+    const networkMode=state.tab==="network",geometryMode=state.tab==="geometry",checklistMode=state.tab==="catalog";
     const network=networkMode||geometryMode?reportNetwork(p):null;
     const candidate=network?.candidates.find(c=>c.id===state.candidateId)??null;
     const mapProject=candidate?{...p,pair:[candidate.from.assetId,candidate.to.assetId]}:p;
@@ -527,23 +512,23 @@
       '<button class="btn secondary" data-action="export">Export JSON</button>'+
       '<label class="file-control">Import v2 JSON<input type="file" id="importProject" accept=".json,application/json"/></label></div></header>'+
       simBanner+
-      '<div class="workspace"><div class="confidence-wrapper">'+(networkMode||geometryMode?
+      '<div class="workspace'+(checklistMode?' workspace-checklist':'')+'"><div class="confidence-wrapper">'+(networkMode||geometryMode?
         '<aside class="confidence-col"><div class="panel-head">NETWORK INVENTORY</div><p>'+network.assets.length+
         ' surveyed assets · '+network.ports.length+' recorded ports</p><p class="technical-note">Initial candidates remain provisional until supported by attributable evidence.</p></aside>':
         dashboard(p,r))+'</div>'+
-      '<main class="workspace-main">'+(geometryMode?"":'<div class="map-panel"><div class="map-title"><strong>'+(networkMode?'NETWORK CANDIDATE':'RECONSTRUCTED ROUTE')+'</strong>'+
+      '<main class="workspace-main">'+(geometryMode||checklistMode?"":'<div class="map-panel"><div class="map-title"><strong>'+(networkMode?'NETWORK CANDIDATE':'RECONSTRUCTED ROUTE')+'</strong>'+
       '<span>'+safe(networkMode?"Provisional inspection":status)+'</span>'+mapToggle+'</div>'+mapSvg(mapProject,r,candidate,networkMode)+
       (networkMode?'':'<div class="map-legend"><span><i style="background:'+color(r.score)+'"></i>One active route · score '+
       (r.score===null?"—":n(r.score,1))+'</span><span>'+safe(r.status.replaceAll("_"," "))+'</span></div>')+'</div>')+
       '<div class="tabs"><button data-tab="survey" class="'+(state.tab==="survey"?"active":"")+'">1 · Total Station</button>'+
       '<button data-tab="verify" class="'+(state.tab==="verify"?"active":"")+'">2 · Field Verification</button>'+
-      '<button data-tab="catalog" class="'+(state.tab==="catalog"?"active":"")+'">3 · 430-Field Checklist</button>'+
+      '<button data-tab="catalog" class="'+(state.tab==="catalog"?"active":"")+'">3 · Field Survey Checklist</button>'+
       '<button data-tab="rounds" class="'+(state.tab==="rounds"?"active":"")+'">4 · Rounds</button>'+
       '<button data-tab="network" class="'+(networkMode?"active":"")+'">5 · Network</button>'+
       '<button data-tab="geometry" class="'+(geometryMode?"active":"")+'">6 · Geometry &amp; Depth</button></div>'+
       (geometryMode?geometryTab(p,network):networkMode?networkTab(p,network,candidate):state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
       state.tab==="catalog"?catalogTab(p):state.tab==="rounds"?roundsTab(p,r):surveyTab(p,r))+
-      '<footer class="application-footer">SUBTERRA v2.5 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
+      '<footer class="application-footer">SUBTERRA v2.6 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
       '<aside class="tasks-wrapper">'+(networkMode||geometryMode?'':tasks(p,r))+'</aside></div>';
   }
   function render(){
@@ -602,7 +587,27 @@
     }
     if(name==="review"){update(E.reviewEvidence(p,data),"Evidence decision recorded.");return;}
     if(name==="filter"){state.filter=String(data.query||"");state.section=String(data.section||"ALL");render();return;}
-    if(name==="catalog"){update(E.field(p,data.scope,data.fieldId,data.value,data),"Checklist observation recorded.");return;}
+    if(name==="checklist-scope"){
+      state.checklistOpen=null;update(C.setSelection(p,JSON.parse(data.selection)));return;
+    }
+    if(name==="checklist-methods"){
+      update(C.setMethods(p,Object.keys(C.METHODS).filter(method=>data["method_"+method]==="on")),"Available methods recorded.");return;
+    }
+    if(name==="checklist-disposition"){
+      const next=C.setDecision(p,checklistContext(p),data.taskId,data.disposition,data.reason);
+      state.checklistOpen=null;update(next,"Checklist disposition recorded.");return;
+    }
+    if(name==="checklist-capture"){
+      const raw=parseNums(observationFromForm(data),["diameterM","wallM","diameterMm"]);
+      const next=C.capture(p,checklistContext(p),data.taskId,{...raw,directSpan:data.directSpan==="yes",
+        sourceOnly:data.sourceOnly==="true",confirm:data.confirm==="on"});
+      const kind=JSON.parse(data.taskId)[0];
+      if(!["TRACE","OPENING_INVENTORY"].includes(kind)||data.confirm==="on")state.checklistOpen=null;
+      update(next,"Checklist record saved. Current assessments will use eligible evidence.");return;
+    }
+    if(name==="checklist-description"){
+      update(C.saveDescriptive(p,data.fieldId,JSON.parse(data.scope),data),"Descriptive note recorded.");return;
+    }
   }
   document.addEventListener("submit",e=>{
     const form=e.target.closest("form[data-form]");if(!form)return;
@@ -611,9 +616,36 @@
   });
   document.addEventListener("click",e=>{
     const target=e.target.closest("[data-tab],[data-action]");if(!target)return;
-    if(target.dataset.tab){state.tab=target.dataset.tab;render();return;}
+    if(target.dataset.tab){
+      state.tab=target.dataset.tab;
+      if(state.tab==="catalog")state.checklistMode="focused";
+      render();return;
+    }
     const action=target.dataset.action,p=state.p;
     try{
+      if(action==="checklist-item"){
+        const {item:id,mode}=target.dataset;
+        state.checklistOpen=state.checklistOpen?.id===id&&state.checklistOpen.mode===mode?null:{id,mode};
+        render();return;
+      }
+      if(action==="checklist-candidate"){
+        const selected=reportNetwork(p).candidates.find(candidate=>candidate.id===state.candidateId);
+        if(!selected)throw Error("Select a current network candidate");
+        state.tab="catalog";state.checklistMode="focused";state.checklistOpen=null;
+        update(C.setSelection(p,{candidateId:selected.id}));return;
+      }
+      if(action==="checklist-clear"){
+        state.checklistOpen=null;update(C.clearDecision(p,target.dataset.item),"Checklist disposition cleared.");return;
+      }
+      if(action==="checklist-full"||action==="checklist-focused"||action==="checklist-catalog-ref"){
+        state.checklistMode=action==="checklist-focused"?"focused":"full";
+        state.filter=action==="checklist-catalog-ref"?target.dataset.id:"";
+        state.section="ALL";render();return;
+      }
+      if(action==="checklist-download-mapping"){
+        if(!state.catalog)throw Error("The catalog mapping is unavailable");
+        downloadJson("SUBTERRA_Catalog_Implementation_v1.json",state.catalog,2);return;
+      }
       if(action==="load-ncsf-demo"){void loadSimulationStage(0,!!p).catch(err=>notify(err.message||String(err)));return;}
       if(action==="demo-next"){
         if(!p?.demo?.synthetic)throw Error("No synthetic demonstration project is active");
@@ -684,9 +716,7 @@
       }
       if(action==="export"){
         if(!p)return;
-        const a=document.createElement("a"),blob=new Blob([JSON.stringify(p)],{type:"application/json"});
-        a.href=URL.createObjectURL(blob);a.download="SUBTERRA_v2_"+p.name.replace(/[^a-z0-9_-]+/gi,"_").slice(0,32)+".json";
-        a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return;
+        downloadJson("SUBTERRA_v2_"+p.name.replace(/[^a-z0-9_-]+/gi,"_").slice(0,32)+".json",p);return;
       }
     }catch(err){notify(err.message||String(err));}
   });
@@ -729,9 +759,9 @@
     try{
       const res=await fetch("data/field-catalog-v2.json?v=2.0",{cache:"no-store"});
       if(!res.ok)throw Error("Checklist could not be loaded: HTTP "+res.status);
-      const cat=await res.json();
-      if(cat.count!==430||!Array.isArray(cat.fields)||cat.fields.length!==430)throw Error("Incomplete field dictionary");
-      state.catalog=cat.fields;
+      const bytes=await res.text();
+      if(I.hashText(bytes)!==C.CATALOG_HASH)throw Error("Field catalog digest differs from the versioned implementation mapping");
+      state.catalog=C.mapping(JSON.parse(bytes));
     }catch(err){state.lastError=String(err.message||err);}
     const directDemo=/(?:[?&])demo=ncsf(?:&|$)/i.test(window.location?.search||"");
     if(directDemo&&!state.p?.demo?.synthetic){

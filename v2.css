@@ -171,3 +171,28 @@ td small{display:block;color:#8a9ba9;line-height:1.5;margin-top:3px}
 .legend-nominal{color:#2764a2}.legend-surface{color:#28784e}.legend-crown{color:#00787c}
 .legend-external{color:#913c23}.legend-axis{color:#775299}
 .geometry-result td small{display:block;color:#39576a;white-space:normal}
+
+/* TASK 03 focused field checklist */
+.workspace.workspace-checklist{grid-template-columns:minmax(0,1fr);max-width:1260px;margin-inline:auto}
+.workspace-checklist .confidence-wrapper,.workspace-checklist .tasks-wrapper{display:none}
+.checklist-toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.checklist-toolbar .form-panel{flex:1;min-width:250px;margin:0}
+.checklist-overview,.checklist-controls,.checklist-refs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.checklist-overview span{padding:5px 10px;border-radius:6px;border:1px solid var(--stroke);background:#f1f7fa;font-size:13px}
+.checklist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.checklist-card{background:#f8fbfc;border:1px solid var(--stroke);border-left:4px solid #809fb1;border-radius:9px;padding:14px;min-width:0}
+.checklist-card header{display:flex;align-items:start;justify-content:space-between;gap:8px}
+.checklist-card h4{margin:3px 0;color:#15384b;font-size:16px}
+.checklist-card header small{color:#3c657b}
+.checklist-card p,.checklist-card li{overflow-wrap:anywhere}
+.checklist-card[data-checklist-state=REQUIRED_NOW]{border-left-color:#175c97}
+.checklist-card[data-checklist-state=COMPLETED]{border-left-color:#34764e}
+.checklist-card[data-checklist-state=CONFLICTING]{border-left-color:#a05223;background:#fff8ee}
+.checklist-card[data-checklist-state=NOT_ACCESSIBLE]{border-left-color:#875b36}
+.checklist-state{border-radius:5px;padding:4px 7px;background:#e7f0f6;font-weight:700;color:#234c63;font-size:12px;white-space:nowrap}
+.checklist-card[data-checklist-state=COMPLETED] .checklist-state{background:#e3f1e7;color:#2b623f}
+.checklist-card[data-checklist-state=CONFLICTING] .checklist-state,.checklist-card[data-checklist-state=NOT_ACCESSIBLE] .checklist-state{background:#fae9d5;color:#6b401d}
+.checklist-ref{border:1px solid #c9dbe5;background:#fff;border-radius:4px;color:#194d71;font:12px ui-monospace,monospace;padding:3px 5px;cursor:pointer}
+.checklist-reason,.checklist-target{border-left:3px solid #8babbe;padding:6px 8px;background:#eef5fa}
+.checklist-methods fieldset{display:flex;flex-wrap:wrap;gap:7px 16px;border:1px solid var(--stroke);margin-bottom:10px}
+.checklist-card:has(form){grid-column:1/-1}
