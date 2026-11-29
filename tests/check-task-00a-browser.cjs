@@ -298,6 +298,76 @@ async function run(){
   assert.deepEqual(errors,[]);
   console.log('PASS AT-02-27 — Chromium verified plan, section, rotatable 3D, assumptions, unknowns and frozen JSON replay');
 
+  await page.setViewportSize({width:1440,height:980});
+  await button(page,'3 · Field Survey Checklist').click();
+  await page.getByRole('heading',{name:'Field Survey Checklist',exact:true}).waitFor();
+  assert.ok(await page.locator('[data-checklist-kind]').count()<12);
+  const selection=JSON.stringify({candidateId:portCandidate});
+  await fill('checklist-scope',{selection});
+  await button(page,'Apply Checklist Target').click();
+  const task=(kind,asset)=>page.locator('[data-checklist-kind="'+kind+'"]').filter(asset?{
+   has:page.getByText(asset,{exact:true})}:{});
+  const opening=task('OPENING_CENTER','A / P');
+  assert.equal(await opening.getAttribute('data-checklist-state'),'REQUIRED_NOW');
+  await opening.getByRole('button',{name:'Open capture',exact:true}).click();
+  await fill('checklist-capture',{x:'0.2',y:'0.2',z:'100.3',sourceFrameChoice:primary,
+   sourceClass:'SIMULATED',evidenceRef:'SYNTHETIC-CHECKLIST-OPENING'});
+  await button(page,'Record Checklist XYZ').click();
+  await opening.locator('.checklist-state').getByText('Completed',{exact:true}).waitFor();
+  assert.equal(await opening.getByRole('button',{name:'Open capture',exact:true}).count(),0);
+  const chamber=task('CHAMBER_CENTER','A');
+  await chamber.getByRole('button',{name:'Record disposition',exact:true}).click();
+  await fill('checklist-disposition',{disposition:'NOT_ACCESSIBLE',reason:'Synthetic case: no safe non-entry line of sight'});
+  await button(page,'Save Checklist Disposition').click();
+  await chamber.locator('.checklist-state').getByText('Not accessible',{exact:true}).waitFor();
+  assert.equal(await chamber.getByRole('button',{name:'Open capture',exact:true}).count(),0);
+  const invert=task('PIPE_INVERT','B / P');
+  await invert.getByRole('button',{name:'Record a correction',exact:true}).click();
+  await fill('checklist-capture',{x:'3',y:'4',z:'99',sourceFrameChoice:primary,sourceClass:'SIMULATED',
+   evidenceRef:'SYNTHETIC-CHECKLIST-INVERT',correctionReason:'Analytical recheck of the internal invert reference'});
+  await button(page,'Record Corrected XYZ').click();
+  await invert.locator('.checklist-state').getByText('Completed',{exact:true}).waitFor();
+  const fresh=await page.evaluate(([key,id])=>window.SubterraV2.assessNetwork(JSON.parse(localStorage.getItem(key))).candidates.find(c=>c.id===id),
+   [key,portCandidate]);
+  assert.equal(fresh.features.chordGrade.value,20);
+  assert.equal(fresh.physicalContinuity,'UNVERIFIED');
+  assert.equal(await task('TRACE').getByRole('button',{name:'Open capture',exact:true}).count(),0);
+  await page.getByText('Declare available advanced methods',{exact:true}).click();
+  await page.locator('[name=method_SONDE]').check();
+  await button(page,'Save Available Methods').click();
+  assert.equal(await task('TRACE').getAttribute('data-checklist-state'),'CONDITIONAL');
+  await task('TRACE').getByRole('button',{name:'Open capture',exact:true}).waitFor();
+  if(process.env.SUBTERRA_CHECKLIST_SCREENSHOTS){
+   const out=process.env.SUBTERRA_CHECKLIST_SCREENSHOTS;
+   await fs.mkdir(out,{recursive:true});
+   await button(page,'3 · Field Survey Checklist').click();
+   await page.evaluate(()=>window.scrollTo(0,0));
+   await page.screenshot({path:path.join(out,'task-03-focused-checklist.png')});
+   await page.locator('[data-round=R1]').screenshot({path:path.join(out,'task-03-capture-and-access.png')});
+  }
+  await button(page,'Search the complete catalog').click();
+  assert.equal(await page.locator('.catalog-table tbody tr').count(),430);
+  await fill('filter',{query:'OPN-020'});
+  await button(page,'Filter Fields').click();
+  assert.equal(await page.locator('.catalog-table tbody tr').count(),1);
+  const mappingDownload=page.waitForEvent('download');
+  await button(page,'Download implementation mapping').click();
+  const implementation=JSON.parse(await fs.readFile(await (await mappingDownload).path(),'utf8'));
+  assert.equal(implementation.fields.length,430);
+  assert.equal(implementation.schema,'subterra-catalog-implementation/1');
+  await button(page,'Back to focused checklist').click();
+  const surveyDownload=page.waitForEvent('download');
+  await button(page,'Export JSON').click();
+  const checklistJson=await fs.readFile(await (await surveyDownload).path());
+  await page.locator('#importProject').setInputFiles({name:'checklist.json',mimeType:'application/json',buffer:checklistJson});
+  await page.getByText('SUBTERRA v2 project imported',{exact:true}).waitFor();
+  await button(page,'3 · Field Survey Checklist').click();
+  await chamber.locator('.checklist-state').getByText('Not accessible',{exact:true}).waitFor();
+  assert.equal(await page.locator('[data-form=checklist-scope] select').inputValue(),selection);
+  assert.deepEqual((await stored(page)).geometryAssessments[0],frozenGeometry);
+  assert.deepEqual(errors,[]);
+  console.log('PASS AT-03-15 — Chromium verified scoped adaptation, XYZ capture, safe disposition, candidate reassessment, catalog and JSON replay');
+
  }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));

@@ -97,6 +97,26 @@ function addOpening(p,mhId,raw){
 function inventory(p,mhId,state){
  return {...p,manholes:p.manholes.map(x=>x.id===mhId?{...x,inventoryComplete:state===true&&x.openings.length>0}:x),accepted:null};
 }
+function openingAttribute(opening,kind){
+ return opening.attributeObservations?.findLast(record=>record.kind===kind)??opening;
+}
+function addOpeningAttribute(p,assetId,openingId,kind,raw){
+ const target=p.manholes.find(m=>m.id===assetId)?.openings.find(o=>o.id===openingId);
+ const evidenceRef=nonempty(raw.evidenceRef),material=nonempty(raw.material),diameterMm=raw.diameterMm;
+ if(!target||!evidenceRef||!["FIELD_OBSERVED","SIMULATED"].includes(raw.sourceClass)||
+    !(kind==="MATERIAL"&&material&&!["UNKNOWN","N/A","NA","-","?","UNVERIFIED","UNSPECIFIED","NONE","NULL"].includes(material.toUpperCase())||
+      kind==="DIAMETER"&&num(diameterMm)&&diameterMm>0))
+  throw Error("Provide a valid scoped opening attribute and attributable source");
+ const previous=openingAttribute(target,kind);
+ if(kind==="MATERIAL"&&nonempty(previous.material).toUpperCase()===material.toUpperCase()||
+    kind==="DIAMETER"&&previous.diameterBasis==="DOCUMENTED_NOMINAL"&&previous.diameterMm===diameterMm)
+  throw Error("This opening attribute is already recorded");
+ const record={observationId:id(),assetId,openingId,kind,...recordClass(raw),evidenceRef,
+  ...(kind==="MATERIAL"?{material}:{diameterMm,diameterBasis:"DOCUMENTED_NOMINAL"}),
+  ...(nonempty(raw.correctionReason)?{correctionReason:nonempty(raw.correctionReason)}:{})};
+ const opening={...target,attributeObservations:[...(target.attributeObservations??[]),record]};
+ return changed(p,{manholes:p.manholes.map(m=>m.id===assetId?{...m,openings:m.openings.map(o=>o.id===openingId?opening:o)}:m)});
+}
 function addPoint(p,r){
  const m=p.manholes.find(x=>x.id===r.manholeId),k=String(r.kind||""),o=String(r.openingId||"");
  if(!m||!S.POINTS.includes(k)||["COVER_CENTER","CONTROL_POINT"].includes(k))throw Error("Select known manhole and point type");
@@ -106,11 +126,17 @@ function addPoint(p,r){
  if(!trace){
   const prior=p.points.filter(pt=>pt.mhId===rec.mhId&&pt.kind===rec.kind&&pt.openingId===rec.openingId);
   rec.captureRevision=1+prior.reduce((max,pt)=>Number.isSafeInteger(pt.captureRevision)?Math.max(max,pt.captureRevision):max,0);
+  if(r.checklistCorrection){
+   const {reason,supersedes}=r.checklistCorrection;
+   rec.checklistCorrection={reason:nonempty(reason),supersedes:Array.isArray(supersedes)?[...new Set(supersedes)].sort(I.order):[]};
+   if(!S.validCorrection(rec,p.points))throw Error("Correction must cite an attributable prior record for the same physical point");
+  }
  }
  if(trace){
   const source=p.evidence.find(e=>e.id===r.evidenceSourceId);
   if(!source||!activeSector(p)||source.sectorId!==activeSector(p)||!p.pair.includes(m.id)||!Object.hasOwn(TRACE_METHODS,source.type)
-   ||TRACE_METHODS[source.type]!==rec.method||source.sourceClass!==rec.sourceClass||o&&!m.openings.some(opening=>opening.id===o))
+   ||TRACE_METHODS[source.type]!==rec.method||source.sourceClass!==rec.sourceClass||
+   (source.openingIds&&source.openingIds[p.pair.indexOf(m.id)]!==o)||o&&!m.openings.some(opening=>opening.id===o))
    throw Error("Trace requires a matching evidence source, method and active sector");
   const sequence=r.sequence===""||r.sequence==null?null:Number(r.sequence);
   const chainageM=r.chainageM===""||r.chainageM==null?null:Number(r.chainageM);
@@ -136,6 +162,11 @@ function evidence(p,r){
  if(!sectorId||!type||!ref)throw Error("Select pair and evidence type/reference");
  const source={id:id(),projectId:p.id,sectorId,type,ref,originatorId:nonempty(r.originatorId)||null,...recordClass(r),at:new Date().toISOString()};
  if(Object.hasOwn(TRACE_METHODS,type)){
+  if(nonempty(r.fromOpeningId)||nonempty(r.toOpeningId)){
+   source.openingIds=[nonempty(r.fromOpeningId),nonempty(r.toOpeningId)];
+   if(!p.pair.every((asset,i)=>p.manholes.find(m=>m.id===asset)?.openings.some(o=>o.id===source.openingIds[i])))
+    throw Error("Scoped trace requires both exact sector openings");
+  }
   if(nonempty(r.sampledPolylineRef))source.sampledPolylineRef=nonempty(r.sampledPolylineRef);
   const width=r.halfWidthM;
   if(width!=null&&width!==""){
@@ -217,6 +248,7 @@ function traceAssessment(p,sources,qA,vec,length){
   const manhole=p.manholes.find(man=>man.id===pt.mhId);
   if(!source||!Object.hasOwn(TRACE_METHODS,source.type)||pt.projectId!==p.id||pt.sectorId!==activeSector(p)||!p.pair.includes(pt.mhId)
    ||!manhole||pt.openingId&&!manhole.openings.some(opening=>opening.id===pt.openingId)
+   ||source.openingIds&&source.openingIds[p.pair.indexOf(pt.mhId)]!==pt.openingId
    ||!nonempty(pt.id)||counts.get(pt.id)!==1||!pt.normalized||!position||pt.method!==TRACE_METHODS[source.type]||pt.sourceClass!==source.sourceClass){
    quarantined.push({id:pt.id??null,reason:"INVALID_OR_UNLINKED"});continue;
   }
@@ -263,7 +295,7 @@ function traceAssessment(p,sources,qA,vec,length){
 }
 const revision=point=>Number.isSafeInteger(point.captureRevision)&&point.captureRevision>0?point.captureRevision:0;
 function getPoint(p,m,k,o){
- const matches=p.points.filter(pt=>pt.normalized&&pt.mhId===m.id&&pt.kind===k&&(!o||pt.openingId===o));
+ const matches=S.activePoints(p.points.filter(pt=>pt.normalized&&pt.mhId===m.id&&pt.kind===k&&(!o||pt.openingId===o)),p.points);
  if(matches.length<=1)return matches[0]??null;
  const latestRevision=Math.max(...matches.map(revision));
  const latest=latestRevision?matches.filter(pt=>revision(pt)===latestRevision):matches;
@@ -408,6 +440,17 @@ function importProject(raw){
  const p=S.prepare(I.normalize(raw));
  if(new Set(p.manholes.map(m=>m.id.toLowerCase())).size!==p.manholes.length)throw Error("Duplicate manhole identity");
  if(p.manholes.some(m=>new Set(m.openings.map(o=>o.id)).size!==m.openings.length))throw Error("Duplicate opening identity");
+ if(p.checklist!==undefined)root.SubterraChecklist.validate(p);
+ for(const manhole of p.manholes)for(const opening of manhole.openings){
+  const attributes=opening.attributeObservations;
+  if(attributes===undefined)continue;
+  if(!Array.isArray(attributes)||new Set(attributes.map(r=>r.observationId)).size!==attributes.length||attributes.some(r=>
+    !nonempty(r.observationId)||r.assetId!==manhole.id||r.openingId!==opening.id||!nonempty(r.evidenceRef)||
+    !["FIELD_OBSERVED","SIMULATED"].includes(r.sourceClass)||
+    !(r.kind==="MATERIAL"&&nonempty(r.material)||r.kind==="DIAMETER"&&num(r.diameterMm)&&r.diameterMm>0&&r.diameterBasis==="DOCUMENTED_NOMINAL")))
+   throw Error("Invalid scoped opening attribute history");
+ }
+ if(p.points.some(pt=>pt.checklistCorrection&&!S.validCorrection(pt,p.points)))throw Error("Invalid checklist point correction");
  const ids=new Set();
  const legacyRoundStatuses=[];
  for(const round of p.rounds){
@@ -555,9 +598,9 @@ function selfTest(){
  if(I.hash(replaySnapshot(frozen))!==frozen.outputHash)throw Error("Snapshot replay failed");
  return {initial:initial.score,simulationFlag:initial.simulationFlag,immutable:true};
 }
-root.SubterraV2={W,VERSIONS,TRACE_METHODS,project,addManhole,setSurfaceSurveyComplete,setPair,addOpening,inventory,addPoint,
+root.SubterraV2={W,VERSIONS,TRACE_METHODS,project,addManhole,setSurfaceSurveyComplete,setPair,addOpening,openingAttribute,addOpeningAttribute,inventory,addPoint,
  field,evidence,reviewEvidence,assess,nextRound,accept,selfTest,importProject,importSimulationStage,replaySnapshot,snapshotStatus,inputHash,
- activeSector,registerFrame,documentBenchmark,addControl,reconcileReference,assessNetwork,saveNetworkAssessment,replayNetworkAssessment,networkSnapshotStatus};
+ activeSector,registerFrame,documentBenchmark,addControl,reconcileReference,assessNetwork,saveNetworkAssessment,replayNetworkAssessment,networkSnapshotStatus,effectiveReviews};
 root.SubterraV2.assessGeometry=assessGeometry;
 root.SubterraV2.saveGeometryAssessment=saveGeometryAssessment;
 root.SubterraV2.geometryResult=geometryResult;

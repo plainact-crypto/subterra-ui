@@ -23,7 +23,7 @@ const fetch=async url=>{
  requests.push(url);
  return {ok:true,json:async()=>catalog,text:async()=>{
   const file=url.split("?")[0];
-  assert.ok([bundlePath,holdoutPath].includes(file));
+  assert.ok([bundlePath,holdoutPath,"data/field-catalog-v2.json"].includes(file));
   return fs.readFileSync(path.join(root,file),"utf8");
  }};
 };
@@ -35,6 +35,7 @@ new Function("window",fs.readFileSync(path.join(root,"v2-survey.js"),"utf8"))(wi
 new Function("window",fs.readFileSync(path.join(root,"v2-network.js"),"utf8"))(window);
 const code=fs.readFileSync(path.join(root,"v2-engine.js"),"utf8");
 new Function("window",code)(window);
+new Function("window",fs.readFileSync(path.join(root,"v2-checklist.js"),"utf8"))(window);
 const app=fs.readFileSync(path.join(root,"v2-app.js"),"utf8");
 new Function("window","document","localStorage","fetch","FormData","Blob","URL","setTimeout",app)
  (window,document,localStorage,fetch,FormData,Blob,URL,setTimeout);

@@ -76,7 +76,9 @@ function normalize(project){
   return classify(record,migration&&knownSimulation);
  }
  const manholes=project.manholes.map(man=>({
-  ...observation(man),openings:man.openings.map(observation),...(man.cover?{cover:observation(man.cover)}:{})
+  ...observation(man),openings:man.openings.map(opening=>({...observation(opening),
+   ...(Array.isArray(opening.attributeObservations)?{attributeObservations:opening.attributeObservations.map(observation)}:{})})),
+  ...(man.cover?{cover:observation(man.cover)}:{})
  }));
  const points=project.points.map(observation);
  const fieldValues=project.fieldValues.map(observation);
@@ -85,7 +87,9 @@ function normalize(project){
  const evidenceReviews=project.evidenceReviews??[];
  if(!Array.isArray(evidenceReviews))throw Error("Invalid evidence review ledger");
  return {...project,provenanceSchemaVersion:VERSION,simulationDeclared:knownSimulation,
-  simulationFlag:knownSimulation||[...manholes,...manholes.flatMap(man=>[...(man.cover?[man.cover]:[]),...man.openings]),...points,...fieldValues,...evidence,...(survey?.controls??[])].some(record=>record.sourceClass==="SIMULATED"),
+  simulationFlag:knownSimulation||[...manholes,...manholes.flatMap(man=>[...(man.cover?[man.cover]:[]),...man.openings,
+   ...man.openings.flatMap(o=>Array.isArray(o.attributeObservations)?o.attributeObservations.filter(Boolean):[])]),
+   ...points,...fieldValues,...evidence,...(survey?.controls??[])].some(record=>record.sourceClass==="SIMULATED"),
   manholes,points,fieldValues,evidence,evidenceReviews:evidenceReviews.map(unauthenticated),survey};
 }
 const metadataKeys=new Set(["at","observedAt","createdAt","updatedAt"]);
