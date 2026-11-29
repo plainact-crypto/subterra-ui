@@ -1,37 +1,82 @@
 /* SUBTERRA v2 deterministic XYZ survey engine — no AI, no historical seeding. */
 (function(root){
 "use strict";
-const I=root.SubterraIntegrity;
-const VERSIONS=Object.freeze({schemaVersion:"subterra-snapshot/1",engineVersion:"2.2.1",rubricVersion:"subterra-coverage/3",configurationVersion:"subterra-evidence-integrity/2"});
+const I=root.SubterraIntegrity,S=root.SubterraSurvey;
+const VERSIONS=Object.freeze({schemaVersion:"subterra-snapshot/1",engineVersion:"2.3.0",rubricVersion:"subterra-coverage/3",configurationVersion:"subterra-survey/1"});
 const PREVIOUS_VERSIONS={schemaVersion:"subterra-snapshot/1",engineVersion:"2.2.0",rubricVersion:"subterra-coverage/2",configurationVersion:"subterra-evidence-integrity/1"};
+const ACCEPTED_00A_VERSIONS={schemaVersion:"subterra-snapshot/1",engineVersion:"2.2.1",rubricVersion:"subterra-coverage/3",configurationVersion:"subterra-evidence-integrity/2"};
 const matchesVersion=(round,versions)=>Object.keys(versions).every(key=>round[key]===versions[key]);
 const TRACE_METHODS=Object.freeze({SONDE_TRACE:"SONDE",EM_TRACE:"EM",CCTV_TRACE:"CCTV",GPR_TRACE:"GPR"});
-const W=Object.freeze([["control","Survey control",8],["centers","Chamber positions",10],["inventory","All openings",10],["ports","Opening XYZ",15],["inverts","Invert XYZ / gravity",12],["attributes","Pipe attributes",6],["channels","Channel XYZ",5],["continuity","Connection evidence",12],["trace","Buried trace evidence",12],["constraints","Spatial constraints",4],["qa","Documented technical QA",6]].map(Object.freeze));
-const num=n=>typeof n==="number"&&Number.isFinite(n),round=n=>Math.round(n*10)/10,copy=o=>JSON.parse(JSON.stringify(o)),id=()=>Math.random().toString(36).slice(2,12);
+const W=Object.freeze([["control","Provisional survey input coverage",8],["centers","Chamber positions",10],["inventory","All openings",10],["ports","Opening XYZ",15],["inverts","Invert XYZ / gravity",12],["attributes","Pipe attributes",6],["channels","Channel XYZ",5],["continuity","Connection evidence",12],["trace","Buried trace evidence",12],["constraints","Spatial constraints",4],["qa","Documented technical QA",6]].map(Object.freeze));
+const num=n=>typeof n==="number"&&Number.isFinite(n),round=(n,digits=1)=>Math.abs(n)>Number.MAX_SAFE_INTEGER/10**digits?n:Math.round(n*10**digits)/10**digits,copy=o=>JSON.parse(JSON.stringify(o)),id=()=>Math.random().toString(36).slice(2,12);
 const note="Score is a verification-coverage index / 100, NOT the probability that the hidden pipe is in the displayed location.";
-const validPt=p=>p&&num(p.x)&&num(p.y)&&num(p.z);
-const validSigma=n=>num(n)&&n>0&&n<=5;
-const changed=(p,patch)=>I.normalize({...p,...patch,accepted:null});
+const changed=(p,patch)=>S.prepare(I.normalize({...p,...patch,accepted:null}));
 const recordClass=raw=>({sourceClass:I.captureSourceClass(raw),verificationStatus:"UNREVIEWED",identityAuthentication:"UNAUTHENTICATED"});
 const activeSector=p=>I.sectorId(p.id,p.pair);
 const nonempty=I.text;
 const majorFieldSource=c=>c==="FIELD_OBSERVED"||c==="SIMULATED";
 function project(x){
- const name=(x.name||"").trim(),crs=(x.crs||"").trim(),datum=(x.verticalDatum||"").trim();
- if(!name||!crs||!datum)throw Error("Name, projected CRS and vertical datum required");
+ const name=nonempty(x.name);
+ if(!name)throw Error("Project name is required");
+ const survey=S.start(x.frame??{});
  const targetXY=Number(x.targetXY),targetZ=Number(x.targetZ);
  if(!num(targetXY)||!num(targetZ)||targetXY<=0||targetZ<=0||targetXY>3||targetZ>3)
    throw Error("Project-specific horizontal and vertical survey precision targets required");
- return I.normalize({schema:"subterra-v2",provenanceSchemaVersion:I.VERSION,id:id(),name,network:x.network==="storm"?"storm":"sanitary",simulationDeclared:x.simulationDeclared===true,
- control:{method:"TOTAL_STATION",crs,verticalDatum:datum,instrumentId:x.instrumentId||"",surveyor:x.surveyor||"",targetXY,targetZ},
- manholes:[],points:[],fieldValues:[],evidence:[],evidenceReviews:[],pair:[],rounds:[],accepted:null,surfaceSurveyComplete:false});
+ return S.prepare(I.normalize({schema:"subterra-v2",provenanceSchemaVersion:I.VERSION,id:id(),name,network:x.network==="storm"?"storm":"sanitary",
+ simulationDeclared:x.simulationDeclared===true||survey.frames[0].simulation,survey,
+ control:{method:"TOTAL_STATION",instrumentId:x.instrumentId||"",surveyor:x.surveyor||"",targetXY,targetZ},
+ manholes:[],points:[],fieldValues:[],evidence:[],evidenceReviews:[],pair:[],rounds:[],accepted:null,surfaceSurveyComplete:false}));
+}
+function registerFrame(p,raw){
+ const survey=p.survey?S.addFrame(p.survey,raw):S.start(raw);
+ return changed(p,{survey,simulationDeclared:p.simulationDeclared||survey.frames.find(f=>f.id===survey.primaryFrameId).simulation});
+}
+function documentBenchmark(p,frameId,ref){
+ if(!p.survey)throw Error("Declare a survey frame first");
+ return changed(p,{survey:S.documentBenchmark(p.survey,frameId,ref)});
+}
+function uniqueObservationId(p,candidate){
+ const observationId=nonempty(candidate)||id();
+ if(!observationId||[...p.manholes.map(m=>m.cover),...p.points,...(p.survey?.controls??[])].some(obs=>obs?.observationId===observationId))
+  throw Error("Unique observation ID required");
+ return observationId;
+}
+function capture(p,raw,assetId,pointDefinition,openingId=null){
+ const options={id:uniqueObservationId(p,raw.observationId),assetId,componentId:S.component(pointDefinition,openingId),openingId,
+  pointDefinition,method:nonempty(raw.method)||null,tag:recordClass(raw)};
+ return S.observation(p,raw,options);
 }
 function addManhole(p,m){
- const name=String(m.id||"").trim(),sxy=Number(m.sigmaXY),sz=Number(m.sigmaZ);
+ const name=nonempty(m.id);
  if(!name||p.manholes.some(x=>x.id.toLowerCase()===name.toLowerCase()))throw Error("Unique manhole ID required");
- if(!validPt(m)||!num(sxy)||!num(sz)||sxy<=0||sz<=0||sxy>5||sz>5)throw Error("Total Station X,Y,Z and positive precision values required");
- return changed(p,{manholes:[...p.manholes,{id:name,x:m.x,y:m.y,z:m.z,sigmaXY:sxy,sigmaZ:sz,method:nonempty(m.method)||null,
-  ...recordClass(m),evidenceRef:nonempty(m.evidenceRef)||null,pointDefinition:"COVER_CENTER",openings:[],inventoryComplete:false}],surfaceSurveyComplete:false});
+ const cover=capture(p,m,name,"COVER_CENTER");
+ return changed(p,{manholes:[...p.manholes,{id:name,cover,sourceClass:cover.sourceClass,openings:[],inventoryComplete:false}],surfaceSurveyComplete:false});
+}
+function addControl(p,raw){
+ if(!p.survey)throw Error("Declare a survey frame first");
+ const controlPointId=nonempty(raw.controlPointId),benchmarkId=nonempty(raw.benchmarkId);
+ if(!controlPointId||!benchmarkId)throw Error("A control point and benchmark ID are required");
+ const record={...capture(p,raw,controlPointId,"CONTROL_POINT"),controlPointId,benchmarkId,
+  instrumentRef:nonempty(raw.instrumentRef)||null,observerRef:nonempty(raw.observerRef)||null,
+  calibrationRef:nonempty(raw.calibrationRef)||null,sessionRef:nonempty(raw.sessionRef)||null};
+ return changed(p,{survey:{...p.survey,controls:[...p.survey.controls,record]}});
+}
+function reconcileReference(p,observationId,details){
+ const ref=nonempty(details.ref);
+ if(!ref||!p.survey?.frames.some(f=>f.id===details.sourceFrame?.id&&f.version===details.sourceFrame?.version)||
+  details.horizontalUnit!=="m"||details.verticalUnit!=="m")
+  throw Error("Provide an identified source frame, metre units and a reconciliation document reference");
+ let applied=false;
+ const update=obs=>{
+  if(obs?.observationId!==observationId)return obs;
+  if(obs.sourceFrame||obs.raw.horizontalUnit!=null||obs.raw.verticalUnit!=null)
+   throw Error("This form reconciles legacy observations of unknown reference only");
+  applied=true;
+  return {...obs,referenceReconciliation:{ref,sourceFrame:details.sourceFrame,horizontalUnit:"m",verticalUnit:"m"}};
+ };
+ const manholes=p.manholes.map(m=>({...m,cover:update(m.cover)})),points=p.points.map(update);
+ if(!applied)throw Error("Observation ID not found");
+ return changed(p,{manholes,points});
 }
 function setSurfaceSurveyComplete(p,complete){
  if(complete&&p.manholes.length<2)throw Error("Total Station survey requires at least two manholes");
@@ -54,17 +99,10 @@ function inventory(p,mhId,state){
 }
 function addPoint(p,r){
  const m=p.manholes.find(x=>x.id===r.manholeId),k=String(r.kind||""),o=String(r.openingId||"");
- const kinds=["CHAMBER_CENTER","OPENING_CENTER","PIPE_INVERT","CHANNEL_POINT","BENCH_POINT","STEP_POINT","PIPE_TRACE_POINT","OTHER_POINT"];
- if(!m||!kinds.includes(k))throw Error("Select known manhole and point type");
- if(["OPENING_CENTER","PIPE_INVERT","CHANNEL_POINT"].includes(k)&&!m.openings.some(t=>t.id===o))throw Error("Select a registered opening for this point");
- const sxy=Number(r.sigmaXY),sz=Number(r.sigmaZ);
- if(!validPt(r)||!num(sxy)||!num(sz)||sxy<=0||sz<=0||sxy>5||sz>5)throw Error("XYZ and positive sigma XY/Z required");
- const method=nonempty(r.method)||null, trace=k==="PIPE_TRACE_POINT";
- const observationId=id();
- if(!observationId||p.points.some(point=>point.id===observationId))throw Error("Could not allocate a unique observation ID. Retry capture.");
- const rec={id:observationId,mhId:m.id,openingId:o||null,kind:k,x:r.x,y:r.y,z:r.z,sigmaXY:sxy,sigmaZ:sz,
-  method,evidenceRef:nonempty(r.evidenceRef)||null,crs:r.crs||p.control.crs,
-  verticalDatum:r.verticalDatum||p.control.verticalDatum,...recordClass(r),observedAt:new Date().toISOString()};
+ if(!m||!S.POINTS.includes(k)||["COVER_CENTER","CONTROL_POINT"].includes(k))throw Error("Select known manhole and point type");
+ if((o||S.OPENING_POINTS.includes(k))&&!m.openings.some(t=>t.id===o))throw Error("Select a registered opening for this point");
+ const trace=k==="PIPE_TRACE_POINT";
+ const rec={...capture(p,r,m.id,k,o||null),mhId:m.id,kind:k};
  if(!trace){
   const prior=p.points.filter(pt=>pt.mhId===rec.mhId&&pt.kind===rec.kind&&pt.openingId===rec.openingId);
   rec.captureRevision=1+prior.reduce((max,pt)=>Number.isSafeInteger(pt.captureRevision)?Math.max(max,pt.captureRevision):max,0);
@@ -72,13 +110,12 @@ function addPoint(p,r){
  if(trace){
   const source=p.evidence.find(e=>e.id===r.evidenceSourceId);
   if(!source||!activeSector(p)||source.sectorId!==activeSector(p)||!p.pair.includes(m.id)||!Object.hasOwn(TRACE_METHODS,source.type)
-   ||TRACE_METHODS[source.type]!==method||source.sourceClass!==rec.sourceClass||o&&!m.openings.some(opening=>opening.id===o))
+   ||TRACE_METHODS[source.type]!==rec.method||source.sourceClass!==rec.sourceClass||o&&!m.openings.some(opening=>opening.id===o))
    throw Error("Trace requires a matching evidence source, method and active sector");
   const sequence=r.sequence===""||r.sequence==null?null:Number(r.sequence);
   const chainageM=r.chainageM===""||r.chainageM==null?null:Number(r.chainageM);
   if(!(Number.isSafeInteger(sequence)&&sequence>=0)&&!(num(chainageM)&&chainageM>=0))
    throw Error("Trace requires a non-negative sequence or chainage");
-  if(rec.crs!==p.control.crs||rec.verticalDatum!==p.control.verticalDatum)throw Error("Trace coordinate reference and vertical datum must match the sector");
   Object.assign(rec,{projectId:p.id,sectorId:activeSector(p),evidenceSourceId:source.id,sequence,chainageM});
  }
  return changed(p,{points:[...p.points,rec]});
@@ -146,8 +183,7 @@ function traceAssessment(p,sources,qA,vec,length){
   const manhole=p.manholes.find(man=>man.id===pt.mhId);
   if(!source||!Object.hasOwn(TRACE_METHODS,source.type)||pt.projectId!==p.id||pt.sectorId!==activeSector(p)||!p.pair.includes(pt.mhId)
    ||!manhole||pt.openingId&&!manhole.openings.some(opening=>opening.id===pt.openingId)
-   ||!nonempty(pt.id)||counts.get(pt.id)!==1||!validPt(pt)||!validSigma(pt.sigmaXY)||!validSigma(pt.sigmaZ)||!position
-   ||pt.crs!==p.control.crs||pt.verticalDatum!==p.control.verticalDatum||pt.method!==TRACE_METHODS[source.type]||pt.sourceClass!==source.sourceClass){
+   ||!nonempty(pt.id)||counts.get(pt.id)!==1||!pt.normalized||!position||pt.method!==TRACE_METHODS[source.type]||pt.sourceClass!==source.sourceClass){
    quarantined.push({id:pt.id??null,reason:"INVALID_OR_UNLINKED"});continue;
   }
   if(!groups.has(source))groups.set(source,[]);
@@ -158,7 +194,7 @@ function traceAssessment(p,sources,qA,vec,length){
   points.sort((a,b)=>a.position[1]-b.position[1]||I.order(a.pt.id,b.pt.id));
   const coordinateCounts=new Map(),positionCounts=new Map();
   for(const {pt,position} of points){
-   const key=I.canonical([pt.x,pt.y,pt.z]);
+   const key=I.canonical([pt.normalized.x,pt.normalized.y,pt.normalized.z]);
    coordinateCounts.set(key,(coordinateCounts.get(key)||0)+1);
    positionCounts.set(position[1],(positionCounts.get(position[1])||0)+1);
   }
@@ -167,11 +203,11 @@ function traceAssessment(p,sources,qA,vec,length){
   const comparableOrder=points.every(x=>x.position[0]===points[0].position[0]);
   let reviewedCount=0,previousStation=null;
   for(const {pt,position} of points){
-   const key=I.canonical([pt.x,pt.y,pt.z]);
+   const key=I.canonical([pt.normalized.x,pt.normalized.y,pt.normalized.z]);
    if(coordinateCounts.get(key)!==1||comparableOrder&&positionCounts.get(position[1])!==1){
     quarantined.push({id:pt.id,reason:"DUPLICATE_TRACE_OBSERVATION"});continue;
    }
-   const {station,reasons}=chordPosition(pt,qA,vec,length,source.halfWidthM);
+   const {station,reasons}=chordPosition(pt.normalized,qA,vec,length,source.halfWidthM);
    if(!comparableOrder)reasons.push("ACQUISITION_ORDER_UNRESOLVED");
    if(comparableOrder&&previousStation!==null&&station!==null&&station<previousStation)
     reasons.push("ACQUISITION_ORDER_DISAGREES_WITH_PREDICTION");
@@ -180,7 +216,7 @@ function traceAssessment(p,sources,qA,vec,length){
    if(reasons.length&&fieldEvidence)reconciliationRequired=true;
    if(reviewed&&!reasons.length)reviewedCount++;
    retainedObservations.push({
-    observationId:pt.id,evidenceSourceId:source.id,x:pt.x,y:pt.y,z:pt.z,sourceClass:pt.sourceClass,
+    observationId:pt.id,evidenceSourceId:source.id,x:pt.normalized.x,y:pt.normalized.y,z:pt.normalized.z,sourceClass:pt.sourceClass,
     verificationStatus:reviewed?"DOCUMENTED_TECHNICAL_REVIEW":"UNREVIEWED",identityAuthentication:"UNAUTHENTICATED",
     predictionStatus:reasons.length?"RECONCILIATION_REQUIRED":"CONSISTENT_WITH_PREDICTION",reasons
    });
@@ -193,7 +229,7 @@ function traceAssessment(p,sources,qA,vec,length){
 }
 const revision=point=>Number.isSafeInteger(point.captureRevision)&&point.captureRevision>0?point.captureRevision:0;
 function getPoint(p,m,k,o){
- const matches=p.points.filter(pt=>pt.mhId===m.id&&pt.kind===k&&(!o||pt.openingId===o));
+ const matches=p.points.filter(pt=>pt.normalized&&pt.mhId===m.id&&pt.kind===k&&(!o||pt.openingId===o));
  if(matches.length<=1)return matches[0]??null;
  const latestRevision=Math.max(...matches.map(revision));
  const latest=latestRevision?matches.filter(pt=>revision(pt)===latestRevision):matches;
@@ -204,15 +240,20 @@ function getPoint(p,m,k,o){
  return atTime.length===1?atTime[0]:null;
 }
 function assessNormalized(p){
+ const survey=S.summary(p);
+ const coordinateWarnings=[];
+ if(!survey.frame)coordinateWarnings.push("Survey frame declaration and source reconciliation are required for metric geometry.");
+ if(survey.quarantined.length)coordinateWarnings.push("Observations quarantined for coordinate, reference or uncertainty integrity: "+survey.quarantined.length+".");
  const pair=p.pair||[],a=p.manholes.find(m=>m.id===pair[0]),b=p.manholes.find(m=>m.id===pair[1]);
- if(!a||!b||!validPt(a)||!validPt(b)||a.id===b.id||!p.surfaceSurveyComplete)return {schema:"subterra-assessment/v3",calculationStatus:"AWAITING_INPUT",verificationStatus:"UNVERIFIED",simulationFlag:p.simulationFlag,status:"AWAITING_SURVEY",score:null,route:null,completeness:null,factors:[],warnings:[],
+ if(!a||!b||!a.cover.normalized||!b.cover.normalized||a.id===b.id||!p.surfaceSurveyComplete)return {schema:"subterra-assessment/v4",survey,calculationStatus:"AWAITING_INPUT",verificationStatus:"UNVERIFIED",simulationFlag:p.simulationFlag,status:"AWAITING_SURVEY",score:null,route:null,completeness:null,factors:[],warnings:coordinateWarnings,
   tasks:[{key:"survey",label:"Total Station XYZ for at least two visible manholes",priority:100,method:"TOTAL_STATION"}],meaning:note};
  const outlets=a.openings.filter(x=>x.role==="OUTLET"),inlets=b.openings.filter(x=>x.role==="INLET");
  const opA=outlets.length===1?outlets[0]:null,opB=inlets.length===1?inlets[0]:null;
  const centerA=getPoint(p,a,"CHAMBER_CENTER"),centerB=getPoint(p,b,"CHAMBER_CENTER");
  const pA=opA?getPoint(p,a,"OPENING_CENTER",opA.id):null,pB=opB?getPoint(p,b,"OPENING_CENTER",opB.id):null;
  const invA=opA?getPoint(p,a,"PIPE_INVERT",opA.id):null,invB=opB?getPoint(p,b,"PIPE_INVERT",opB.id):null;
- const qA=pA||a,qB=pB||b;
+ const anchorA=invA||pA||a.cover,anchorB=invB||pB||b.cover;
+ const qA=anchorA.normalized,qB=anchorB.normalized;
  const sectorId=activeSector(p);
  const scopedSources=p.evidence.filter(x=>x.projectId===p.id&&x.sectorId===sectorId&&nonempty(x.id)&&nonempty(x.ref)
   &&p.evidence.filter(y=>y.id===x.id).length===1);
@@ -221,25 +262,32 @@ function assessNormalized(p){
  const reviewed=type=>qualifyingSources.some(x=>x.type===type&&effectiveReviews(p,x).length);
  const continuity=!!opA&&!!opB&&qualifyingSources.some(x=>x.type==="CCTV_CONTINUITY"
   &&x.openingIds?.length===2&&x.openingIds[0]===opA.id&&x.openingIds[1]===opB.id&&effectiveReviews(p,x).length);
- const vec=[qB.x-qA.x,qB.y-qA.y],length=Math.hypot(...vec);
+ const vec=[qB.x-qA.x,qB.y-qA.y],rawLength=Math.hypot(...vec);
+ const length=num(rawLength)?rawLength:null;
  const trace=traceAssessment(p,sources,qA,vec,length);
  // Reviewed trace points are separate evidence, with no interpolation of unobserved buried geometry.
- const routeGeom=[{x:qA.x,y:qA.y,z:invA?.z??null},{x:qB.x,y:qB.y,z:invB?.z??null}];
- const dz=invA&&invB?invA.z-invB.z:null,conflict=num(dz)&&dz<=0;
+ const vertex=(anchor,invert)=>({
+  x:anchor.normalized.x,y:anchor.normalized.y,z:invert?anchor.normalized.z:null,
+  definition:anchor.pointDefinition,formula:invert?"IDENTITY_INVERT_XYZ":"PLAN_XY_WITH_UNKNOWN_BURIED_Z",
+  observationIds:[anchor.observationId],frame:anchor.normalized.frame,observationUncertainty:anchor.uncertainty,geometryStatus:"CONNECTOR_ENDPOINT"
+ });
+ const routeGeom=[vertex(anchorA,invA),vertex(anchorB,invB)];
+ const dz=invA&&invB?invA.normalized.z-invB.normalized.z:null,conflict=num(dz)&&dz<=0;
+ const grade=dz>0&&length>0?100*(dz/length):null;
  const knownMaterial=m=>nonempty(m).toUpperCase();
  const material=knownMaterial(opA?.material);
  const match=majorFieldSource(opA?.sourceClass)&&majorFieldSource(opB?.sourceClass)
   &&material&&!["UNKNOWN","UNVERIFIED","UNSPECIFIED","N/A","NA","NONE","NULL","-","?"].includes(material)
   &&num(opA.diameterMm)&&opA.diameterMm>0&&opA.diameterMm===opB.diameterMm&&material===knownMaterial(opB.material);
- const hasChan=[a,b].every(m=>p.points.some(pt=>pt.mhId===m.id&&pt.kind==="CHANNEL_POINT"));
+ const hasChan=[a,b].every(m=>p.points.some(pt=>pt.normalized&&pt.mhId===m.id&&pt.kind==="CHANNEL_POINT"));
  const quality=(sigma,target)=>num(sigma)&&sigma>0&&num(target)&&target>0?Math.min(1,target/sigma):0;
- const qxy=quality(Math.max(a.sigmaXY,b.sigmaXY),p.control.targetXY);
- const qz=quality(Math.max(a.sigmaZ,b.sigmaZ),p.control.targetZ);
- const scores={control:p.control.method==="TOTAL_STATION"&&p.control.crs&&p.control.verticalDatum&&[a,b].every(m=>m.method==="TOTAL_STATION"&&majorFieldSource(m.sourceClass))?4+2*qxy+2*qz:0,
+ const coverQuality=(key,target)=>Math.min(...[a,b].map(m=>quality(m.cover.uncertainty[key]?.value,target)));
+ const qxy=coverQuality("horizontal",p.control.targetXY),qz=coverQuality("vertical",p.control.targetZ);
+ const scores={control:p.control.method==="TOTAL_STATION"&&[a,b].every(m=>m.cover.method==="TOTAL_STATION"&&majorFieldSource(m.cover.sourceClass))?4+2*qxy+2*qz:0,
    centers:6+(centerA?2:0)+(centerB?2:0),
    inventory:(a.inventoryComplete?5:0)+(b.inventoryComplete?5:0),
-   ports:(pA?7.5*quality(pA.sigmaXY,p.control.targetXY):0)+(pB?7.5*quality(pB.sigmaXY,p.control.targetXY):0),
-   inverts:invA&&invB&&!conflict?6*quality(invA.sigmaZ,p.control.targetZ)+6*quality(invB.sigmaZ,p.control.targetZ):invA||invB?2:0,
+   ports:(pA?7.5*quality(pA.uncertainty.horizontal?.value,p.control.targetXY):0)+(pB?7.5*quality(pB.uncertainty.horizontal?.value,p.control.targetXY):0),
+   inverts:invA&&invB&&!conflict?6*quality(invA.uncertainty.vertical?.value,p.control.targetZ)+6*quality(invB.uncertainty.vertical?.value,p.control.targetZ):invA||invB?2:0,
    attributes:match?6:0,channels:hasChan?5:0,continuity:continuity?12:0,
    trace:trace.coverage?12:0,constraints:reviewed("SPATIAL_CONSTRAINTS")?4:0,qa:reviewed("TECHNICAL_QA")?6:0};
  const factors=W.map(([k,label,max])=>({key:k,label,max,score:scores[k]}));
@@ -258,10 +306,12 @@ function assessNormalized(p){
  ].filter(x=>scores[x[0]]<W.find(t=>t[0]===x[0])[2])
  .map(x=>({key:x[0],label:x[1],method:x[2],maxMissing:round(W.find(y=>y[0]===x[0])[2]-scores[x[0]]),priority:round(x[3]/x[4])}))
  .sort((a,b)=>b.priority-a.priority||I.order(a.key,b.key));
- const warnings=[];
+ const warnings=[...coordinateWarnings];
  if(outlets.length>1||inlets.length>1)warnings.push("Multiple candidate openings require engineering selection.");
- if(!pA||!pB)warnings.push("Unmeasured opening XYZ: displayed route uses manhole cover positions where necessary");
+ if([anchorA,anchorB].some(anchor=>anchor.pointDefinition==="COVER_CENTER"))warnings.push("The nominal connector uses cover XY where compatible opening or invert observations are unavailable.");
  if(!invA||!invB)warnings.push("Pipe invert Z UNKNOWN; surveyed cover Z is NOT invert Z");
+ if(length===0)warnings.push("Coincident XY endpoints have no directional bearing.");
+ if(length===null)warnings.push("The endpoint differences exceed the supported numeric range.");
  if(conflict)warnings.push("Non-positive gravity fall — check assumed flow direction / vertical datum");
  warnings.push(continuity?"Continuity has documented technical review. Independent verification is unestablished."
   :"Physical continuity of the selected openings is unverified.");
@@ -269,22 +319,23 @@ function assessNormalized(p){
  if(trace.reconciliationRequired)warnings.push("Trace observations require reconciliation with the predicted chord. Trace coverage is withheld.");
  if(trace.quarantined.length)warnings.push("Trace observations quarantined: "+trace.quarantined.length);
  if(p.simulationFlag)warnings.push("Project contains simulated evidence.");
- if([a,b,pA,pB,invA,invB].some(rec=>rec?.sourceClass==="UNKNOWN_SOURCE"||rec?.sourceClass==="HISTORICAL_RECORD"))
+ if([a.cover,b.cover,pA,pB,invA,invB].some(rec=>rec?.sourceClass==="UNKNOWN_SOURCE"||rec?.sourceClass==="HISTORICAL_RECORD"))
   warnings.push("Historical or unknown-source coordinates are provisional inputs.");
  const status=conflict?"CONFLICT":"PROVISIONAL_ENDPOINT_CONNECTOR";
  const completeCount=[a.inventoryComplete,b.inventoryComplete,!!centerA,!!centerB,!!pA,!!pB,!!invA,!!invB,!!opA,!!opB].filter(Boolean).length;
- return {schema:"subterra-assessment/v3",calculationStatus:"CALCULATED_HYPOTHESIS",verificationStatus:"UNVERIFIED_ALIGNMENT",identityAuthentication:"UNAUTHENTICATED",sectorId,status,score,completeness:round(completeCount*10),factors,tasks,warnings,meaning:note,
-  route:{geometry:routeGeom,lengthM:round(length*100)/100,bearingDeg:round((Math.atan2(vec[0],vec[1])*180/Math.PI+360)%360),
-   gradePercent:num(dz)&&dz>0&&length>0?round(1000*dz/length)/10:null,invertFromZ:invA?.z??null,invertToZ:invB?.z??null,
-   xyInputSigmaM:round(1000*Math.hypot(qA.sigmaXY||a.sigmaXY,qB.sigmaXY||b.sigmaXY))/1000,
-   hiddenAlignmentUnquantified:true,sourceId:a.id,targetId:b.id,endpointDefinitions:[pA?"OPENING_CENTER":"COVER_CENTER",pB?"OPENING_CENTER":"COVER_CENTER"]},
+ return {schema:"subterra-assessment/v4",survey,calculationStatus:"CALCULATED_HYPOTHESIS",verificationStatus:"UNVERIFIED_ALIGNMENT",identityAuthentication:"UNAUTHENTICATED",sectorId,status,score,completeness:round(completeCount*10),factors,tasks,warnings,meaning:note,
+  route:{geometry:routeGeom,geometryStatus:"NOMINAL_ENDPOINT_CONNECTOR",lengthM:num(length)?round(length,3):null,
+   bearingDeg:length>0?round((Math.atan2(vec[0],vec[1])*180/Math.PI+360)%360)%360:null,northReference:survey.frame.northReference,
+   gradePercent:num(grade)?round(grade,2):null,
+   invertFromZ:invA?.normalized.z??null,invertToZ:invB?.normalized.z??null,xyInputSigmaM:null,
+   hiddenAlignmentUnquantified:true,sourceId:a.id,targetId:b.id,endpointDefinitions:routeGeom.map(v=>v.definition)},
   continuityStatus:continuity?"DOCUMENTED_TECHNICAL_REVIEW":"UNREVIEWED",traceEvidence:trace,
   fullRubricSatisfied:!conflict&&factors.every(f=>f.score===f.max),simulationFlag:p.simulationFlag};
 }
-function assess(p){return assessNormalized(I.calculationInputs(I.normalize(p)));}
+function assess(p){return assessNormalized(I.calculationInputs(S.prepare(I.normalize(p))));}
 function inputs(p){
- const {schema,provenanceSchemaVersion,id,network,simulationDeclared,simulationFlag,control,manholes,points,fieldValues,evidence,evidenceReviews,pair,surfaceSurveyComplete}=I.normalize(p);
- return copy({schema,provenanceSchemaVersion,id,network,simulationDeclared,simulationFlag,control,manholes,points,fieldValues,
+ const {schema,provenanceSchemaVersion,id,network,simulationDeclared,simulationFlag,control,survey,manholes,points,fieldValues,evidence,evidenceReviews,pair,surfaceSurveyComplete}=S.prepare(I.normalize(p));
+ return copy({schema,provenanceSchemaVersion,id,network,simulationDeclared,simulationFlag,control,survey,manholes,points,fieldValues,
   evidence,evidenceReviews,pair,surfaceSurveyComplete});
 }
 const inputHash=p=>I.hash(I.calculationInputs(inputs(p)));
@@ -304,7 +355,7 @@ function replaySnapshot(round){
  if(!matchesVersion(round,VERSIONS))throw Error("Unsupported assessment version");
  const canonicalInput=I.calculationInputs(round.data);
  const actualInputHash=I.hash(canonicalInput);
- const result=assessNormalized(canonicalInput);
+ const result=assessNormalized(I.calculationInputs(S.prepare(round.data)));
  if(actualInputHash!==round.inputHash||I.hash(result)!==round.outputHash||I.hash(round.result)!==round.outputHash||
   I.hash(round.warnings)!==I.hash(result.warnings)||
   I.hash(round.conflicts)!==I.hash(conflicts(result)))
@@ -314,22 +365,26 @@ function replaySnapshot(round){
 const assessmentId=assessment=>I.hash({...VERSIONS,inputHash:assessment.inputHash,outputHash:assessment.outputHash});
 const snapshotStatus=round=>matchesVersion(round,VERSIONS)?"VERSIONED":"LEGACY_NON_REPRODUCIBLE";
 function checkArchivedSnapshot(round){
- if(I.hash(I.orderedCalculationInputs(round.data))!==round.inputHash||I.hash(round.result)!==round.outputHash)
+ const inputs=matchesVersion(round,ACCEPTED_00A_VERSIONS)?I.calculationInputs(round.data):I.orderedCalculationInputs(round.data);
+ if(I.hash(inputs)!==round.inputHash||I.hash(round.result)!==round.outputHash)
   throw Error("Archived snapshot integrity check failed");
 }
+const archival=round=>matchesVersion(round,PREVIOUS_VERSIONS)||matchesVersion(round,ACCEPTED_00A_VERSIONS);
 function importProject(raw){
- const p=I.normalize(raw);
+ const p=S.prepare(I.normalize(raw));
+ if(new Set(p.manholes.map(m=>m.id.toLowerCase())).size!==p.manholes.length)throw Error("Duplicate manhole identity");
+ if(p.manholes.some(m=>new Set(m.openings.map(o=>o.id)).size!==m.openings.length))throw Error("Duplicate opening identity");
  const ids=new Set();
  const legacyRoundStatuses=[];
  for(const round of p.rounds){
   if(!round?.id||typeof round.result?.status!=="string"||ids.has(round.id))throw Error("Invalid or duplicate assessment round");
   ids.add(round.id);
-  if(matchesVersion(round,PREVIOUS_VERSIONS))checkArchivedSnapshot(round);
+  if(archival(round))checkArchivedSnapshot(round);
   else if(round.schemaVersion)replaySnapshot(round);
   if(snapshotStatus(round)!=="VERSIONED")legacyRoundStatuses.push({roundId:round.id,status:snapshotStatus(round)});
  }
  if(legacyRoundStatuses.length)p.legacyRoundStatuses=legacyRoundStatuses;
- if(p.accepted?.assessment&&matchesVersion(p.accepted.assessment,PREVIOUS_VERSIONS)){
+ if(p.accepted?.assessment&&archival(p.accepted.assessment)){
   checkArchivedSnapshot(p.accepted.assessment);
   p.archivedAcceptance=p.accepted;
   p.accepted=null;
@@ -355,14 +410,33 @@ function accept(p,reason){
  const r=nonempty(reason);
  if(!r)throw Error("Record a reason for user acceptance");
  const assessment=makeSnapshot(p);
- return {...I.normalize(p),accepted:{at:new Date().toISOString(),assessmentId:assessmentId(assessment),assessment,
+ return {...S.prepare(I.normalize(p)),accepted:{at:new Date().toISOString(),assessmentId:assessmentId(assessment),assessment,
   score:assessment.result.score,reason:r,remaining:assessment.result.tasks.map(x=>x.key),warnings:[...assessment.warnings],
   conflicts:[...assessment.conflicts],status:"USER_ACCEPTED_WITH_UNRESOLVED_RISK"}};
 }
+const NCSF_DIGEST="eb5dbdccd7f5ed6947c8b38f9ed8832e6d3df8b21622ad9b817b78e4596470fc";
+function importSimulationStage(bundleText,stage){
+ if(I.hashText(bundleText)!==NCSF_DIGEST)throw Error("NCSF simulation bundle does not match the pinned original");
+ const raw=JSON.parse(bundleText).stages[stage]?.project;
+ if(!raw)throw Error("Unknown NCSF simulation stage");
+ const p=I.normalize(raw);
+ const survey=S.start({id:"NCSF-SYNTHETIC-UTM17",version:"1",horizontalCrs:"EPSG:32617",horizontalDatum:"EPSG:6326",
+  horizontalUnit:"m",verticalKind:"SIMULATION_REFERENCE",verticalReference:"NCSF-SIMULATED-ELEVATION-REFERENCE",verticalUnit:"m",
+  axes:S.AXES,northReference:"GRID_NORTH",surveyControlId:"NCSF-SIMULATION-ONLY",simulation:true},
+  {status:"UNCONFIRMED",source:"NCSF historical GIS"});
+ const primary=survey.frames[0];
+ return importProject({...p,survey,manholes:p.manholes.map(m=>({...m,cover:S.legacy(p,m,m.id,"COVER_CENTER",primary)})),
+  points:p.points.map(pt=>S.legacy(p,pt,pt.mhId,pt.kind,primary))});
+}
 function selfTest(){
- let p=project({name:"Synthetic self-test",crs:"LOCAL_ENU_METRES",verticalDatum:"SYNTHETIC_BM",targetXY:.03,targetZ:.025,simulationDeclared:true});
+ const frame={id:"SELF-TEST-FRAME",version:"1",horizontalCrs:"LOCAL_METRIC",horizontalDatum:"SELF-TEST-ORIGIN",
+  horizontalUnit:"m",verticalKind:"SIMULATION_REFERENCE",verticalReference:"SELF-TEST-Z",verticalUnit:"m",
+  axes:S.AXES,northReference:"LOCAL_NORTH",surveyControlId:"SELF-TEST",simulation:true};
+ let p=project({name:"Synthetic self-test",frame,targetXY:.03,targetZ:.025});
  for(const [id,x,z] of [["A",0,104],["B",60,102]])
-  p=addManhole(p,{id,x,y:0,z,sigmaXY:.01,sigmaZ:.01,method:"TOTAL_STATION",sourceClass:"SIMULATED"});
+  p=addManhole(p,{id,x,y:0,z,sigmaXY:.01,sigmaZ:.01,method:"TOTAL_STATION",sourceClass:"SIMULATED",
+   horizontalUnit:"m",verticalUnit:"m",sourceFrame:{id:frame.id,version:frame.version},uncertaintyUnit:"m",
+   horizontalUncertaintyDefinition:S.HORIZONTAL,verticalUncertaintyDefinition:S.VERTICAL});
  p=setSurfaceSurveyComplete(setPair(p,"A","B"),true);
  const initial=assess(p);
  if(initial.score!==14||initial.route.gradePercent!==null||!initial.simulationFlag)throw Error("Initial assessment failed");
@@ -371,5 +445,6 @@ function selfTest(){
  return {initial:initial.score,simulationFlag:initial.simulationFlag,immutable:true};
 }
 root.SubterraV2={W,VERSIONS,TRACE_METHODS,project,addManhole,setSurfaceSurveyComplete,setPair,addOpening,inventory,addPoint,
- field,evidence,reviewEvidence,assess,nextRound,accept,selfTest,importProject,replaySnapshot,snapshotStatus,inputHash,activeSector};
+ field,evidence,reviewEvidence,assess,nextRound,accept,selfTest,importProject,importSimulationStage,replaySnapshot,snapshotStatus,inputHash,
+ activeSector,registerFrame,documentBenchmark,addControl,reconcileReference};
 })(window);

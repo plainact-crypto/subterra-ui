@@ -1,7 +1,7 @@
 /* SUBTERRA v2 browser survey workspace. */
 (() => {
   "use strict";
-  const E=window.SubterraV2,I=window.SubterraIntegrity,STORE="subterra_v2_survey_first";
+  const E=window.SubterraV2,I=window.SubterraIntegrity,S=window.SubterraSurvey,STORE="subterra_v2_survey_first";
   const NCSF={
     projectId:"NCSF-87-MH-PIPE56-SIM-V21",pair:["NCSF-MH-42","NCSF-MH-45"],stage:3,
     bundleHash:"eb5dbdccd7f5ed6947c8b38f9ed8832e6d3df8b21622ad9b817b78e4596470fc",
@@ -58,8 +58,8 @@
        !Array.isArray(bundle.stages)||bundle.stages.length!==4||
        bundle.stages[0].project.manholes.length!==87)
        throw Error("Unexpected NCSF simulation package");
-    state.demoBundle=bundle;
-    return bundle;
+    state.demoBundle={...bundle,originalText:text};
+    return state.demoBundle;
   }
   async function loadSimulationStage(index,askBeforeReplace=false){
     const bundle=await simulationBundle();
@@ -67,10 +67,10 @@
     if(askBeforeReplace&&state.p&&!window.confirm("Replace your active project with the prebuilt NCSF demo? Export your project first if required."))return;
     if(state.p?.demo?.synthetic&&demoStage(state.p)!==null){
       const current=JSON.stringify(state.p);
-      const expected=JSON.stringify(E.importProject(bundle.stages[demoStage(state.p)].project));
+      const expected=JSON.stringify(E.importSimulationStage(bundle.originalText,demoStage(state.p)));
       if(current!==expected&&!window.confirm("Switching to a prebuilt simulated round replaces edits made to this demo stage. Continue?"))return;
     }
-    const project=E.importProject(bundle.stages[index].project);
+    const project=E.importSimulationStage(bundle.originalText,index);
     if(project.demo?.synthetic!==true||project.id!==NCSF.projectId)throw Error("Not a valid synthetic NCSF scenario");
 
     state.mapScope="sector";state.historicalComparison=null;
@@ -85,7 +85,7 @@
     const p=state.p;
     if(!isPipe56Sector(p))throw Error("Historical comparison requires the original Pipe 56 sector at Round 03");
     const bundle=await simulationBundle();
-    const expected=E.importProject(bundle.stages[NCSF.stage].project);
+    const expected=E.importSimulationStage(bundle.originalText,NCSF.stage);
     const frozen=expected.rounds.find(round=>round.id==="ROUND-03");
     const saved=p.rounds.find(round=>round.id===frozen.id);
     if(!saved||I.hash(saved)!==I.hash(frozen)||E.inputHash(p)!==E.inputHash(expected))
@@ -107,13 +107,67 @@
       disclaimer:"Frozen legacy Round 03 uses opening-face endpoints. The historical record uses centerline endpoints. Their length difference supplies reference context only. The legacy assessment cannot be reproduced by the current engine."};
     render();
   }
+  const frameFields=()=>field("Horizontal CRS",txt("crs","LOCAL_METRIC or EPSG:32617"))+
+    field("Frame ID",txt("frameId","Project frame ID"))+field("Frame revision",txt("frameVersion","",true,"1"))+
+    field("Horizontal datum / local origin ID",txt("horizontalDatum","Local origin ID or EPSG:6326"))+
+    field("Vertical reference type",select("verticalKind",[["LOCAL_BENCHMARK","Local benchmark"],["VERTICAL_DATUM","Vertical datum"],["SIMULATION_REFERENCE","Simulation reference"]]))+
+    field("Vertical datum or benchmark ID",txt("verticalDatum","e.g. BM-01"))+
+    field("North reference",select("northReference",[["LOCAL_NORTH","Local north"],["GRID_NORTH","Grid north (UTM)"]]))+
+    field("Survey control ID",txt("surveyControlId","Control network ID"));
+  const frameOptions=p=>[["","Unknown source frame"],...(p.survey?.frames??[]).map(f=>[JSON.stringify(S.identity(f)),f.id+" v"+f.version+" · "+f.horizontalCrs])];
+  const frameChoice=p=>field("Source survey frame",select("sourceFrameChoice",frameOptions(p)));
+  const unitOptions=[["m","Metres"],["","Unknown"],["ft","Feet"],["degree","Degrees"]];
+  const observationFields=p=>frameChoice(p)+field("Raw horizontal units",select("horizontalUnit",unitOptions))+
+    field("Raw vertical units",select("verticalUnit",unitOptions))+
+    field("Observation time (UTC)",txt("observedAt","YYYY-MM-DDThh:mm:ssZ",false))+
+    field("Horizontal radial standard uncertainty (m)",number("sigmaXY","Unknown if blank",false))+
+    field("Vertical standard uncertainty (m)",number("sigmaZ","Unknown if blank",false))+
+    field("XYZ covariance matrix (m²)",txt("covariance","3 × 3 JSON array, optional",false))+
+    field("Shared control / covariance group",txt("covarianceGroupId","Optional group ID",false));
+  const xyzFields=()=>field("Raw X / Easting",number("x"))+field("Raw Y / Northing",number("y"))+field("Raw Z / elevation",number("z"));
+  const frameFromForm=data=>({id:data.frameId,version:data.frameVersion,horizontalCrs:data.crs,horizontalDatum:data.horizontalDatum,
+    horizontalUnit:"m",verticalKind:data.verticalKind,verticalReference:data.verticalDatum,verticalUnit:"m",axes:S.AXES,
+    northReference:data.northReference,surveyControlId:data.surveyControlId,simulation:data.verticalKind==="SIMULATION_REFERENCE"});
+  const sourceIdentity=value=>value?JSON.parse(value):null;
+  function observationFromForm(data){
+    const raw=parseNums(data,["x","y","z","sigmaXY","sigmaZ"]);
+    return {...raw,sourceFrame:sourceIdentity(data.sourceFrameChoice),uncertaintyUnit:"m",
+      horizontalUncertaintyDefinition:S.HORIZONTAL,verticalUncertaintyDefinition:S.VERTICAL,
+      covariance:data.covariance?.trim()?{matrix:JSON.parse(data.covariance),unit:"m²"}:null};
+  }
+  function surveyControls(p,r){
+    const frame=r.survey.frame,controls=r.survey.control;
+    const benchmarks=controls.benchmarks.map(b=>'<li>'+safe(b.id)+' · '+safe(b.frameId)+' · '+safe(b.status)+
+      (b.documentationRef?' · '+safe(b.documentationRef):'')+'</li>').join("");
+    const controlRows=controls.controls.map(c=>'<li>'+safe(c.controlPointId)+' · '+safe(c.calculationStatus)+
+      ' · '+safe(c.calibrationStatus.replaceAll("_"," ").toLowerCase())+'</li>').join("");
+    const declare=dataForm("frame",'<div class="form-grid">'+frameFields()+'</div>',frame?"Register source frame":"Declare primary project frame");
+    const document=controls.benchmarks.length?dataForm("benchmark",'<div class="form-grid">'+
+      field("Benchmark frame",select("frameId",controls.benchmarks.map(b=>[b.frameId,b.id+" · "+b.frameId])))+
+      field("Supporting document reference",txt("documentRef"))+'</div>',"Record benchmark document"):"";
+    const capture=frame?dataForm("control",'<div class="form-grid">'+field("Control point ID",txt("controlPointId"))+
+      field("Benchmark ID",txt("benchmarkId"))+xyzFields()+observationFields(p)+
+      field("Measurement method",txt("method","e.g. total station"))+field("Instrument reference",txt("instrumentRef","",false))+
+      field("Observer reference",txt("observerRef","",false))+field("Calibration document reference",txt("calibrationRef","",false))+
+      field("Survey session",txt("sessionRef","",false))+sourceField()+field("Evidence reference",txt("evidenceRef","",false))+
+      '</div>',"Record control XYZ"):"";
+    const gaps=r.survey.quarantined.map(o=>'<li>'+safe(o.observationId)+' · '+
+      safe(o.reasons.map(reason=>reason.replaceAll("_"," ").toLowerCase()).join(", "))+'</li>').join("");
+    const reconcile=frame&&gaps?dataForm("reconcile",'<div class="form-grid">'+
+      field("Legacy observation ID",txt("observationId"))+frameChoice(p)+
+      field("Document confirming original frame and metre units",txt("reference"))+'</div>',"Record legacy reference reconciliation"):"";
+    return '<details '+(!frame?'open':'')+'><summary>Survey frames and control</summary>'+
+      '<p class="muted">Project axes are Easting X, Northing Y and upward Z, in metres. Grid north is used for UTM. Survey control verification and closure are unestablished.</p>'+
+      (frame?'<p>'+safe(frame.id)+' · '+safe(frame.horizontalCrs)+' · '+safe(frame.verticalReference)+'</p>':'')+
+      (benchmarks?'<ul>'+benchmarks+'</ul>':'')+(controlRows?'<ul>'+controlRows+'</ul>':'')+declare+document+capture+'</details>'+
+      (gaps?'<details class="caution" open><summary>Coordinate quarantine</summary><ul>'+gaps+'</ul>'+reconcile+'</details>':'');
+  }
   function projectView(){
     return '<section class="start"><div class="eyebrow">SUBTERRA ENGINEERING / VERSION 2</div><h1>Start with what the surveyor actually measures.</h1>'+
       '<p class="intro">The first input is accurate <strong>Total Station X, Y, Z for every visible manhole</strong>. SUBTERRA proposes a low-evidence connection and asks for targeted measurements between at least two manholes. No historical GIS route is used in the first pass.</p>'+
       dataForm("create",'<div class="form-grid">'+field("Project name",txt("name","New Sewer Survey"))+
       field("Network",select("network",[["sanitary","Sanitary Sewer"],["storm","Stormwater Drainage"]]))+
-      field("Projected coordinate reference (metres)",txt("crs","EPSG code or surveyed local engineering grid"))+
-      field("Vertical datum / benchmark",txt("verticalDatum","e.g. Project BM-01"))+
+      '<p class="muted">Frame axes are Easting, Northing and upward elevation in metres.</p>'+frameFields()+
       field("Project XY target σ (m)",number("targetXY","Specify target",true,"any",".03"))+
       field("Project Z target σ (m)",number("targetZ","Specify target",true,"any",".025"))+
       field("Total Station instrument / serial",txt("instrumentId","Instrument identifier",false))+
@@ -122,7 +176,7 @@
       '<div class="start-foot">Old application data are not imported. This is a new survey-first product. No AI is used for geometry or scoring.</div></section>';
   }
   function mapSvg(p,r){
-    const all=p.manholes;
+    const all=p.manholes.filter(m=>m.cover.normalized).map(m=>({id:m.id,...m.cover.normalized}));
     if(!all.length)return '<div class="map-empty">Survey visible manholes with Total Station XYZ to see the plan.</div>';
     const focus=p.demo?.synthetic===true&&state.mapScope!=="site"&&r.route&&p.pair?.length===2;
     const a=all.find(m=>m.id===p.pair?.[0]),b=all.find(m=>m.id===p.pair?.[1]);
@@ -134,7 +188,8 @@
     const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
     const sx=Math.max(maxX-minX,18),sy=Math.max(maxY-minY,18);
     const scale=Math.min(750/sx,300/sy);
-    const mx=(minX+maxX)/2,my=(minY+maxY)/2;
+    if(!Number.isFinite(sx)||!Number.isFinite(sy))return '<div class="map-empty">Coordinate span exceeds the supported display range.</div>';
+    const mx=minX/2+maxX/2,my=minY/2+maxY/2;
     const xy=q=>[(450+(q.x-mx)*scale),(210-(q.y-my)*scale)];
     const grid='<path d="M0 105H900 M0 210H900 M0 315H900 M225 0V420 M450 0V420 M675 0V420" fill="none" stroke="#e5edf2" stroke-width="1"/>';
     const line=r.route&&r.route.geometry.length>1?
@@ -144,7 +199,7 @@
       return '<g><circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(selected?9:4)+'" fill="'+(selected?'#fff':'#aec6d2')+'" stroke="#173d59" stroke-width="'+(selected?3:1)+'"/>'+
       (selected?'<text x="'+(c[0]+14)+'" y="'+(c[1]-12)+'" fill="#183d57" font-size="15" font-weight="700">'+safe(m.id)+'</text>':'')+'</g>';
     }).join("");
-    const stamp=r.route?'<text x="18" y="392" font-size="12" fill="#667b89">'+safe(r.status.replaceAll("_"," "))+' · '+n(r.route.lengthM,2)+' m plan · Bearing '+n(r.route.bearingDeg,1)+'° · Z pipe '+(r.route.gradePercent===null?"UNKNOWN":"Measured fall")+'</text>':
+    const stamp=r.route?'<text x="18" y="392" font-size="12" fill="#667b89">'+safe(r.status.replaceAll("_"," "))+' · '+n(r.route.lengthM,2)+' m plan · Bearing '+n(r.route.bearingDeg,1)+(r.route.bearingDeg==null?'':'°')+' · Buried endpoint Z '+(r.route.geometry.some(v=>v.z===null)?"UNKNOWN":"Invert observations")+'</text>':
       '<text x="18" y="392" font-size="13" fill="#687e91">Add at least two manholes and select a pair</text>';
     return '<svg class="plan-svg" viewBox="0 0 900 420" role="img" aria-label="Surveyed manholes and one active hypothetical confidence-colored route"><rect width="900" height="420" fill="#f7fafb"/>'+grid+line+markers+stamp+'</svg>';
   }
@@ -169,19 +224,24 @@
       '<div class="side-actions"><button class="btn secondary" data-action="export">Export Project JSON</button><button class="btn subtle" data-action="reset">Start Another Project</button></div></aside>';
   }
   function surveyTab(p,r){
-    const rows=p.manholes.map(m=>'<tr><td><strong>'+safe(m.id)+'</strong></td><td>'+n(m.x,3)+'</td><td>'+n(m.y,3)+'</td><td>'+n(m.z,3)+'</td><td>±'+n(m.sigmaXY,3)+' m</td><td>'+safe(m.sourceClass)+'</td></tr>').join("");
-    const stationImport='<div class="station-import"><label class="file-control">↑ Import Total Station CSV<input type="file" id="importStation" accept=".csv,text/csv"/></label><a href="data/SUBTERRA_Synthetic_Total_Station_Example.csv" download class="sample-link">Sample CSV (SIMULATED)</a><small>Required columns: id,x,y,z,sigmaXY,sigmaZ. Optional: sourceClass,evidenceRef. Unclassified rows use UNKNOWN_SOURCE.</small></div>';
+    const rows=p.manholes.map(m=>'<tr><td><strong>'+safe(m.id)+'</strong></td><td>'+n(m.cover.raw.x,3)+
+      '</td><td>'+n(m.cover.raw.y,3)+'</td><td>'+n(m.cover.raw.z,3)+'</td><td>'+safe(m.cover.raw.horizontalUnit??"UNKNOWN")+
+      ' / '+safe(m.cover.raw.verticalUnit??"UNKNOWN")+'</td><td>'+safe(m.cover.sourceClass)+'</td><td>'+safe(m.cover.calculationStatus)+'</td></tr>').join("");
+    const stationImport='<div class="station-import">'+
+      field("Source frame for unlabelled CSV rows",select("csvSourceFrame",frameOptions(p),'id="csvSourceFrame"'))+
+      '<label><input type="checkbox" id="csvMetricDeclaration"/> I confirm unlabelled XYZ is in metres, and supplied σXY and σZ are horizontal radial and vertical standard uncertainties in metres.</label>'+
+      '<label class="file-control">Import survey CSV<input type="file" id="importStation" accept=".csv,text/csv"/></label>'+
+      '<a href="data/SUBTERRA_Synthetic_Total_Station_Example.csv" download class="sample-link">Sample CSV (SIMULATED)</a>'+
+      '<small>Required columns id, x, y, z. Include source-frame identity, units and uncertainty definitions in the file, or declare the missing references here.</small></div>';
     const surveyForm=dataForm("manhole",'<div class="form-grid five">'+field("Manhole ID",txt("id","MH-01"))+
-      field("Easting X (m)",number("x","XYZ"))+field("Northing Y (m)",number("y","XYZ"))+
-      field("Cover RL Z (m)",number("z","XYZ"))+field("XY σ (m)",number("sigmaXY",".02",true,"any",".02"))+
-      field("Z σ (m)",number("sigmaZ",".01",true,"any",".01"))+sourceField()+field("Source reference",txt("evidenceRef","Field record ID",false))+'</div>','Add Cover XYZ');
+      xyzFields()+observationFields(p)+sourceField()+field("Source reference",txt("evidenceRef","Field record ID",false))+'</div>','Add Cover XYZ');
     const pairForm=p.manholes.length>1?dataForm("pair",'<div class="form-grid">'+
       field("From manhole",select("from",p.manholes.map(m=>[m.id,m.id])))+
       field("To manhole",'<select name="to">'+p.manholes.map((m,i)=>'<option value="'+safe(m.id)+'" '+((p.pair[1]||p.manholes[1].id)===m.id?'selected':'')+'>'+safe(m.id)+'</option>').join("")+'</select>')+'</div>','Select Sector / Recompute'):"";
     const ready=p.manholes.length>=2;const complete=!!p.surfaceSurveyComplete;
     return '<div class="block"><div class="step">01 · REQUIRED SURVEY FIRST</div><h2>Total Station XYZ — All Visible Manholes</h2>'+
-      '<p class="muted">Record each visible manhole cover position and RL from a total station. Coordinates must be in the declared projected system. Other internal points come later via calibrated detail survey.</p>'+surveyForm+stationImport+
-      '<div class="table-scroll"><table><thead><tr><th>Asset</th><th>X (m)</th><th>Y (m)</th><th>Cover Z (m)</th><th>XY uncertainty</th><th>Source class</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<p class="muted">Record each visible manhole cover position and RL from a total station. Coordinates must be in the declared projected system. Other internal points come later via calibrated detail survey.</p>'+surveyControls(p,r)+surveyForm+stationImport+
+      '<div class="table-scroll"><table><thead><tr><th>Asset</th><th>Raw X</th><th>Raw Y</th><th>Raw Z</th><th>XY / Z units</th><th>Source class</th><th>Calculation status</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       '<h3>Initial sector hypothesis</h3><p class="muted">Select at least two manholes. The line is provisional and starts with low verification coverage. Its buried Z and alignment are unknown until field evidence is added.</p>'+pairForm+
       '<div class="step-note">'+(ready?(complete?'Total Station visible-manhole inventory confirmed. Select one sector and proceed.':'Before a provisional route can be generated, explicitly confirm ALL visible manholes have been surveyed.'):'At least two total-station manholes required before route reconstruction.')+'</div>'+
       (ready&&!complete?'<button class="btn btn-primary" data-action="surface-complete">Confirm All Visible Manholes Surveyed</button>':'')+
@@ -197,17 +257,15 @@
     const list=p.manholes.map(m=>'<div class="opening-group"><div class="opening-group-head"><strong>'+safe(m.id)+'</strong><small>'+m.openings.length+' documented openings</small></div>'+
       '<div class="opening-pills">'+(m.openings.map(o=>'<span>'+safe(o.id)+' · '+safe(o.role)+'</span>').join("")||'<small>No openings captured</small>')+'</div>'+
       '<button class="btn secondary small" data-action="inventory" data-id="'+safe(m.id)+'">'+(m.inventoryComplete?'✓ Inventory Complete':'Mark All Visible Openings Recorded')+'</button></div>').join("");
-    const openingRefs=p.manholes.flatMap(m=>m.openings.map(o=>[m.id+"|"+o.id,m.id+" / "+o.id]));
+    const openingRefs=p.manholes.flatMap(m=>m.openings.map(o=>[JSON.stringify([m.id,o.id]),m.id+" / "+o.id]));
     const sourceOptions=p.evidence.filter(source=>source.sectorId===E.activeSector(p)).map(source=>[source.id,source.type+" · "+source.ref]);
     const pointForm=dataForm("point",'<div class="form-grid">'+
       field("Point type",select("kind",[
-        ["OPENING_CENTER","Pipe opening center XYZ"],["PIPE_INVERT","Pipe invert XYZ"],["CHAMBER_CENTER","Chamber center XYZ"],["CHANNEL_POINT","Channel XYZ"],["BENCH_POINT","Bench XYZ"],["STEP_POINT","Step / ladder XYZ"],["PIPE_TRACE_POINT","Intermediate pipe trace XYZ"],["OTHER_POINT","Other visible feature XYZ"]]))+
+        ["OPENING_CENTER","Pipe opening center XYZ"],["PIPE_INVERT","Pipe invert XYZ"],["PIPE_CROWN","Pipe crown XYZ"],["GROUND_SURFACE_POINT","Ground surface XYZ"],["CHAMBER_CENTER","Chamber center XYZ"],["CHANNEL_POINT","Channel XYZ"],["BENCH_POINT","Bench XYZ"],["STEP_POINT","Step / ladder XYZ"],["PIPE_TRACE_POINT","Intermediate pipe trace XYZ"],["OTHER_POINT","Other visible feature XYZ"]]))+
       field("Manhole",select("manholeId",mhOptions(p)))+
       field("Associated opening",select("openingRef",[["","Not applicable / choose if opening point"],...openingRefs]))+
       field("Measurement method",select("method",[["TOTAL_STATION","Total Station"],["SURVEY_PEN_SIMULATED","Simulated Pen Click (DEMO)"],["PEN_CALIBRATED","Calibrated Pen"],["LASER_SCAN","Laser Scan"],["SONDE","Sonde / trace"],["EM","EM trace"],["CCTV","CCTV trace"],["GPR","GPR trace"],["DIRECT_EXPOSURE","Direct exposure"],["OTHER","Other"]]))+
-      field("X / Easting (m)",number("x"))+field("Y / Northing (m)",number("y"))+field("Z / RL (m)",number("z"))+
-      field("XY σ (m)",number("sigmaXY","",true,"any",".025"))+
-      field("Z σ (m)",number("sigmaZ","",true,"any",".025"))+
+      xyzFields()+observationFields(p)+
       field("Evidence / calibration ref",txt("evidenceRef","e.g. TS-2026-BM01",false))+sourceField()+
       field("Trace evidence source",select("evidenceSourceId",[["","Required for trace points"],...sourceOptions]))+
       field("Trace sequence",number("sequence","Sequence or chainage",false,"1"))+
@@ -236,7 +294,7 @@
       '<p class="muted">Survey all visible connections in both manholes. Every measured geometric point must be XYZ, with capture method and uncertainty. Record roles and material only if actually observed.</p>'+
       '<h3>Every opening — no exceptions</h3>'+openingForm+'<div class="opening-list">'+list+'</div>'+
       '<h3>Survey actual point XYZ</h3>'+pointForm+
-      '<h3>Connection and trace evidence</h3>'+ev+reconciliation+
+      '<h3>Connection and trace evidence</h3>'+ev+reconciliation+(r.survey.quarantined.length?'<p class="caution">Coordinate quarantine contains observations excluded from geometry. Review their reasons in Total Station.</p>':'')+
       '<p class="caution">Collect trace XYZ before documenting its review. The review links a named reviewer and supporting record to the submitted data. Field source and reviewer identities are user-declared. Independent verification is unestablished.</p>'+
       '<h3>Evidence review and revocation</h3>'+quick+reviewLog+
       '<div class="next-footer"><button class="btn btn-primary" data-action="next-round">Recalculate and Save Verification Round</button><button class="btn secondary" data-tab="catalog">Open Complete 430-Field Checklist</button></div></div>';
@@ -321,12 +379,13 @@
     const sim=p.simulationFlag;
     const simBanner=sim?'<div class="sim-banner"><strong>SIMULATED — NOT A REAL FIELD SURVEY</strong><span>'+
       (p.demo?.synthetic&&demoStage(p)!==null?'NCSF · 87 historical manhole coordinates · ROUND-0'+demoStage(p)+'/03. ':'')+
+      (r.survey.historicalVerticalDatum?.status==='UNCONFIRMED'?' Historical vertical datum unconfirmed. Working elevation reference is simulated. ':'')+
       'Simulated evidence cannot establish field accuracy.</span></div>':'';
     const mapToggle=p.demo?.synthetic&&demoStage(p)!==null?'<button class="btn secondary small" data-action="map-scope">'+
       (state.mapScope==="sector"?"View All 87 Manholes":"Zoom to Pipe 56")+'</button>':'';
     return '<header class="app-header"><div><div class="eyebrow">SANITARY / STORMWATER · XYZ RECONSTRUCTION ENGINE</div>'+
-      '<h1>'+safe(p.name)+'</h1><p>'+safe(p.network.toUpperCase())+' · '+safe(p.control.crs)+' · '+
-      safe(p.control.verticalDatum)+' · '+(sim?'SYNTHETIC TS DATA':'Total Station First')+'</p></div>'+
+      '<h1>'+safe(p.name)+'</h1><p>'+safe(p.network.toUpperCase())+' · '+safe(r.survey.frame?.horizontalCrs??'FRAME REQUIRED')+' · '+
+      safe(r.survey.frame?.verticalReference)+' · '+(sim?'SYNTHETIC TS DATA':'Total Station First')+'</p></div>'+
       '<div class="header-actions"><button class="btn secondary" data-action="load-ncsf-demo">NCSF Demo</button>'+
       '<button class="btn secondary" data-action="export">Export JSON</button>'+
       '<label class="file-control">Import v2 JSON<input type="file" id="importProject" accept=".json,application/json"/></label></div></header>'+
@@ -342,7 +401,7 @@
       '<button data-tab="rounds" class="'+(state.tab==="rounds"?"active":"")+'">4 · Rounds</button></div>'+
       (state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
       state.tab==="catalog"?catalogTab(p):state.tab==="rounds"?roundsTab(p,r):surveyTab(p,r))+
-      '<footer class="application-footer">SUBTERRA v2.2.1 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
+      '<footer class="application-footer">SUBTERRA v2.3 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
       '<aside class="tasks-wrapper">'+tasks(p,r)+'</aside></div>';
   }
   function render(){
@@ -352,22 +411,26 @@
   }
   function toData(form){return Object.fromEntries(new FormData(form).entries());}
   function parseNums(obj,keys){
-    const out={...obj};for(const k of keys)out[k]=Number(obj[k]);return out;
+    const out={...obj};for(const k of keys)out[k]=obj[k]==null||obj[k]===""?null:Number(obj[k]);return out;
   }
   function doForm(name,data){
     const p=state.p;
-    if(name==="create"){const a=E.project({...data,targetXY:Number(data.targetXY),targetZ:Number(data.targetZ)});state.tab="survey";update(a,"New v2 project created. Survey ALL visible manholes first.");return;}
+    if(name==="create"){const a=E.project({...data,frame:frameFromForm(data),targetXY:Number(data.targetXY),targetZ:Number(data.targetZ)});state.tab="survey";update(a,"New v2 project created. Survey ALL visible manholes first.");return;}
     if(!p)throw Error("Create a project first");
+    if(name==="frame"){update(E.registerFrame(p,frameFromForm(data)),"Survey frame registered.");return;}
+    if(name==="benchmark"){update(E.documentBenchmark(p,data.frameId,data.documentRef),"Benchmark document reference recorded.");return;}
+    if(name==="control"){update(E.addControl(p,observationFromForm(data)),"Control observation recorded. Independent verification remains unestablished.");return;}
+    if(name==="reconcile"){update(E.reconcileReference(p,data.observationId,{ref:data.reference,sourceFrame:sourceIdentity(data.sourceFrameChoice),horizontalUnit:"m",verticalUnit:"m"}),"Reference reconciliation documented.");return;}
     if(name==="manhole"){
-      let next=E.addManhole(p,{...parseNums(data,["x","y","z","sigmaXY","sigmaZ"]),method:"TOTAL_STATION"});
+      let next=E.addManhole(p,{...observationFromForm(data),method:"TOTAL_STATION"});
       if(next.manholes.length===2&&p.pair.length!==2)next=E.setPair(next,next.manholes[0].id,next.manholes[1].id);
       update(next,"Cover XYZ recorded with its source classification.");return;
     }
     if(name==="pair"){update(E.setPair(p,data.from,data.to),"Active sector selected; Round 0 remains a hypothesis.");return;}
     if(name==="opening"){update(E.addOpening(p,data.manholeId,parseNums(data,["diameterMm"])),"Physical opening registered.");return;}
     if(name==="point"){
-      const raw=parseNums(data,["x","y","z","sigmaXY","sigmaZ"]);
-      if(raw.openingRef){const [m,o]=raw.openingRef.split("|");raw.manholeId=m;raw.openingId=o;}
+      const raw=observationFromForm(data);
+      if(raw.openingRef){const [m,o]=JSON.parse(raw.openingRef);raw.manholeId=m;raw.openingId=o;}
       update(E.addPoint(p,raw),"XYZ measurement recorded with method and precision.");return;
     }
     if(name==="evidence"){update(E.evidence(p,data),"Evidence source registered and awaiting documented review.");return;}
@@ -397,7 +460,9 @@
       if(action==="historic-compare"){void compareHistoricalPipe56().catch(err=>notify(err.message||String(err)));return;}
       if(action==="map-scope"){state.mapScope=state.mapScope==="sector"?"site":"sector";render();return;}
       if(action==="surface-complete"){
-        if(window.confirm("Confirm the visible manhole inventory for this assessment. For field work, use Total Station XYZ for every visible manhole.")){let next=E.setSurfaceSurveyComplete(p,true);next=E.nextRound(next);update(next,"Assessment round saved as a provisional hypothesis.");}
+        if(window.confirm("Confirm the visible manhole inventory for this assessment. For field work, use Total Station XYZ for every visible manhole.")){const next=E.setSurfaceSurveyComplete(p,true);
+          if(E.assess(next).route)update(E.nextRound(next),"Assessment round saved as a provisional hypothesis.");
+          else update(next,"Inventory recorded. Resolve coordinate quarantine before calculating the route.");}
         return;
       }
       if(action==="inventory"){
@@ -430,11 +495,22 @@
       try{
         if(file.size>3*1024*1024)throw Error("CSV exceeds 3 MB");
         let next=state.p;
+        const declaredFrame=sourceIdentity(document.getElementById("csvSourceFrame")?.value);
+        const declaredMetres=document.getElementById("csvMetricDeclaration")?.checked;
         const rows=I.surveyCsv(await file.text());
-        for(const row of rows)next=E.addManhole(next,row);
+        if(state.p!==next)throw Error("The active project changed while reading the CSV");
+        for(const row of rows){
+          const raw={...row,sourceFrame:row.sourceFrame??declaredFrame,
+            horizontalUnit:row.horizontalUnit??(declaredMetres?"m":null),verticalUnit:row.verticalUnit??(declaredMetres?"m":null),
+            uncertaintyUnit:row.uncertaintyUnit??(declaredMetres?"m":null),
+            horizontalUncertaintyDefinition:row.horizontalUncertaintyDefinition??(declaredMetres?S.HORIZONTAL:null),
+            verticalUncertaintyDefinition:row.verticalUncertaintyDefinition??(declaredMetres?S.VERTICAL:null)};
+          next=row.pointDefinition==="COVER_CENTER"?E.addManhole(next,{...raw,id:row.assetId}):
+            E.addPoint(next,{...raw,kind:row.pointDefinition,manholeId:row.assetId});
+        }
         const count=rows.length;
         if(next.manholes.length>=2&&next.pair.length!==2)next=E.setPair(next,next.manholes[0].id,next.manholes[1].id);
-        update(next,count+" cover observations imported. Confirm ALL visible assets were surveyed to enable route.");
+        update(next,count+" survey observations imported. Review coordinate quarantine and confirm the visible inventory.");
       }catch(err){notify("Station CSV rejected: "+String(err.message||err));}
       return;
     }

@@ -1,4 +1,4 @@
-/* Optional real-browser regression. Requires Playwright and an isolated Chromium install. */
+/* Real-browser regression for the TASK 00A and TASK 00B workflows. */
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const http=require('node:http');
@@ -64,8 +64,16 @@ async function run(){
     else await target.fill(value);
    }
   };
-  await fill('create',{name:'Task 00A synthetic browser test',crs:'TEST_METRES',verticalDatum:'TEST_DATUM'});
+  const frameFields={crs:'LOCAL_METRIC',frameId:'TEST-FRAME',horizontalDatum:'TEST-ORIGIN',
+   verticalDatum:'TEST-BM',surveyControlId:'TEST-NETWORK'};
+  const primary=JSON.stringify({id:'TEST-FRAME',version:'1'});
+  async function declareCsv(){
+   await page.locator('#csvSourceFrame').selectOption(primary);
+   await page.locator('#csvMetricDeclaration').check();
+  }
+  await fill('create',{name:'Synthetic browser test',...frameFields});
   await button(page,'Create Field Survey Project').click();
+  await declareCsv();
   await page.locator('#importStation').setInputFiles(path.join(root,'data/SUBTERRA_Synthetic_Total_Station_Example.csv'));
   await button(page,'Confirm All Visible Manholes Surveyed').click();
   assert.ok((await stored(page)).manholes.every(m=>m.sourceClass==='SIMULATED'));
@@ -73,8 +81,9 @@ async function run(){
   console.log('PASS real browser: bundled CSV becomes simulated and its frozen result retains provenance.');
   const fieldCsv='id,x,y,z,sigmaXY,sigmaZ,sourceClass,evidenceRef\nA,0,0,11,.02,.02,FIELD_OBSERVED,TEST-ONLY\nB,100,0,11,.02,.02,FIELD_OBSERVED,TEST-ONLY';
   await button(page,'Start Another Project').click();
-  await fill('create',{name:'Synthetic test pretending field capture',crs:'TEST_METRES',verticalDatum:'TEST_DATUM'});
+  await fill('create',{name:'Synthetic test of field capture',...frameFields});
   await button(page,'Create Field Survey Project').click();
+  await declareCsv();
   await page.locator('#importStation').setInputFiles({name:'audit.csv',mimeType:'text/csv',buffer:Buffer.from(fieldCsv)});
   await button(page,'Confirm All Visible Manholes Surveyed').click();
   await button(page,'2 · Field Verification').click();
@@ -82,7 +91,7 @@ async function run(){
   await button(page,'Attach Evidence Record').click();
   const sourceId=(await stored(page)).evidence.at(-1).id;
   for(const [x,sequence] of [['25','1'],['75','2']]){
-   await fill('point',{kind:'PIPE_TRACE_POINT',manholeId:'A',method:'SONDE',x,y:'0',z:'9',sourceClass:'FIELD_OBSERVED',evidenceSourceId:sourceId,sequence});
+   await fill('point',{kind:'PIPE_TRACE_POINT',manholeId:'A',method:'SONDE',x,y:'0',z:'9',sourceFrameChoice:primary,sourceClass:'FIELD_OBSERVED',evidenceSourceId:sourceId,sequence});
    await button(page,'Record XYZ Observation').click();
   }
   await fill('review',{evidenceSourceId:sourceId,action:'REVIEW',reviewerId:'TEST-REVIEWER',reviewRef:'TEST-REPORT'});
@@ -90,7 +99,7 @@ async function run(){
   assert.equal((await assess(page)).traceEvidence.supportedPoints.length,2);
   assert.equal((await assess(page)).route.hiddenAlignmentUnquantified,true);
   await fill('point',{kind:'PIPE_TRACE_POINT',manholeId:'A',method:'SONDE',x:'85',y:'5',z:'9',
-   sourceClass:'FIELD_OBSERVED',evidenceSourceId:sourceId,sequence:'3'});
+   sourceFrameChoice:primary,sourceClass:'FIELD_OBSERVED',evidenceSourceId:sourceId,sequence:'3'});
   await button(page,'Record XYZ Observation').click();
   await page.getByText('Trace reconciliation required',{exact:true}).waitFor();
   const conflict=await assess(page);
@@ -102,6 +111,23 @@ async function run(){
   await fill('review',{evidenceSourceId:sourceId,action:'REVOKE',reviewerId:'TEST-REVIEWER',reviewRef:'TEST-REVOCATION'});
   await button(page,'Record Evidence Decision').click();
   assert.equal((await assess(page)).traceEvidence.coverage,false);
+  await button(page,'1 · Total Station').click();
+  await page.getByText('Survey frames and control',{exact:true}).click();
+  await fill('frame',{...frameFields,frameId:'ALTERNATE',verticalDatum:'OTHER-BM'});
+  await button(page,'Register source frame').click();
+  await button(page,'2 · Field Verification').click();
+  await fill('point',{kind:'GROUND_SURFACE_POINT',manholeId:'A',method:'TOTAL_STATION',x:'50',y:'2',z:'12',
+   sourceClass:'FIELD_OBSERVED',sourceFrameChoice:JSON.stringify({id:'ALTERNATE',version:'1'}),evidenceRef:'TEST-INCOMPATIBLE'});
+  await button(page,'Record XYZ Observation').click();
+  await page.getByText(/Coordinate quarantine contains observations excluded/).waitFor();
+  await button(page,'1 · Total Station').click();
+  await page.getByText(/incompatible vertical reference/).waitFor();
+  const quarantine=(await stored(page)).points.at(-1);
+  assert.equal(quarantine.calculationStatus,'QUARANTINED');
+  assert.equal(quarantine.normalized,null);
+  assert.equal(quarantine.raw.z,12);
+  assert.equal((await stored(page)).points[0].calculationStatus,'METRIC_COMPATIBLE');
+  await button(page,'2 · Field Verification').click();
   await button(page,'Recalculate and Save Verification Round').click();
   const snapshot=await stored(page);
   const ready=page.waitForEvent('download');
@@ -113,6 +139,7 @@ async function run(){
   assert.deepEqual(await stored(page),snapshot);
   assert.deepEqual(errors,[]);
   console.log('PASS real browser: linked trace, reconciliation, review and revocation, saved round, JSON download and import.');
+  console.log('PASS AT-00B-19 — real browser preserves compatible capture and incompatible-frame warnings through export/import');
  }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
