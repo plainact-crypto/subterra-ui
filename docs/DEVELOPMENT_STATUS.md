@@ -136,4 +136,8 @@ TASK 03 is on `task-03-adaptive-checklist`, stacked on the approved TASK 02 bran
 
 ## TASK 04 — Deterministic Uncertainty and Confidence Engine
 
-TASK 04 is on `task-04-uncertainty-confidence`, stacked on the approved TASK 03 branch. The [TASK 04 report](TASK_04_UNCERTAINTY_CONFIDENCE.md) records the evidence rubric, joint-input uncertainty model, analytical propagation, limitations, acceptance outputs and Chromium screenshots. TASK 05 and pilot execution require separate authorization. Operational engineering approval and TRL 4 remain withheld.
+The Technical Director approved TASK 04 at `f8ca10a1e3257de024684d7a171ca7fedd1c3750` within deterministic software scope following review of PR #21 and successful CI. The TASK 04 report records the evidence rubric, covariance model, analytical propagation, verification and limitations. [TASK 04 report](TASK_04_UNCERTAINTY_CONFIDENCE.md)
+
+## TASK 05 — Deterministic Next Best Measurement Engine
+
+TASK 05 is on `task-05-next-best-measurement`, stacked on the approved TASK 04 branch. The scoped checklist panel links recommendations to acquisition, reassesses after evidence changes, and preserves frozen results. Engineering benefits, access, effort and costs are shown separately. TASK 06, operational engineering approval and TRL 4 remain subject to Technical Director authorization. [TASK 05 report](TASK_05_NEXT_BEST_MEASUREMENT.md)

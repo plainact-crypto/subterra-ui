@@ -97,7 +97,7 @@ const slots={
  COVER_CENTER:"ASSET",OPENING_INVENTORY:"ASSET",CHAMBER_CENTER:"ASSET",
  OPENING_CENTER:"OPENING",PIPE_INVERT:"OPENING",PIPE_INTERNAL_CROWN:"OPENING",PIPE_EXTERNAL_CROWN:"OPENING",PIPE_AXIS_POINT:"OPENING",
  GROUND_SURFACE_POINT:"OPENING",SECTION:"OPENING",MATERIAL:"OPENING",DIAMETER:"OPENING",
- CONTINUITY:"CANDIDATE",TRACE:"CANDIDATE",REVIEW:"CANDIDATE",RECONCILE:"CANDIDATE",
+ CONTINUITY:"CANDIDATE",DIRECT_SPAN:"CANDIDATE",TRACE:"CANDIDATE",REVIEW:"CANDIDATE",RECONCILE:"CANDIDATE",
 };
 const taskKey=(kind,scope)=>key(kind,assetId(scope),scope?.openingId??null,scope?.candidateId??null);
 const listState=(p)=>p.checklist??{schema:VERSION,projectId:p.id,methods:[],decisions:[]};
@@ -184,9 +184,9 @@ function recordInfo(records){
   xyz:obs.normalized?{x:obs.normalized.x,y:obs.normalized.y,z:obs.normalized.z}:null})).sort((a,b)=>I.order(a.id,b.id));
 }
 
-function assess(project,context={}){
+function assess(project,context={},network=null){
  const E=root.SubterraV2,p=S.prepare(I.normalize(project)),settings=listState(p);
- const candidates=context.candidateId?E.assessNetwork(p,context.search):null;
+ const candidates=context.candidateId?(network??E.assessNetwork(p,context.search)):null;
  const candidate=candidates?.candidates.find(item=>item.id===context.candidateId)??null;
  const activeAsset=p.manholes.find(m=>m.id===context.assetId)??null;
  const activeOpening=activeAsset?.openings.find(o=>o.id===context.openingId)??null;
@@ -194,16 +194,20 @@ function assess(project,context={}){
   activeAsset?[{assetId:activeAsset.id,openingId:activeOpening?.id??null}]:[];
  const rows=[];
  const add=(kind,round,scope,{status="CONDITIONAL",instruction,why,records=[],capture=null,facts={}})=>{
-  const id=taskKey(kind,scope), decision=settings.decisions.find(d=>d.id===id);
+  const id=taskKey(kind,scope);
+  const edge=context.measurementPlanning&&scope.candidateId?candidates?.physicalEdges.find(e=>e.id===candidate?.edgeId):null;
+  const paired=edge?.directionCandidateIds.map(candidateId=>taskKey(kind,{candidateId}))??[];
+  const decision=settings.decisions.find(d=>d.status==="NOT_ACCESSIBLE"&&paired.includes(d.id))??settings.decisions.find(d=>d.id===id);
   const evidence=recordInfo(records);
   const recordedStatus=decision?.status;
   const finalStatus=decision&&status!=="COMPLETED"&&status!=="CONFLICTING"?recordedStatus:status;
   const blocked=recordedStatus==="NOT_ACCESSIBLE"||finalStatus==="NOT_APPLICABLE";
-  const catalogIds=F[kind]??(kind==="COVER_ENTRY"||kind==="SURVEY_INVENTORY"?F.COVER_CENTER:kind==="RECONCILE"?F.REVIEW:[]);
+  const catalogIds=F[kind]??(kind==="COVER_ENTRY"||kind==="SURVEY_INVENTORY"?F.COVER_CENTER:kind==="RECONCILE"?F.REVIEW:
+   kind==="DIRECT_SPAN"?F.CONTINUITY:[]);
   const row={id,kind,round,scope,title:labels[kind]??{
    FRAME:"Project reference frame",COVER_ENTRY:"Register another visible cover",SURVEY_INVENTORY:"Confirm visible cover inventory",
    OPENING_INVENTORY:"Visible opening inventory",SECTION:"Documented pipe cross-section",MATERIAL:"Observed pipe material",
-   DIAMETER:"Documented nominal diameter",CONTINUITY:"Document physical connectivity",TRACE:"Georeferenced trace acquisition",
+   DIAMETER:"Documented nominal diameter",CONTINUITY:"Document physical connectivity",DIRECT_SPAN:"Document this exact direct span",TRACE:"Georeferenced trace acquisition",
    REVIEW:"Review or revoke documentary evidence",RECONCILE:"Reconcile conflicting candidate evidence"
   }[kind],state:finalStatus,computedState:status,instruction,why,catalogIds,facts,evidence,decision:decision??null,
    capture:blocked||finalStatus==="COMPLETED"&&!["REVIEW","TRACE"].includes(capture)?null:capture};
@@ -223,7 +227,7 @@ function assess(project,context={}){
   capture:frame?"CONTROL":null
  });
  const usableCovers=p.manholes.filter(m=>eligible(m.cover)),surfaceReady=p.surfaceSurveyComplete&&usableCovers.length>=2;
- if(!p.surfaceSurveyComplete)add("COVER_ENTRY","R0",{},{
+ if(!surfaceReady)add("COVER_ENTRY","R0",{},{
   status:usableCovers.length>=2?"CONDITIONAL":"REQUIRED_NOW",capture:frame?"COVER":null,
   instruction:"Capture visible cover-centre XYZ by Total Station from a permitted surface position.",
   why:"Visible covers establish the initial plan inventory and remain physically distinct from ground and invert observations."
@@ -300,12 +304,12 @@ function assess(project,context={}){
    });
   }
  }
- if(candidate?.edgeId&&surfaceReady)candidateRows(p,candidate,candidates,settings,add);
+ if(candidate?.edgeId&&surfaceReady)candidateRows(p,candidate,candidates,settings,add,context.measurementPlanning===true);
  return {schema:VERSION,projectId:p.id,selected,selectedCandidate:candidate?.id??null,candidateStatus:candidate?.status??null,
   sourceSearchStatus:candidates?.search.status??null,availableMethods:settings.methods.slice().sort(I.order),rows};
 }
 
-function candidateRows(p,selected,network,settings,add){
+function candidateRows(p,selected,network,settings,add,measurementPlanning){
  const E=root.SubterraV2,scope={candidateId:selected.id},from=selected.from.assetId,to=selected.to.assetId;
  const pair=[from,to],sectorIds=[I.sectorId(p.id,pair),I.sectorId(p.id,[to,from])];
  const idToPort=new Map([[from,openingId(selected.from)],[to,openingId(selected.to)]]);
@@ -340,6 +344,21 @@ function candidateRows(p,selected,network,settings,add){
   why:blocked?"Documentary constraints disagree. The candidate's physical connectivity is unresolved.":disagreement.join(", ")
  });
  const excluded=!edge.feasibility.locallyEligible||edge.feasibility.globallyFeasible===false;
+ if(measurementPlanning){
+  const findings=relevant.filter(s=>s.type==="DIRECT_SPAN_CONTRADICTION"||s.type==="DIRECT_SPAN_INCONCLUSIVE"||
+   s.type==="CCTV_CONTINUITY"&&s.directSpan===true);
+  const pending=findings.filter(s=>s.sourceClass==="FIELD_OBSERVED"&&s.type!=="DIRECT_SPAN_INCONCLUSIVE"&&
+   !E.effectiveReviews(p,s).length&&!p.evidenceReviews.some(r=>r.evidenceSourceId===s.id&&r.action==="REVOKE"));
+  const resolved=edge.feasibility.conditionallyRequired||excluded;
+  add("DIRECT_SPAN","R3",scope,{
+   status:blocked?"CONFLICTING":resolved?"COMPLETED":"CONDITIONAL",
+   capture:!resolved&&!blocked&&!pending.length&&!p.simulationFlag?"DIRECT_SPAN":null,records:findings,
+   facts:{pendingReview:pending.map(s=>s.id).sort(I.order)},
+   instruction:"Use attributable documentary evidence for these exact physical openings. An inability to see or reach the span is inconclusive.",
+   why:pending.length?"Review the existing direct-span finding before seeking additional evidence.":
+    "A conclusive reviewed finding may constrain this modeled physical edge."
+  });
+ }
  const pendingR3=eligiblePair&&wanted&&!blocked&&!excluded;
  const reason=blocked||excluded?"Review the modeled exclusion or documentary conflict before acquiring more evidence.":!eligiblePair?
   "Complete the compatible endpoint inverts first.":neighbors.length?
@@ -350,7 +369,7 @@ function candidateRows(p,selected,network,settings,add){
   capture:pendingR3?"CONTINUITY":null,records:continuity,
   why:reason,instruction:"Attach an existing attributable endpoint-to-endpoint record when available. Keep inspection direction separate from hydraulic direction."
  });
- const methods=settings.methods.slice().sort(I.order);
+ const methods=measurementPlanning?root.SubterraMeasurements.authorizedMethods(p,edge.id):settings.methods.slice().sort(I.order);
  const available=traces.filter(source=>methods.some(method=>METHODS[method]===source.type)&&
   !p.evidenceReviews.some(review=>review.evidenceSourceId===source.id&&review.action==="REVOKE"));
  const attributed=linkedTracePts.filter(pt=>pt.openingId===idToPort.get(pt.assetId));
@@ -405,10 +424,12 @@ function capture(p,context,id,raw){
  const scope=row.scope,reason=text(raw.correctionReason);
  const correctionKinds=[...Object.keys(labels).filter(k=>k!=="CONTROL_POINT"&&k!=="COVER_CENTER"),"MATERIAL","DIAMETER"];
  const corrigible=correctionKinds.includes(row.kind)&&row.state==="COMPLETED"&&reason;
- if(!row.capture&&!corrigible)throw Error("Existing evidence or the current disposition closes this item");
+ if((row.decision?.status==="NOT_ACCESSIBLE"||row.state==="NOT_APPLICABLE")||!row.capture&&!corrigible)
+  throw Error("Existing evidence or the current disposition closes this item");
  const mode=row.capture??(row.kind==="MATERIAL"||row.kind==="DIAMETER"?"ATTRIBUTE":"POINT");
+ const metadataOnly=mode==="POINT"&&raw.documentUncertainty===true;
  let next;
- if(["COVER","CONTROL","OPENING","POINT","SECTION","ATTRIBUTE","CONTINUITY"].includes(mode))assertSource(raw);
+ if(["COVER","CONTROL","OPENING","POINT","SECTION","ATTRIBUTE","CONTINUITY","DIRECT_SPAN"].includes(mode)&&!metadataOnly)assertSource(raw);
  if(mode==="COVER"){
   next=E.addManhole(p,{...raw,method:"TOTAL_STATION"});
   compatible(next.manholes.at(-1).cover);
@@ -430,15 +451,29 @@ function capture(p,context,id,raw){
    next=E.addOpening(p,scope.assetId,{id:raw.id,role:raw.role,condition:raw.condition,sourceClass:raw.sourceClass,evidenceRef:raw.evidenceRef});
   }
  }else if(mode==="POINT"){
+  const prior=reason?p.points.filter(pt=>row.evidence.some(item=>item.id===pt.observationId)&&pt.assetId===scope.assetId):[];
+  if(metadataOnly){
+   if(!context.measurementPlanning||!corrigible||prior.length!==1||prior[0].observationId!==raw.sourceObservationId||
+      !eligible(prior[0])||!prior[0].sourceFrame||!text(raw.evidenceRef))
+    throw Error("Select one compatible existing observation with recorded source units and frame, and document its uncertainty revision");
+   const original=prior[0],previous=original.uncertainty;
+   const auditedValue=(value,existing,definition)=>value==null?existing:{value,unit:"m",definition};
+   raw={...raw,raw:original.raw,sourceFrame:original.sourceFrame,
+    x:original.normalized.x,y:original.normalized.y,z:original.normalized.z,observedAt:original.observedAt,
+    sourceClass:original.sourceClass,method:original.method,
+    uncertainty:{horizontal:auditedValue(raw.sigmaXY,previous.horizontal,S.HORIZONTAL),
+     vertical:auditedValue(raw.sigmaZ,previous.vertical,S.VERTICAL),
+     covariance:raw.covariance??previous.covariance,groupId:text(raw.covarianceGroupId)||previous.groupId}};
+   if(I.canonical(raw.uncertainty)===I.canonical(previous))throw Error("Supply a changed, documented uncertainty input");
+  }
   if(!POINT_METHODS.includes(raw.method))throw Error("Choose a supported survey method for the XYZ point");
   if(row.facts.target&&(raw.x!==row.facts.target.x||raw.y!==row.facts.target.y))
    throw Error("Direct burial depth requires ground at the pipe reference XY. Other ground samples can be captured in Field Verification.");
   if(row.state==="CONFLICTING"&&!reason)throw Error("Provide a reason and supporting reference to reconcile retained observations");
   if(reason&&!text(raw.evidenceRef))throw Error("A correction requires an attributable reference");
-  const prior=reason?p.points.filter(pt=>row.evidence.some(item=>item.id===pt.observationId)&&pt.assetId===scope.assetId):[];
   const correction=prior.length?{reason,supersedes:prior.map(pt=>pt.observationId)}:null;
   if(row.state==="CONFLICTING"&&!correction)throw Error("Reconcile the source record under its own asset to preserve attribution");
-  if(prior.length===1&&[raw.x,raw.y,raw.z].every((value,i)=>value===prior[0].normalized?.[["x","y","z"][i]]))
+  if(!metadataOnly&&prior.length===1&&[raw.x,raw.y,raw.z].every((value,i)=>value===prior[0].normalized?.[["x","y","z"][i]]))
    throw Error("This compatible XYZ is already recorded");
   const point={...raw,kind:row.kind,manholeId:scope.assetId,openingId:row.kind==="GROUND_SURFACE_POINT"?null:scope.openingId,
    ...(correction?{checklistCorrection:correction}:{})};
@@ -451,6 +486,12 @@ function capture(p,context,id,raw){
  }else if(mode==="CONTINUITY"){
   next=scopedOperation(p,scope.candidateId,(scoped,ports)=>E.evidence(scoped,{...raw,type:"CCTV_CONTINUITY",
    fromOpeningId:ports[0][2],toOpeningId:ports[1][2]}));
+ }else if(mode==="DIRECT_SPAN"){
+  const finding={PRESENT:"CCTV_CONTINUITY",ABSENT:"DIRECT_SPAN_CONTRADICTION",INCONCLUSIVE:"DIRECT_SPAN_INCONCLUSIVE"}[raw.finding];
+  if(!finding||!text(raw.originatorId)||raw.sourceClass!=="FIELD_OBSERVED"||row.evidence.some(e=>e.reference===text(raw.ref)))
+   throw Error("Provide a distinct attributable field document and its exact direct-span finding");
+  next=scopedOperation(p,scope.candidateId,(scoped,ports)=>E.evidence(scoped,{...raw,type:finding,
+   directSpan:raw.finding==="PRESENT",fromOpeningId:ports[0][2],toOpeningId:ports[1][2]}));
  }else if(mode==="TRACE"){
   assertSource(raw);
   if(raw.sourceOnly===true){

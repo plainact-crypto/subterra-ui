@@ -629,7 +629,7 @@ function options(raw){
  return {geometry:root.SubterraGeometry.options(raw?.geometry),acquisitionRound:round,
   declarations:assumptions(raw?.declarations)};
 }
-function calculate(data,config){
+function calculate(data,config,inspect=null){
  const E=root.SubterraV2;
  return E.geometryResult(data,config.geometry,({project,network,candidate,geometry})=>{
   const edge=network.physicalEdges.find(e=>e.id===candidate.edgeId)??null;
@@ -641,13 +641,14 @@ function calculate(data,config){
    }
   }
   const uncertainty=quantitative(project,geometry,config.declarations,contested);
-  return {schema:VERSION,projectId:project.id,candidateId:candidate.id,frame:geometry.frame,
+  const result={schema:VERSION,projectId:project.id,candidateId:candidate.id,frame:geometry.frame,
    acquisitionRound:config.acquisitionRound,geometryReference:config.geometry.reference,scenario:geometry.scenario,
    simulationFlag:project.simulationFlag,declarations:config.declarations,
    evidenceCoverage:coverage(project,geometry,candidate,edge),
    connectivitySupport:support(network,candidate,geometry,edge,uncertainty.measurementUncertainty.gravity,contested),...uncertainty,
    limitations:["FIRST_ORDER_QUALIFIED_MEASUREMENT_UNCERTAINTY","NO_PHYSICAL_ACCURACY_OR_FORMAL_CERTIFICATION",
     "NO_EXCAVATION_AUTHORIZATION"]};
+  return inspect?inspect({project,network,candidate,geometry,result}):result;
  });
 }
 function freeze(project,data,raw){

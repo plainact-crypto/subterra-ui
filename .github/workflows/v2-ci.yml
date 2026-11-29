@@ -15,6 +15,8 @@ on:
       - 'v2-checklist-view.js'
       - 'v2-uncertainty.js'
       - 'v2-uncertainty-view.js'
+      - 'v2-measurements.js'
+      - 'v2-measurements-view.js'
       - 'index.html'
       - 'data/field-catalog-v2.json'
       - 'data/demo/NCSF_87_MH_Pipe56_Four_Rounds.json'
@@ -29,6 +31,7 @@ on:
       - 'tests/test-task-02.js'
       - 'tests/test-task-03.js'
       - 'tests/test-task-04.js'
+      - 'tests/test-task-05.js'
       - 'tests/survey-fixtures.cjs'
       - '.github/workflows/v2-ci.yml'
 jobs:
@@ -52,6 +55,8 @@ jobs:
           node --check v2-checklist-view.js
           node --check v2-uncertainty.js
           node --check v2-uncertainty-view.js
+          node --check v2-measurements.js
+          node --check v2-measurements-view.js
       - name: Run deterministic engineering tests
         run: |
           node tests/test-v2.js
@@ -62,3 +67,4 @@ jobs:
           node tests/test-task-02.js
           node tests/test-task-03.js
           node tests/test-task-04.js
+          node tests/test-task-05.js

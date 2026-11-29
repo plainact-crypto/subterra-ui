@@ -35,6 +35,10 @@ Open **Field Survey Checklist** and select an asset, opening or network candidat
 
 Inspect a network candidate or calculate a live geometry scenario, then open **Evidence and uncertainty**. Review the applicable evidence coverage and the independent connectivity and measurement summaries. Enter documented covariance and model assumptions when available. Unresolved covariance or a conflicted physical point is shown as unknown where it affects a result. Use **Freeze Uncertainty Assessment** before exporting project JSON. [TASK 04 formulas, declaration examples, and verification](docs/TASK_04_UNCERTAINTY_CONFIDENCE.md)
 
+## Recommended next measurements
+
+Select a target in **Field Survey Checklist**, then choose **Assess Next Measurements**. The panel groups unresolved actions by engineering purpose, shows access and evidence prerequisites, and links to the existing capture forms. Use **Freeze Measurement Assessment** to preserve the recommendation and its inputs before exporting project JSON. [TASK 05 policy and verification](docs/TASK_05_NEXT_BEST_MEASUREMENT.md)
+
 ## NCSF retrospective demo
 
 The pinned fixtures contain 87 synthetic cover records derived from historical GIS manholes. There are 38 historical cover elevations and 49 simulated fills. The original historical vertical datum is unconfirmed and fixture-generation implementation is unavailable. The digest-pinned demo uses an explicitly synthetic UTM 17N working frame. Pen, CCTV, sonde, and QA observations in the fixture are fictional.
@@ -64,6 +68,8 @@ node --check v2-checklist.js
 node --check v2-checklist-view.js
 node --check v2-uncertainty.js
 node --check v2-uncertainty-view.js
+node --check v2-measurements.js
+node --check v2-measurements-view.js
 node tests/test-v2.js
 node tests/test-ncsf-ui.js
 node tests/test-task-00a.js
@@ -72,6 +78,7 @@ node tests/test-task-01.js
 node tests/test-task-02.js
 node tests/test-task-03.js
 node tests/test-task-04.js
+node tests/test-task-05.js
 ```
 
 CI uses Node.js 22. See the [master execution plan](docs/MASTER_EXECUTION_PLAN.md), [engineering decisions](docs/ENGINEERING_DECISIONS.md), and [defect register](docs/DEFECT_REGISTER.md).

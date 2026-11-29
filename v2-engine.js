@@ -175,7 +175,7 @@ function evidence(p,r){
    source.halfWidthM=halfWidthM;
   }
  }
- if(["CCTV_CONTINUITY","DIRECT_SPAN_CONTRADICTION","OBSERVED_HYDRAULIC_FLOW"].includes(type)){
+ if(["CCTV_CONTINUITY","DIRECT_SPAN_CONTRADICTION","DIRECT_SPAN_INCONCLUSIVE","OBSERVED_HYDRAULIC_FLOW"].includes(type)){
   source.openingIds=[nonempty(r.fromOpeningId),nonempty(r.toOpeningId)];
   if(type!=="CCTV_CONTINUITY"||r.directSpan===true){
    if(!p.pair.every((asset,i)=>p.manholes.find(m=>m.id===asset)?.openings.some(o=>o.id===source.openingIds[i])))
@@ -184,7 +184,7 @@ function evidence(p,r){
   }
  }
  const inspectionObservedAt=nonempty(r.inspectionObservedAt);
- if(inspectionObservedAt&&["CCTV_CONTINUITY","DIRECT_SPAN_CONTRADICTION"].includes(type)){
+ if(inspectionObservedAt&&["CCTV_CONTINUITY","DIRECT_SPAN_CONTRADICTION","DIRECT_SPAN_INCONCLUSIVE"].includes(type)){
   if(!S.isUtcTime(inspectionObservedAt))throw Error("Use an ISO UTC inspection observation time");
   source.inspectionObservedAt=inspectionObservedAt;
  }
@@ -488,6 +488,7 @@ function importProject(raw){
  }
  if(p.geometrySections!==undefined||p.geometryAssessments!==undefined)root.SubterraGeometry.validateProject(p);
  if(p.uncertaintyAssessments!==undefined)root.SubterraUncertainty.validateProject(p);
+ if(p.measurementPlanning!==undefined||p.measurementAssessments!==undefined)root.SubterraMeasurements.validateProject(p);
  return p;
 }
 function nextRound(p){
@@ -570,12 +571,19 @@ function assessGeometry(p,options){
 function saveGeometryAssessment(p,options){
  return root.SubterraGeometry.freeze(p,geometryData(p),options);
 }
-function assessUncertainty(p,options){
+function assessUncertainty(p,options,inspect=null){
  const U=root.SubterraUncertainty;
- return U.calculate(root.SubterraGeometry.canonicalData(geometryData(p)),U.options(options));
+ return U.calculate(root.SubterraGeometry.canonicalData(geometryData(p)),U.options(options),inspect);
 }
 function saveUncertaintyAssessment(p,options){
  return root.SubterraUncertainty.freeze(p,geometryData(p),options);
+}
+function measurementInputs(p){
+ const data=root.SubterraGeometry.canonicalData(geometryData(p));
+ const checklist=p.checklist?{...copy(p.checklist),methods:[...p.checklist.methods].sort(I.order),
+  decisions:[...p.checklist.decisions].map(copy).sort((a,b)=>I.order(a.id,b.id))}:null;
+ return {...data,name:p.name,pair:[],rounds:[],...(checklist?{checklist}:{}),
+  measurementPlanning:root.SubterraMeasurements.settings(p)};
 }
 const NCSF_DIGEST="eb5dbdccd7f5ed6947c8b38f9ed8832e6d3df8b21622ad9b817b78e4596470fc";
 function importSimulationStage(bundleText,stage){
@@ -615,4 +623,5 @@ root.SubterraV2.saveGeometryAssessment=saveGeometryAssessment;
 root.SubterraV2.geometryResult=geometryResult;
 root.SubterraV2.assessUncertainty=assessUncertainty;
 root.SubterraV2.saveUncertaintyAssessment=saveUncertaintyAssessment;
+root.SubterraV2.measurementInputs=measurementInputs;
 })(window);
