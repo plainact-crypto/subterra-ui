@@ -45,6 +45,12 @@ async function run(){
   console.log('PASS AT-01-33 browser — explicit complete scan visits 3,741 pairs, emits 7,482 candidates, and makes no historical pipe request');
   await button(demo,'Return to Port Candidate Scan').click();
   await demo.getByText(/256 of 3,741 compatible asset pairs/).waitFor();
+  await button(demo,'6 · Geometry & Depth').click();
+  await demo.locator('[data-form=geometry] [name=candidateId]').selectOption({index:1});
+  await button(demo,'Calculate Geometry').click();
+  await demo.locator('[data-geometry=plan]').waitFor();
+  assert.equal(await demo.locator('[data-geometry=three-d] .geo-hypothesis').count(),0);
+  assert.ok(!requests.some(url=>/HOLDOUT|GIS_Pipes|validation-reference/.test(url)));
   await button(demo,'1 · Total Station').click();
   for(const [stage,score] of [[1,49],[2,66],[3,66]]){
    await demo.getByRole('button',{name:/Run Next Simulated Survey Round/}).click();
@@ -217,6 +223,80 @@ async function run(){
   assert.deepEqual((await stored(page)).networkAssessments,after);
   assert.deepEqual(errors,[]);
   console.log('PASS AT-01-26 — browser network generation, ambiguity inspection, progressive reassessment and snapshot round-trip');
+
+  await button(page,'Start Another Project').click();
+  await fill('create',{name:'Synthetic geometry acceptance case',...frameFields});
+  await button(page,'Create Field Survey Project').click();
+  await declareCsv();
+  const geometryCsv='id,x,y,z,sourceClass\nA,0,0,103.25,SIMULATED\nB,3,4,105.25,SIMULATED';
+  await page.locator('#importStation').setInputFiles({name:'geometry.csv',mimeType:'text/csv',buffer:Buffer.from(geometryCsv)});
+  await button(page,'Confirm All Visible Manholes Surveyed').click();
+  await button(page,'2 · Field Verification').click();
+  for(const [manholeId,role] of [['A','OUTLET'],['B','INLET']]){
+   await fill('opening',{manholeId,id:'P',role,sourceClass:'SIMULATED'});
+   await button(page,'Register Visible Opening').click();
+   const scope=page.locator('.opening-group').filter({has:page.getByText(manholeId,{exact:true})});
+   await scope.getByRole('button',{name:'Mark All Visible Openings Recorded',exact:true}).click();
+  }
+  for(const [asset,x,y,invert,ground] of [['A','0','0','100','103'],['B','3','4','99.5','105']]){
+   for(const [kind,z] of [['PIPE_INVERT',invert],['GROUND_SURFACE_POINT',ground]]){
+    await fill('point',{kind,manholeId:asset,x,y,z,sourceFrameChoice:primary,sourceClass:'SIMULATED',
+     openingRef:kind==='PIPE_INVERT'?JSON.stringify([asset,'P']):'',evidenceRef:'SYNTHETIC-GEOMETRY-'+asset});
+    await button(page,'Record XYZ Observation').click();
+   }
+  }
+  await button(page,'6 · Geometry & Depth').click();
+  const groundIds=(await stored(page)).points.filter(pt=>pt.kind==='GROUND_SURFACE_POINT').map(pt=>pt.observationId);
+  const invertIds=(await stored(page)).points.filter(pt=>pt.kind==='PIPE_INVERT').map(pt=>pt.observationId);
+  for(const invertId of invertIds){
+   await page.getByText('Record a documented cross-section',{exact:true}).click();
+   await fill('geometry-section',{invertId,diameterM:'0.4',diameterDefinition:'VERTICAL_INTERNAL',
+    sourceClass:'SIMULATED',evidenceRef:'SYNTHETIC-VERTICAL-SECTION'});
+   await button(page,'Record Cross-Section').click();
+  }
+  await fill('geometry',{candidateId:portCandidate});
+  await button(page,'Calculate Geometry').click();
+  await page.locator('[data-geometry=plan]').waitFor();
+  assert.equal(await page.locator('[data-geometry=three-d] .geo-hypothesis').count(),0);
+  await page.getByText(/Physical continuity and intermediate hidden alignment are unresolved/).waitFor();
+  assert.ok(await page.locator('.geometry-result td').getByText('Unknown',{exact:true}).count()>0);
+  await fill('geometry',{candidateId:portCandidate,scenario:'straight',surfaceMode:'LINEAR_PROFILE',
+   surfaceDoc:'SYNTHETIC-GROUND-PROFILE',sampleIds:JSON.stringify(groundIds)});
+  await button(page,'Calculate Geometry').click();
+  assert.ok(await page.locator('[data-geometry=profile] .geo-hypothesis').count()>0);
+  assert.ok(await page.locator('[data-geometry=profile] .geo-surface').count()>0);
+  assert.ok(await page.locator('[data-geometry=plan] .geo-simulated').count()>0);
+  await page.getByText(/user selected straight constant gradient/).waitFor();
+  await page.getByText('100.200',{exact:true}).first().waitFor();
+  const threeD=page.locator('[data-geometry=three-d]');
+  const beforeRotate=await threeD.innerHTML();
+  await button(page,'Rotate right').click();
+  assert.notEqual(await threeD.innerHTML(),beforeRotate);
+  assert.equal(await threeD.locator('.geo-hypothesis').count(),1);
+  await button(page,'Freeze Geometry Assessment').click();
+  const frozenGeometry=(await stored(page)).geometryAssessments[0];
+  assert.equal(frozenGeometry.result.metrics.horizontal.value,5);
+  assert.equal(frozenGeometry.result.profile.rows.find(row=>row.t===.5).depths.INVERT_DEPTH.value,4.25);
+  assert.equal(frozenGeometry.result.profile.rows[0].depths.EXTERNAL_CROWN_COVER.value,null);
+  if(process.env.SUBTERRA_GEOMETRY_SCREENSHOTS){
+   const out=process.env.SUBTERRA_GEOMETRY_SCREENSHOTS;
+   await button(page,'GEOMETRY-1').click();
+   await fs.mkdir(out,{recursive:true});
+   await page.locator('[data-geometry-panel=profile]').screenshot({path:path.join(out,'task-02-longitudinal-profile.png')});
+   await page.locator('[data-geometry-panel=three-d]').screenshot({path:path.join(out,'task-02-3d-inspection.png')});
+  }
+  const geometryDownload=page.waitForEvent('download');
+  await button(page,'Export JSON').click();
+  const geometryJson=await fs.readFile(await (await geometryDownload).path());
+  await page.locator('#importProject').setInputFiles({name:'geometry.json',mimeType:'application/json',buffer:geometryJson});
+  await page.getByText('SUBTERRA v2 project imported',{exact:true}).waitFor();
+  assert.deepEqual((await stored(page)).geometryAssessments[0],frozenGeometry);
+  await button(page,'6 · Geometry & Depth').click();
+  await button(page,'GEOMETRY-1').click();
+  await page.getByText('Viewing immutable snapshot GEOMETRY-1.',{exact:true}).waitFor();
+  await page.locator('[data-geometry=profile] .geo-hypothesis').first().waitFor();
+  assert.deepEqual(errors,[]);
+  console.log('PASS AT-02-27 — Chromium verified plan, section, rotatable 3D, assumptions, unknowns and frozen JSON replay');
 
  }finally{
   if(browser)await browser.close();

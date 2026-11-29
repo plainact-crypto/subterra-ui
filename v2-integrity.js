@@ -188,6 +188,7 @@ function surveyCsv(body){
    uncertaintyUnit:at("uncertaintyunit").trim()||null,horizontalUncertaintyDefinition:at("horizontaluncertaintydefinition").trim()||null,
    verticalUncertaintyDefinition:at("verticaluncertaintydefinition").trim()||null,covariance,covarianceGroupId:at("covariancegroupid").trim(),
    openingId:at("openingid").trim(),evidenceSourceId:at("evidencesourceid").trim(),sequence:numeric("sequence"),chainageM:numeric("chainagem"),
+   ...(at("tracereference").trim()?{traceReference:at("tracereference").trim(),traceReferenceRef:at("tracereferenceref").trim()}:{}),
    method:at("method").trim()||(["FIELD_OBSERVED","SIMULATED"].includes(sourceClass)?"TOTAL_STATION":null)};
  });
 }

@@ -1,4 +1,4 @@
-# SUBTERRA v2.4 — Deterministic network candidate development baseline
+# SUBTERRA v2.5 — Deterministic XYZ geometry
 
 SUBTERRA is a browser-local, deterministic survey workspace for provisional gravity sewer sectors. Start with Total Station XYZ for visible covers, then record typed evidence, manual detail XYZ and attributable review records. The technical director has withheld operational baseline approval. See the [pinned TASK 00 audit](docs/TASK_00_BASELINE_AUDIT.md) and [development status](docs/DEVELOPMENT_STATUS.md).
 
@@ -23,6 +23,10 @@ Use **Scan All Cover Pairs** to visit every compatible cover pair when the pair 
 
 The direct gravity-span solver permits unmatched ports and disconnected hypotheses. It reports local eligibility separately from participation in completed exact matches. Reviewed endpoint connectivity is shared by both directed views with the original inspection order preserved. Hydraulic direction remains unresolved until separately documented by a dated flow observation. [TASK 01 mathematical report](docs/TASK_01_MATHEMATICAL_RECONSTRUCTION.md)
 
+## Geometry and depth
+
+Open **Geometry & Depth** and select an enumerated candidate. Record internal invert, internal or external crown, centreline and ground as distinct XYZ references. Ground comes from co-located observations, an explicitly documented local cover tie, or a selected linear profile or terrain model. To inspect a straight, constant-gradient hypothesis, select it explicitly. The workspace shows plan, longitudinal section, and a rotatable 3D view with discrete observation markers and dashed conditional geometry. Use **Freeze Geometry Assessment** before project export to preserve the versioned result and its evidence. [TASK 02 specification and verification](docs/TASK_02_GEOMETRY_DEPTH.md)
+
 ## NCSF retrospective demo
 
 The pinned fixtures contain 87 synthetic cover records derived from historical GIS manholes. There are 38 historical cover elevations and 49 simulated fills. The original historical vertical datum is unconfirmed and fixture-generation implementation is unavailable. The digest-pinned demo uses an explicitly synthetic UTM 17N working frame. Pen, CCTV, sonde, and QA observations in the fixture are fictional.
@@ -44,6 +48,8 @@ Historical Pipe 56 comparison is available for the original unedited final secto
 node --check v2-integrity.js
 node --check v2-survey.js
 node --check v2-network.js
+node --check v2-geometry.js
+node --check v2-geometry-view.js
 node --check v2-engine.js
 node --check v2-app.js
 node tests/test-v2.js
@@ -51,6 +57,7 @@ node tests/test-ncsf-ui.js
 node tests/test-task-00a.js
 node tests/test-task-00b.js
 node tests/test-task-01.js
+node tests/test-task-02.js
 ```
 
 CI uses Node.js 22. See the [master execution plan](docs/MASTER_EXECUTION_PLAN.md), [engineering decisions](docs/ENGINEERING_DECISIONS.md), and [defect register](docs/DEFECT_REGISTER.md).

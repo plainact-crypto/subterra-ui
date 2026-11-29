@@ -118,8 +118,14 @@ The Technical Director approved TASK 00A at `510f7581146d7311518aa266c35195f91f5
 
 ## TASK 01 — Mathematical Reconstruction Solver
 
-TASK 00B was approved at `d31926b5aca1fabbae789487431ebe970281c944`. TASK 01 is on `task-01-mathematical-reconstruction`, stacked on the accepted TASK 00B branch. The [mathematical report](TASK_01_MATHEMATICAL_RECONSTRUCTION.md) records the model, exact matching, evidence constraints, commands, measured performance and acceptance results. Technical Director source review is requested. TASK 02 requires separate authorization.
+TASK 00B was approved at `d31926b5aca1fabbae789487431ebe970281c944`. TASK 01 is on `task-01-mathematical-reconstruction`, stacked on the accepted TASK 00B branch. The [mathematical report](TASK_01_MATHEMATICAL_RECONSTRUCTION.md) records the model, exact matching, evidence constraints, commands, measured performance and acceptance results. The final gate and approval are recorded below.
 
 ### TASK 01 final engineering gate
 
-The Technical Director provisionally accepted `f15dd426f2df75c39e7887a2d2d8f6c1ce7beae0` and requested corrections on the existing draft PR #18. The final-gate implementation gives both directed views the same physical-edge documentation, records hydraulic flow separately, and distinguishes local eligibility from exact matching participation. The complete NCSF cover scan visits 3,741 pairs and generates 7,482 hypotheses. New snapshots use the v2 network model. V1 snapshots retain their original data and digests. The report records AT-01-28–33, real-browser evidence and the unchanged source datasets. Final software approval, operational engineering approval and TRL 4 remain withheld pending the applicable reviews.
+The Technical Director provisionally accepted `f15dd426f2df75c39e7887a2d2d8f6c1ce7beae0` and requested corrections on draft PR #18. The final-gate implementation gives both directed views the same physical-edge documentation, records hydraulic flow separately, and distinguishes local eligibility from exact matching participation. The complete NCSF cover scan visits 3,741 pairs and generates 7,482 hypotheses. New snapshots use the v2 network model. V1 snapshots retain their original data and digests. The report records AT-01-28–33, real-browser evidence and the unchanged source datasets.
+
+The Technical Director subsequently approved TASK 01 at `2e367350077a58e301e21939648d92def14210a1` within software scope after reviewing PR #18 and CI.
+
+## TASK 02 — Deterministic 3D Geometry, Depth and Longitudinal Profile Engine
+
+TASK 02 is on `task-02-geometry-depth`, stacked on the approved TASK 01 branch. The [TASK 02 report](TASK_02_GEOMETRY_DEPTH.md) captures the formulas, physical reference model, actual test results, browser evidence and prospective UNDP pilot protocol. TASK 03 and execution of the pilot require separate authorization. Operational engineering approval and TRL 4 remain withheld.
