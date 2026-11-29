@@ -132,4 +132,8 @@ TASK 02 is on `task-02-geometry-depth`, stacked on the approved TASK 01 branch. 
 
 ## TASK 03 — Adaptive Field Survey Checklist
 
-TASK 03 is on `task-03-adaptive-checklist`, stacked on the approved TASK 02 branch. The [TASK 03 report](TASK_03_ADAPTIVE_CHECKLIST.md) records catalog coverage, conditional acquisition, disposition and capture controls, the acceptance outputs, and Chromium screenshots. TASK 04 and pilot execution require separate authorization. Operational engineering approval and TRL 4 remain withheld.
+TASK 03 is on `task-03-adaptive-checklist`, stacked on the approved TASK 02 branch. The Technical Director approved `93e576916c748db9be0bcbe1f16098fcfef90148` within its adaptive checklist software scope. The [TASK 03 report](TASK_03_ADAPTIVE_CHECKLIST.md) records catalog coverage, conditional acquisition, disposition and capture controls, the acceptance outputs, and Chromium screenshots.
+
+## TASK 04 — Deterministic Uncertainty and Confidence Engine
+
+TASK 04 is on `task-04-uncertainty-confidence`, stacked on the approved TASK 03 branch. The [TASK 04 report](TASK_04_UNCERTAINTY_CONFIDENCE.md) records the evidence rubric, joint-input uncertainty model, analytical propagation, limitations, acceptance outputs and Chromium screenshots. TASK 05 and pilot execution require separate authorization. Operational engineering approval and TRL 4 remain withheld.

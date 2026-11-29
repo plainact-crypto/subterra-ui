@@ -9,7 +9,8 @@
   };
   const el=document.getElementById("app");
   const state={p:null,catalog:null,checklistMode:"focused",checklistOpen:null,tab:"survey",filter:"",section:"ALL",lastError:null,mapScope:"sector",demoBundle:null,historicalComparison:null,network:null,candidateId:null,networkLimits:{},
-    geometry:null,geometryConfig:null,geometryForm:{},geometrySnapshotId:null,geometryYaw:35,geometryTilt:24};
+    geometry:null,geometryConfig:null,geometryForm:{},geometrySnapshotId:null,geometryYaw:35,geometryTilt:24,
+    uncertainty:null,uncertaintyDraft:null};
   const safe=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const n=(v,d=2)=>Number.isFinite(v)?Number(v).toFixed(d):"—";
   const color=score=>{
@@ -32,11 +33,12 @@
     state.lastError=String(message||"");const p=document.getElementById("notification");
     if(p){p.textContent=state.lastError;p.hidden=false;}
   }
-  function update(p,message,snapshot=null){
-    if(state.p?.id!==p.id){state.networkLimits={};state.candidateId=null;state.geometryForm={};state.checklistOpen=null;state.checklistMode="focused";}
+  function update(p,message,snapshot=null,uncertaintySnapshot=null){
+    if(state.p?.id!==p.id){state.networkLimits={};state.candidateId=null;state.geometryForm={};state.checklistOpen=null;state.checklistMode="focused";state.uncertaintyDraft=null;}
     state.p=p;
     state.network=null;
-    state.geometry=snapshot?.result??null;state.geometryConfig=null;state.geometrySnapshotId=snapshot?.id??null;
+    if(!uncertaintySnapshot){state.geometry=snapshot?.result??null;state.geometryConfig=null;state.geometrySnapshotId=snapshot?.id??null;}
+    state.uncertainty=uncertaintySnapshot?{config:uncertaintySnapshot.config,result:uncertaintySnapshot.result,archiveId:uncertaintySnapshot.id}:null;
     state.historicalComparison=null;
     const persisted=persist();
     render();
@@ -387,6 +389,12 @@
   }
   const human=value=>String(value??"unknown").replaceAll("_"," ").toLowerCase();
   const reportNetwork=p=>state.network??(state.network=E.assessNetwork(p,state.networkLimits));
+  function uncertaintyPanel(p,requested){
+    const geometry=window.SubterraGeometry.options(requested),canonical=I.canonical;
+    const active=canonical(state.uncertainty?.config.geometry??null)===canonical(geometry)?state.uncertainty:null;
+    const draft=state.uncertaintyDraft?.id===geometry.candidateId?state.uncertaintyDraft.value:null;
+    return window.SubterraUncertaintyView.render(p,geometry,active,draft,{safe,human,field,txt,number,select,dataForm,canonical});
+  }
   function networkTab(p,result,candidate){
     const portLabels=new Map(result.ports.map(port=>[port.id,port.assetId+" / "+port.openingId]));
     const endpoint=end=>end.portId?portLabels.get(end.portId):end.assetId;
@@ -429,7 +437,8 @@
        '<small>'+safe([...feature.observationIds,...feature.evidenceRefs,...feature.assumptions].join(" · "))+'</small></td></tr>').join("")+
       '</tbody></table></div>'+(candidate.features.trace.conflictStatus==="UNRESOLVED_CONFLICT"?'<p class="caution">Trace reconciliation required. Measurements remain separate from the connector.</p>':'')+
       '<button type="button" class="btn secondary" data-action="inspect-network-sector">Open This Sector for Field Verification</button> '+
-      '<button type="button" class="btn secondary" data-action="checklist-candidate">Open Checklist for Candidate</button>':"";
+      '<button type="button" class="btn secondary" data-action="checklist-candidate">Open Checklist for Candidate</button>'+
+      uncertaintyPanel(p,{candidateId:candidate.id,search:result.search.limits}):"";
     const archived=p.networkAssessments??[];
     const history=archived.length?'<h3>Frozen network assessments</h3><ul>'+archived.map(snapshot=>'<li>'+safe(snapshot.id)+' · '+
       snapshot.result.candidates.length+' candidates · '+safe(human(snapshot.result.search.status))+' · '+snapshot.result.changes.length+' candidate changes'+
@@ -489,7 +498,8 @@
       (history?'<h3>Frozen geometry assessments</h3><div>'+history+'</div>':"")+
       (state.geometrySnapshotId?'<p>Viewing immutable snapshot '+safe(state.geometrySnapshotId)+'.</p>':"")+
       (state.geometryConfig?'<button class="btn secondary" data-action="freeze-geometry">Freeze Geometry Assessment</button>':"")+
-      (state.geometry?window.SubterraGeometryView.render(state.geometry,state.geometryYaw,state.geometryTilt):"")+'</div>';
+      (state.geometry?window.SubterraGeometryView.render(state.geometry,state.geometryYaw,state.geometryTilt):"")+
+      (state.geometryConfig?uncertaintyPanel(p,state.geometryConfig):"")+'</div>';
   }
   function main(p,r){
     const networkMode=state.tab==="network",geometryMode=state.tab==="geometry",checklistMode=state.tab==="catalog";
@@ -528,7 +538,7 @@
       '<button data-tab="geometry" class="'+(geometryMode?"active":"")+'">6 · Geometry &amp; Depth</button></div>'+
       (geometryMode?geometryTab(p,network):networkMode?networkTab(p,network,candidate):state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
       state.tab==="catalog"?catalogTab(p):state.tab==="rounds"?roundsTab(p,r):surveyTab(p,r))+
-      '<footer class="application-footer">SUBTERRA v2.6 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
+      '<footer class="application-footer">SUBTERRA v2.7 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
       '<aside class="tasks-wrapper">'+(networkMode||geometryMode?'':tasks(p,r))+'</aside></div>';
   }
   function render(){
@@ -584,6 +594,18 @@
         ...(data.surfaceMode==="LINEAR_PROFILE"?{sampleIds:readList(data.sampleIds)}:{}),
         ...(data.surfaceMode==="DECLARED_TIN"?{triangles:readList(data.triangles)}:{})}};
       state.geometry=E.assessGeometry(p,options);state.geometryConfig=options;state.geometryForm=data;state.geometrySnapshotId=null;render();return;
+    }
+    if(name==="uncertainty"){
+      const advanced=data.advanced?.trim()?JSON.parse(data.advanced):{};
+      if(!advanced||typeof advanced!=="object"||Array.isArray(advanced))throw Error("Supply additional declarations as one JSON object");
+      const config=window.SubterraUncertainty.options({geometry:JSON.parse(data.geometry),acquisitionRound:data.acquisitionRound||null,
+        declarations:{...advanced,independenceRef:data.independence.trim()||null,isotropyRef:data.isotropy.trim()||null,
+          axisIndependenceRef:data.axisIndependence.trim()||null,jointNormalRef:data.jointNormal.trim()||null,
+          coverageFactor:Number(data.coverageFactor)}});
+      const result=E.assessUncertainty(p,config);
+      state.uncertainty={config,result,archiveId:null};
+      state.uncertaintyDraft={id:config.geometry.candidateId,value:config.declarations};
+      render();return;
     }
     if(name==="review"){update(E.reviewEvidence(p,data),"Evidence decision recorded.");return;}
     if(name==="filter"){state.filter=String(data.query||"");state.section=String(data.section||"ALL");render();return;}
@@ -676,6 +698,19 @@
         const snapshot=p.geometryAssessments?.find(item=>item.id===target.dataset.id);
         if(!snapshot)throw Error("Frozen geometry assessment not found");
         state.geometry=window.SubterraGeometry.replay(snapshot);state.geometryConfig=null;state.geometrySnapshotId=snapshot.id;render();return;
+      }
+      if(action==="freeze-uncertainty"){
+        if(!state.uncertainty||state.uncertainty.archiveId)throw Error("Calculate a current assessment first");
+        const next=E.saveUncertaintyAssessment(p,state.uncertainty.config);
+        if(new Blob([JSON.stringify(next)]).size>PROJECT_FILE_LIMIT)throw Error("The snapshot would exceed the 64 MiB project interchange limit");
+        update(next,"Uncertainty assessment frozen and available in the project JSON.",null,next.uncertaintyAssessments.at(-1));return;
+      }
+      if(action==="load-uncertainty"){
+        const record=p.uncertaintyAssessments?.find(item=>item.id===target.dataset.id);
+        if(!record)throw Error("Frozen uncertainty assessment not found");
+        state.uncertainty={config:record.config,result:window.SubterraUncertainty.replay(record),archiveId:record.id};
+        state.uncertaintyDraft={id:record.config.geometry.candidateId,value:record.config.declarations};
+        render();return;
       }
       if(action==="full-cover-scan"){
         const applied=N.completeCoverScanOptions(reportNetwork(p).assetPairCount);

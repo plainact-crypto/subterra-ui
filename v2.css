@@ -196,3 +196,20 @@ td small{display:block;color:#8a9ba9;line-height:1.5;margin-top:3px}
 .checklist-reason,.checklist-target{border-left:3px solid #8babbe;padding:6px 8px;background:#eef5fa}
 .checklist-methods fieldset{display:flex;flex-wrap:wrap;gap:7px 16px;border:1px solid var(--stroke);margin-bottom:10px}
 .checklist-card:has(form){grid-column:1/-1}
+
+/* TASK 04 candidate evidence and uncertainty */
+.task04-card{margin-top:24px;padding:16px;border:1px solid var(--stroke);border-radius:10px;background:#fbfdfe}
+.task04-card h3{margin:0 0 12px;padding:0;border:0}
+.task04-card h4{margin:15px 0 4px;color:#21485e}
+.task04-card details,.task04-history{margin:10px 0}
+.task04-card td small{display:block;color:#49667a;white-space:normal}
+.task04-dimensions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px}
+.task04-dimensions>div{padding:12px;border:1px solid #cadde9;border-radius:7px;background:#f0f7fb}
+.task04-dimensions small{display:block;color:#39596c;font-weight:600}
+.task04-dimensions strong{display:block;margin-top:6px;color:#153b53;font-size:16px}
+.task04-dimensions p,.task04-limit{margin:8px 0 0;font-size:13px}
+.task04-limit{padding:9px 11px;border-left:3px solid #759aad;background:#eff6f9}
+.task04-ellipse{display:block;width:132px;height:86px}
+.task04-ellipse ellipse{fill:#c5deef;fill-opacity:.65;stroke:#225d88;stroke-width:1.5}
+.task04-ellipse text{font:12px ui-sans-serif,system-ui;fill:#214759}
+.task04-card textarea{width:100%;min-height:100px;padding:8px;border:1px solid var(--stroke);border-radius:6px;font:12px ui-monospace,monospace}

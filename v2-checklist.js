@@ -491,5 +491,5 @@ function saveDescriptive(p,id,scope,raw){
 }
 
 root.SubterraChecklist=Object.freeze({VERSION,MAPPING,CATALOG_HASH,METHODS,POINT_METHODS,DISPOSITIONS,roleValues,conditionValues,
- mapping,assess,validate,setSelection,setMethods,setDecision,clearDecision,capture,saveDescriptive});
+ mapping,assess,validate,setSelection,setMethods,setDecision,clearDecision,capture,saveDescriptive,pointResult});
 })(window);
