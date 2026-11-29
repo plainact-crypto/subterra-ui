@@ -19,7 +19,9 @@ Observation source classes are `FIELD_OBSERVED`, `HISTORICAL_RECORD`, `SIMULATED
 
 After signing off the compatible visible cover inventory, open **Assess Network Candidates**. The engine lists nominal directed alternatives regardless of the active inspection sector. Register visible openings to add physical-port alternatives. Use **Reassess and Save Network** to freeze the assessment and its change record. Select one candidate to inspect its dashed connector and evidence, or open its sector to add observations. Incomplete candidate or hypothesis searches report the limits that were reached.
 
-The direct gravity-span solver permits unmatched ports and disconnected hypotheses. Its evidence dimensions and reviewed documentary constraints are separate from any claim of physical detection. [TASK 01 mathematical report](docs/TASK_01_MATHEMATICAL_RECONSTRUCTION.md)
+Use **Scan All Cover Pairs** to visit every compatible cover pair when the pair and candidate counts fit within the existing limits. This produces two cover-level hypotheses per pair and omits physical-port matching. The view reports visited, total and unassessed pairs. **Return to Port Candidate Scan** restores the normal network search.
+
+The direct gravity-span solver permits unmatched ports and disconnected hypotheses. It reports local eligibility separately from participation in completed exact matches. Reviewed endpoint connectivity is shared by both directed views with the original inspection order preserved. Hydraulic direction remains unresolved until separately documented by a dated flow observation. [TASK 01 mathematical report](docs/TASK_01_MATHEMATICAL_RECONSTRUCTION.md)
 
 ## NCSF retrospective demo
 

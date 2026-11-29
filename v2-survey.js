@@ -193,5 +193,5 @@ function summary(p){
   quarantined:points.filter(pt=>!pt.normalized).map(pt=>({observationId:pt.observationId??null,reasons:pt.calculationIssues}))};
 }
 root.SubterraSurvey=Object.freeze({VERSION,REGISTRY,AXES,HORIZONTAL,VERTICAL,POINTS,OPENING_POINTS,start,addFrame,documentBenchmark,
- frame,identity,component,observation,prepare,legacy,covarianceValid,summary});
+ frame,identity,component,observation,prepare,legacy,covarianceValid,summary,isUtcTime:time});
 })(window);

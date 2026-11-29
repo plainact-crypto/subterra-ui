@@ -2,7 +2,7 @@
 (function(root){
 "use strict";
 const I=root.SubterraIntegrity;
-const VERSION="subterra-network/1";
+const VERSION="subterra-network/2";
 const LIMITS=Object.freeze({assetPairs:256,candidates:512,physicalEdges:24,searchNodes:20000});
 const CAPS={assetPairs:5000,candidates:10000,physicalEdges:64,searchNodes:100000};
 const order=I.order;
@@ -15,11 +15,19 @@ const unique=values=>sorted(new Set(values.filter(Boolean)));
 const round=(n,d)=>Math.abs(n)>Number.MAX_SAFE_INTEGER/10**d?n:Math.round(n*10**d)/10**d;
 
 function limits(raw={}){
- return Object.fromEntries(Object.entries(LIMITS).map(([name,fallback])=>{
+ const mode=raw.mode??"NETWORK";
+ if(!["NETWORK","COVER_PAIRS_ONLY"].includes(mode))throw Error("Invalid network assessment mode");
+ const budgets=Object.fromEntries(Object.entries(LIMITS).map(([name,fallback])=>{
   const value=raw[name]??fallback;
   if(!Number.isSafeInteger(value)||value<1||value>CAPS[name])throw Error("Invalid network search limit: "+name);
   return [name,value];
  }));
+ return {...budgets,mode};
+}
+function completeCoverScanOptions(pairCount){
+ if(!Number.isSafeInteger(pairCount)||pairCount<1)throw Error("At least two compatible covers are required for a complete scan");
+ if(pairCount>CAPS.assetPairs||2*pairCount>CAPS.candidates)throw Error("The complete cover-pair scan would exceed the configured computational ceiling");
+ return limits({mode:"COVER_PAIRS_ONLY",assetPairs:pairCount,candidates:2*pairCount});
 }
 function feature(value,units,{points=[],sources=[],assumptions=[],conflict=false,calculated=false}={}){
  return {value:value??null,units,observationIds:unique([...points.map(p=>p.observationId),...sources.map(s=>s.observationId)]),
@@ -56,10 +64,23 @@ function direction(port,north){
   assumptions:["Opening center toward the surveyed outward pipe-axis point, clockwise from "+north+"."]});
 }
 
+const FLOW_METHODS=Object.freeze(["DIRECT_FLOW_OBSERVATION","TRACER_TRANSIT_OBSERVATION"]);
+const validFlowObservation=obs=>!!obs&&FLOW_METHODS.includes(obs.method)&&root.SubterraSurvey.isUtcTime(obs.observedAt);
+function hydraulicEvidence(documents){
+ const choices=new Map(documents.map(document=>[I.canonical(document.direction),document.direction]));
+ return {status:choices.size>1?"CONFLICTING_OR_VARIABLE_OBSERVED_FLOW":choices.size===1?"DOCUMENTED_FLOW_OBSERVATION":"UNRESOLVED",
+  direction:choices.size===1?choices.values().next().value:null,documents};
+}
+function connectivityEvidence(documents,conflict=false){
+ return {status:conflict?"DOCUMENTARY_CONFLICT":documents.some(d=>d.meaning==="DOCUMENTED_DIRECT_SPAN")?"DOCUMENTED_DIRECT_SPAN":
+  documents.length?"DOCUMENTED_ENDPOINT_CONTINUITY":"UNRESOLVED",documents,physicalVerification:"UNESTABLISHED"};
+}
+
 function documentaryRecords(p,review,ports){
  const counts=new Map(),assets=new Set(p.manholes.map(m=>m.id));
  for(const source of p.evidence)counts.set(source.id,(counts.get(source.id)||0)+1);
- const sectors=new Map(),requires=new Map(),prohibits=new Map(),seals=new Map(),unscoped=[];
+ const sectors=new Map(),connectivity=new Map(),hydraulicFlow=new Map(),prohibits=new Map(),seals=new Map(),unscoped=[];
+ const chronology=new Map((p.evidenceChronology??[]).map(item=>[item.id,item]));
  for(const source of p.evidence){
   if(source.projectId!==p.id||!I.text(source.id)||counts.get(source.id)!==1||!I.text(source.ref))continue;
   let scope;
@@ -68,7 +89,7 @@ function documentaryRecords(p,review,ports){
    !assets.has(scope[1])||!assets.has(scope[2])||I.sectorId(p.id,scope.slice(1))!==source.sectorId)continue;
   if(!sectors.has(source.sectorId))sectors.set(source.sectorId,new Map());
   sectors.get(source.sectorId).set(source.id,source);
-  if(p.simulationFlag||source.sourceClass!=="FIELD_OBSERVED"||!["PERMANENT_PORT_SEAL","CCTV_CONTINUITY","DIRECT_SPAN_CONTRADICTION","SPATIAL_CONSTRAINTS"].includes(source.type))continue;
+  if(p.simulationFlag||source.sourceClass!=="FIELD_OBSERVED"||!["PERMANENT_PORT_SEAL","CCTV_CONTINUITY","DIRECT_SPAN_CONTRADICTION","OBSERVED_HYDRAULIC_FLOW"].includes(source.type))continue;
   const reviews=review(p,source);
   if(!reviews.length)continue;
   const document={id:source.id,ref:source.ref,sourceClass:source.sourceClass,
@@ -82,7 +103,6 @@ function documentaryRecords(p,review,ports){
    seals.set(id,[...(seals.get(id)??[]),document]);
    continue;
   }
-  if(source.type==="SPATIAL_CONSTRAINTS")continue;
   const ids=source.openingIds;
   if(!Array.isArray(ids)||ids.length!==2){
    if(source.directSpan===true||source.type==="DIRECT_SPAN_CONTRADICTION")unscoped.push({code:"UNRESOLVED_DOCUMENT_SCOPE",documents:[document]});
@@ -94,12 +114,24 @@ function documentaryRecords(p,review,ports){
    continue;
   }
   const id=edgeId(...ends);
-  const record={...document,directedAssets:scope.slice(1),portIds:ends,
+  const trail=chronology.get(source.id);
+  const inspection={assetIds:scope.slice(1),portIds:ends,observedAt:source.inspectionObservedAt??trail?.observedAt??null,
+   recordedAt:trail?.recordedAt??null};
+  if(source.type==="OBSERVED_HYDRAULIC_FLOW"){
+   const measured=source.observedFlow,from=measured&&portId(measured.from?.assetId,measured.from?.openingId);
+   const to=measured&&portId(measured.to?.assetId,measured.to?.openingId);
+   if(!ends.includes(from)||!ends.includes(to)||from===to||!validFlowObservation(measured))continue;
+   const record={...document,inspection,observedAt:measured.observedAt,method:measured.method,direction:{fromPortId:from,toPortId:to}};
+   hydraulicFlow.set(id,[...(hydraulicFlow.get(id)??[]),record]);
+   continue;
+  }
+  const record={...document,inspection,
    meaning:source.type==="DIRECT_SPAN_CONTRADICTION"?"CONTRADICTED_DIRECT_SPAN":source.directSpan===true?"DOCUMENTED_DIRECT_SPAN":"ENDPOINT_CONTINUITY_DIRECTNESS_UNRESOLVED"};
-  const target=source.type==="DIRECT_SPAN_CONTRADICTION"?prohibits:requires;
+  const target=source.type==="DIRECT_SPAN_CONTRADICTION"?prohibits:connectivity;
   target.set(id,[...(target.get(id)??[]),record]);
  }
- return {sectors,requires,prohibits,seals,unscoped};
+ return {sectors,connectivity,hydraulicFlow,prohibits,seals,unscoped};
+
 }
 
 function traceBySector(p){
@@ -127,9 +159,6 @@ function makeCandidate(p,first,second,fromPort,toPort,shared,context){
  const trace=relevantTrace.length?context.trace({...p,pair:[first.id,second.id],points:relevantTrace},scoped,from.normalized,[g.x,g.y],g.length):null;
  const hasTraceConflict=!!trace?.retainedObservations.some(t=>t.predictionStatus==="RECONCILIATION_REQUIRED");
  if(trace)trace.scope="SECTOR_OBSERVATIONS_REQUIRE_PORT_ATTRIBUTION";
- const support=shared.documents;
- const scopedSupport=support.filter(d=>d.directedAssets[0]===first.id&&d.portIds[0]===fromPort?.id);
- const direct=scopedSupport.some(d=>d.meaning==="DOCUMENTED_DIRECT_SPAN");
  const spatial=[...scoped.values()].filter(s=>s.type==="SPATIAL_CONSTRAINTS"&&s.spatialConflict===true&&
   s.sourceClass==="FIELD_OBSERVED"&&!p.simulationFlag&&context.review(p,s).length);
  const roles=portBased?[fromPort,toPort].map(port=>knownText(port.opening.role)??"UNKNOWN"):null;
@@ -150,8 +179,8 @@ function makeCandidate(p,first,second,fromPort,toPort,shared,context){
   diameter:portBased?compareAttributes(fromPort,toPort,diameter,"relation"):feature(null,"relation"),
   openingRoles:feature(roles,"role",{sources:portBased?[fromPort.opening,toPort.opening]:[],conflict:roleConflict}),
   openingConditions:feature(condition,"condition",{sources:portBased?[fromPort.opening,toPort.opening]:[]}),
-  continuity:feature(scopedSupport.length?direct?"DOCUMENTED_DIRECT_SPAN":"DOCUMENTED_ENDPOINT_CONTINUITY":null,"review status",
-   {sources:scopedSupport,assumptions:["Documentary claims and review references are unauthenticated."]}),
+  continuity:feature(null,"review status"),
+  hydraulicFlow:feature(null,"observed port direction"),
   trace:feature(trace,"observations",{points:relevantTrace.filter(pt=>pt.normalized),sources:unique(relevantTrace.map(pt=>pt.evidenceSourceId)).map(id=>scoped.get(id)).filter(Boolean),
    conflict:hasTraceConflict,assumptions:["Retain source-linked points. A trace does not construct continuous pipe geometry."]}),
   spatialConflict:feature(spatial.length?spatial.map(s=>s.ref):null,"document references",{sources:spatial,conflict:spatial.length>0}),
@@ -160,7 +189,6 @@ function makeCandidate(p,first,second,fromPort,toPort,shared,context){
    assumptions:["Input uncertainty and covariance only. Propagation is deferred."]})
  };
  const reasons=portBased?["VISIBLE_PHYSICAL_PORT_PAIR"]:["PORT_INVENTORY_INCOMPLETE_ASSET_HYPOTHESIS"];
- if(!scopedSupport.length)reasons.push("CONTINUITY_UNRESOLVED");
  if(g.length===0)reasons.push("COINCIDENT_NOMINAL_XY");
  if(g.length===null)reasons.push("PLAN_GEOMETRY_UNAVAILABLE");
  if(roles?.includes("UNKNOWN"))reasons.push("OPENING_ROLE_UNRESOLVED");
@@ -171,25 +199,28 @@ function makeCandidate(p,first,second,fromPort,toPort,shared,context){
  return {id:key(portBased?"PORT_HYPOTHESIS":"ASSET_HYPOTHESIS",fromPort?.id??first.id,toPort?.id??second.id),
   assetPairId:key("ASSET_PAIR",...sorted([first.id,second.id])),edgeId:shared.edgeId,
   from:{assetId:first.id,portId:fromPort?.id??null},to:{assetId:second.id,portId:toPort?.id??null},
-  status:shared.constraints.length?"DIRECT_MODEL_EXCLUDED":scopedSupport.length?"DOCUMENTARILY_SUPPORTED":"UNRESOLVED",
-  reviewStatus:scopedSupport.length?"DOCUMENTED_TECHNICAL_REVIEW":"UNREVIEWED",
+  status:shared.constraints.length?"DIRECT_MODEL_EXCLUDED":"UNRESOLVED",
+  reviewStatus:"UNREVIEWED",
   physicalContinuity:"UNVERIFIED",calculationStatus:"PROVISIONAL_CANDIDATE",reasons,features,
   geometry:{status:"NOMINAL_PROVISIONAL_CONNECTOR",vertices:eps,intermediateAlignment:null,depth:null,intermediateJunction:"POSSIBLE_UNOBSERVED"}};
 }
 
-function solve(edges,docs,search,candidatesComplete){
+function requiredEdges(docs){
  const required=new Map();
- for(const [id,records] of docs.requires){
+ for(const [id,records] of docs.connectivity){
   const direct=records.filter(r=>r.meaning==="DOCUMENTED_DIRECT_SPAN");
   if(direct.length)required.set(id,direct);
  }
+ return required;
+}
+function solve(edges,docs,required,search,candidatesComplete){
  const conflicts=[],used=new Map(),listed=new Set(edges.filter(e=>!e.constraints.length).map(e=>e.id)),missing=[];
  for(const [id,records] of required){
-  const ports=records[0].portIds;
+  const ports=records[0].inspection.portIds;
   const blocked=[...(docs.prohibits.get(id)??[]),...ports.flatMap(p=>docs.seals.get(p)??[])];
   if(blocked.length)conflicts.push({code:"DIRECT_SPAN_REQUIRED_AND_PROHIBITED",edgeIds:[id],documents:[...records,...blocked]});
   for(const port of ports){
-   if(used.has(port))conflicts.push({code:"REQUIRED_DIRECT_SPANS_SHARE_PORT",portId:port,edgeIds:sorted([id,used.get(port)])});
+   if(used.has(port))conflicts.push({code:"REQUIRED_DIRECT_SPANS_SHARE_PORT",portId:port,edgeIds:sorted([id,used.get(port)]),documents:[...records,...required.get(used.get(port))]});
    else used.set(port,id);
   }
   if(!listed.has(id))missing.push(id);
@@ -220,8 +251,64 @@ function solve(edges,docs,search,candidatesComplete){
   evaluatedHypotheses:hypotheses.length,visitedNodes,conflicts,reasons:stopped?["SEARCH_NODE_LIMIT"]:[]};
 }
 
+function classifyEdges(edges,required,enumeration){
+ const complete=enumeration.status==="COMPLETE";
+ const conflictsByEdge=new Map();
+ for(const conflict of enumeration.conflicts)for(const id of conflict.edgeIds??[])
+  conflictsByEdge.set(id,[...(conflictsByEdge.get(id)??[]),...(conflict.documents??[])]);
+ const participation=new Map(),requiredByPort=new Map();
+ if(complete){
+  for(const h of enumeration.hypotheses)for(const id of h.edgeIds)participation.set(id,(participation.get(id)??0)+1);
+ }
+ if(enumeration.status!=="CONFLICT"){
+  for(const e of edges)if(required.has(e.id)&&!e.constraints.length)
+   for(const port of e.portIds)requiredByPort.set(port,e.id);
+ }
+ for(const e of edges){
+  const documentaryConflict=conflictsByEdge.has(e.id),locallyEligible=!e.constraints.length,documentaryRequirement=required.has(e.id);
+  const blockingRequiredEdgeIds=unique(e.portIds.map(port=>requiredByPort.get(port)).filter(id=>id!==e.id));
+  const count=complete?participation.get(e.id)??0:null;
+  const conditionallyRequired=documentaryRequirement&&locallyEligible&&enumeration.status!=="CONFLICT";
+  const status=documentaryConflict?"DOCUMENTARY_CONFLICT":
+   !locallyEligible?"LOCALLY_EXCLUDED":
+   blockingRequiredEdgeIds.length?"MUTUALLY_INCOMPATIBLE":
+   conditionallyRequired&&complete?"CONDITIONALLY_REQUIRED":
+   complete&&count>0?"GLOBALLY_FEASIBLE":complete?"ABSENT_FROM_FEASIBLE_MATCHINGS":"GLOBAL_FEASIBILITY_UNRESOLVED";
+  const reasons=[...e.constraints.map(c=>c.code)];
+  if(documentaryConflict)reasons.push("CONTRADICTORY_DOCUMENTARY_REQUIREMENTS");
+  if(blockingRequiredEdgeIds.length)reasons.push("REQUIRED_EDGE_OCCUPIES_SHARED_PORT");
+  if(conditionallyRequired)reasons.push("REVIEWED_DIRECT_SPAN_REQUIREMENT");
+  if(status==="GLOBAL_FEASIBILITY_UNRESOLVED")reasons.push(enumeration.status==="CONFLICT"?"NO_CONSISTENT_DOCUMENTARY_MODEL":"EXACT_SEARCH_INCOMPLETE");
+  if(status==="ABSENT_FROM_FEASIBLE_MATCHINGS")reasons.push("ABSENT_FROM_FEASIBLE_MATCHINGS");
+  e.feasibility={status,locallyEligible,globallyFeasible:complete?count>0:null,feasibleMatchingCount:count,
+   documentaryRequirement,conditionallyRequired,blockingRequiredEdgeIds,reasons};
+  e.connectivity=connectivityEvidence(e.documents,documentaryConflict);
+  if(documentaryConflict)e.connectivity.conflictDocuments=[...new Map(conflictsByEdge.get(e.id).map(d=>[d.id,d])).values()];
+ }
+ return new Map(edges.map(e=>[e.id,e]));
+}
+function applyEdgeEvidence(candidate,edge){
+ if(!edge){
+  candidate.reasons.push("CONTINUITY_UNRESOLVED");
+  return;
+ }
+ const {connectivity,hydraulicFlow,feasibility}=edge;
+ candidate.feasibility=feasibility;
+ const conflict=connectivity.status==="DOCUMENTARY_CONFLICT";
+ const supported=connectivity.status!=="UNRESOLVED";
+ if(conflict)candidate.status="DOCUMENTARY_CONFLICT";
+ else if(candidate.status==="UNRESOLVED"&&supported)candidate.status="DOCUMENTARILY_SUPPORTED";
+ candidate.reviewStatus=supported?"DOCUMENTED_TECHNICAL_REVIEW":"UNREVIEWED";
+ candidate.features.continuity=feature(supported?connectivity.status:null,"review status",{
+  sources:[...connectivity.documents,...(connectivity.conflictDocuments??[])],conflict,assumptions:["Unordered endpoint evidence. Documentary review remains unauthenticated."]});
+ candidate.features.hydraulicFlow=feature(hydraulicFlow.direction,"observed port direction",{
+  sources:hydraulicFlow.documents,conflict:hydraulicFlow.status==="CONFLICTING_OR_VARIABLE_OBSERVED_FLOW",
+  assumptions:["Flow direction requires a separate, dated observation. Inspection order and signed invert fall are separate inputs."]});
+ if(!supported)candidate.reasons.push("CONTINUITY_UNRESOLVED");
+ candidate.reasons=unique([...candidate.reasons,...feasibility.reasons]);
+}
 function assess(p,rawLimits,adapters){
- const search=limits(rawLimits);
+ const search=limits(rawLimits),coverOnly=search.mode==="COVER_PAIRS_ONLY";
  const assets=sorted(p.manholes,a=>a.id),compatible=assets.filter(a=>a.cover.normalized);
  const inventoryPairCount=assets.length*(assets.length-1)/2,assetPairCount=compatible.length*(compatible.length-1)/2;
  const ready=p.surfaceSurveyComplete===true&&compatible.length>=2;
@@ -242,7 +329,7 @@ function assess(p,rawLimits,adapters){
   });
   portLists.set(asset.id,list);
  }
- const docs=documentaryRecords(p,adapters.review,ports);
+ const docs=documentaryRecords(p,adapters.review,ports),required=requiredEdges(docs);
  const frame=p.survey?.frames.find(f=>f.id===p.survey.primaryFrameId)??null;
  const context={...adapters,docs,north:frame?.northReference??null,traces:traceBySector(p)};
  const candidates=[],edges=[],pairs=[],incidence=new Map();
@@ -250,7 +337,7 @@ function assess(p,rawLimits,adapters){
   if(candidates.length+2>search.candidates)return false;
   const id=pa&&pb?edgeId(pa.id,pb.id):null;
   const pairPorts=pa&&pb?[pa,pb]:[];
-  const documents=docs.requires.get(id)??[];
+  const documents=docs.connectivity.get(id)??[];
   const constraints=[];
   if(geometry(anchor(a,pa),anchor(b,pb)).length===null)
    constraints.push({category:"STRUCTURAL_INVALIDITY",code:"INCOMPATIBLE_COORDINATE_CALCULATION",documents:[]});
@@ -258,12 +345,12 @@ function assess(p,rawLimits,adapters){
   const seals=pairPorts.flatMap(port=>docs.seals.get(port.id)??[]);
   if(seals.length)constraints.push({category:"DOCUMENTED_PHYSICAL_CONFLICT",code:"DOCUMENTED_PERMANENT_SEAL",documents:seals});
   if(docs.prohibits.has(id))constraints.push({category:"DOCUMENTED_PHYSICAL_CONFLICT",code:"DOCUMENTED_DIRECT_SPAN_CONTRADICTION",documents:docs.prohibits.get(id)});
-  const shared={edgeId:id,documents,constraints};
+  const shared={edgeId:id,constraints};
   const directions=[makeCandidate(p,a,b,pa,pb,shared,context),makeCandidate(p,b,a,pb,pa,shared,context)];
   candidates.push(...directions);
   if(id){
    const ids=sorted(pairPorts.map(port=>port.id));
-   edges.push({id,portIds:ids,directionCandidateIds:directions.map(c=>c.id),constraints,documents});
+   edges.push({id,portIds:ids,directionCandidateIds:directions.map(c=>c.id),constraints,documents,hydraulicFlow:hydraulicEvidence(docs.hydraulicFlow.get(id)??[])});
    for(const port of ids){
     if(!incidence.has(port))incidence.set(port,[]);
     incidence.get(port).push(id);
@@ -280,25 +367,35 @@ function assess(p,rawLimits,adapters){
    const pair={id:key("ASSET_PAIR",a.id,b.id),assetIds:[a.id,b.id],complete:true};
    pairs.push(pair);
    // Preserve incomplete opening inventory as a separate, capacity-free possibility.
-   if(!a.inventoryComplete||!b.inventoryComplete||!first.length||!second.length)addAlternatives(a,b,null,null);
+   if(coverOnly||!a.inventoryComplete||!b.inventoryComplete||!first.length||!second.length)addAlternatives(a,b,null,null);
+   if(coverOnly)continue;
    for(const pa of first)for(const pb of second)if(!addAlternatives(a,b,pa,pb)){
     pair.complete=false;generatedAll=false;truncationReason="CANDIDATE_LIMIT";break pairLoop;
    }
   }
  }
- const enumeration=ready?solve(edges,docs,search,generatedAll):
-  {status:"AWAITING_SURVEY",hypotheses:null,hypothesisCount:null,evaluatedHypotheses:0,visitedNodes:0,conflicts:[],reasons:["SURVEY_INVENTORY_REQUIRED"]};
- const eligibleEdges=new Set(edges.filter(e=>e.constraints.length===0).map(e=>e.id));
- const requiredEdges=new Set(edges.filter(e=>e.constraints.length===0&&e.documents.some(d=>d.meaning==="DOCUMENTED_DIRECT_SPAN")).map(e=>e.id));
+ const enumeration=ready&&!coverOnly?solve(edges,docs,required,search,generatedAll):
+  {status:!ready?"AWAITING_SURVEY":"NOT_APPLICABLE_COVER_SCAN",hypotheses:null,hypothesisCount:null,evaluatedHypotheses:0,
+   visitedNodes:0,conflicts:[],reasons:[!ready?"SURVEY_INVENTORY_REQUIRED":"COVER_SCAN_OMITS_PHYSICAL_PORT_MATCHING"]};
+ const edgeIndex=classifyEdges(edges,required,enumeration);
+ for(const candidate of candidates)applyEdgeEvidence(candidate,edgeIndex.get(candidate.edgeId));
  const unresolvedPorts=sorted(ports.values(),port=>port.id).map(port=>{
-  const alternatives=sorted(incidence.get(port.id)??[]);
-  const eligible=alternatives.filter(id=>eligibleEdges.has(id)),mandatory=eligible.some(id=>requiredEdges.has(id));
-  return {id:port.id,assetId:port.assetId,openingId:port.openingId,alternativeEdgeIds:alternatives,eligibleEdgeIds:eligible,
-   status:enumeration.status==="CONFLICT"?"DOCUMENT_CONFLICT_UNRESOLVED":mandatory?"CONDITIONAL_DOCUMENTED_CONNECTION":
-    eligible.length?"ALTERNATIVES_UNRESOLVED":"UNMATCHED_OR_UNOBSERVED",unmatchedAllowed:enumeration.status==="CONFLICT"?null:!mandatory,
-   scope:generatedAll?"ENUMERATED_CANDIDATES":"INCOMPLETE_CANDIDATE_SCOPE"};
+  const alternatives=sorted(incidence.get(port.id)??[]),incidentEdges=alternatives.map(id=>edgeIndex.get(id));
+  const locallyEligibleEdgeIds=incidentEdges.filter(e=>e.feasibility.locallyEligible).map(e=>e.id);
+  const complete=enumeration.status==="COMPLETE";
+  const globallyFeasibleEdgeIds=complete?incidentEdges.filter(e=>e.feasibility.globallyFeasible).map(e=>e.id):null;
+  const conditionallyRequiredEdgeIds=incidentEdges.filter(e=>e.feasibility.conditionallyRequired).map(e=>e.id);
+  const occupied=complete?incidentEdges.reduce((sum,e)=>sum+e.feasibility.feasibleMatchingCount,0):null;
+  return {id:port.id,assetId:port.assetId,openingId:port.openingId,alternativeEdgeIds:alternatives,
+   locallyEligibleEdgeIds,globallyFeasibleEdgeIds,conditionallyRequiredEdgeIds,
+   status:enumeration.status==="CONFLICT"?"DOCUMENT_CONFLICT_UNRESOLVED":coverOnly?"NOT_ASSESSED_COVER_ONLY":
+    conditionallyRequiredEdgeIds.length?"CONDITIONAL_DOCUMENTED_CONNECTION":!complete?"GLOBAL_FEASIBILITY_UNRESOLVED":
+    globallyFeasibleEdgeIds.length?"ALTERNATIVES_UNRESOLVED":"UNMATCHED_IN_MODELED_SCOPE",
+   unmatchedAllowed:complete?occupied<enumeration.hypothesisCount:null,
+   scope:coverOnly?"COVER_PAIRS_ONLY":generatedAll?"ENUMERATED_CANDIDATES":"INCOMPLETE_CANDIDATE_SCOPE"};
  });
- return {schema:VERSION,projectId:p.id,simulationFlag:p.simulationFlag,scope:"DIRECT_GRAVITY_SPAN_AND_UNRESOLVED_ALTERNATIVES",
+
+ return {schema:VERSION,projectId:p.id,simulationFlag:p.simulationFlag,scope:coverOnly?"COVER_PAIRS_ONLY":"DIRECT_GRAVITY_SPAN_AND_UNRESOLVED_ALTERNATIVES",
   calculationStatus:ready?"PROVISIONAL_NETWORK_ASSESSMENT":"AWAITING_SURVEY",
   reviewStatus:"UNAUTHENTICATED_DOCUMENTARY_EVIDENCE",frame,
   assets:assets.map(a=>({id:a.id,coverObservationId:a.cover.observationId,metricCompatible:!!a.cover.normalized,inventoryComplete:a.inventoryComplete,
@@ -309,13 +406,21 @@ function assess(p,rawLimits,adapters){
    centerId:port.center?.observationId??null,invertId:port.invert?.observationId??null,axisId:port.axis?.observationId??null})),
   inventoryPairCount,assetPairCount,pairs,
   candidates:sorted(candidates,c=>c.id),physicalEdges:sorted(edges,e=>e.id),unresolvedPorts,
-  knownConnections:[...docs.requires].flatMap(([id,documents])=>documents.map(document=>({edgeId:id,document,physicalVerification:"UNESTABLISHED"}))),
+  documentaryConnections:sorted(docs.connectivity,([id])=>id).map(([id,documents])=>({
+   edgeId:id,...(edgeIndex.get(id)?.connectivity??connectivityEvidence(documents,
+    enumeration.conflicts.some(c=>c.edgeIds?.includes(id)))),
+  })),
+  knownConnections:edges.filter(e=>e.connectivity.documents.length&&e.connectivity.status!=="DOCUMENTARY_CONFLICT"&&
+   !e.constraints.some(c=>c.category==="DOCUMENTED_PHYSICAL_CONFLICT")).flatMap(e=>e.connectivity.documents.map(document=>({
+    edgeId:e.id,document,physicalVerification:"UNESTABLISHED"}))),
   unknownIntermediateAssets:{possibility:"UNOBSERVED_JUNCTIONS_OR_ASSETS_POSSIBLE",coordinates:null},
-  compatibility:{physicalPortCapacity:1,mutualExclusion:"EDGES_SHARING_ANY_PORT",groups:"unresolvedPorts[].eligibleEdgeIds",
+  compatibility:{physicalPortCapacity:1,mutualExclusion:"EDGES_SHARING_ANY_PORT",groups:"unresolvedPorts[].locallyEligibleEdgeIds",
    assetPlaceholders:"OUTSIDE_PHYSICAL_PORT_MATCHING"},
   comparison:{method:"SEPARATE_ENGINEERING_DIMENSIONS",selection:null,assumptions:["Compare recorded features and their provenance individually.",
    "Competing and incomparable hypotheses remain unresolved. No proximity, edge-count or composite optimization is applied."]},
-  search:{hypothesisScope:"ENUMERATED_VISIBLE_PHYSICAL_PORTS",limits:search,candidateSearchComplete:generatedAll,candidateTruncationReason:truncationReason,visitedAssetPairs:pairs.length,
+  search:{hypothesisScope:coverOnly?"COMPATIBLE_COVER_PAIRS_ONLY":"ENUMERATED_VISIBLE_PHYSICAL_PORTS",
+   limits:search,candidateSearchComplete:generatedAll,candidateTruncationReason:truncationReason,visitedAssetPairs:pairs.length,
+   unassessedAssetPairs:assetPairCount-pairs.length,partiallyAssessedAssetPairs:pairs.filter(pair=>!pair.complete).length,
    ...enumeration,truncated:truncationReason!==null||enumeration.reasons.some(reason=>reason.endsWith("_LIMIT"))},
   conflicts:[...enumeration.conflicts,...docs.unscoped]};
 }
@@ -339,5 +444,5 @@ function lifecycle(previous,result){
   !result.search.candidateSearchComplete?"CURRENT_SEARCH_SCOPE_INCOMPLETE":modeledPairs.has(c.assetPairId)?"PORT_INVENTORY_NOW_REPRESENTED":"CURRENT_INVENTORY_OR_COORDINATE_SCOPE_CHANGED"],previousStatus:c.status,status:null});
  return sorted(changes,c=>c.id);
 }
-root.SubterraNetwork=Object.freeze({VERSION,LIMITS,limits,assess,signature,lifecycle});
+root.SubterraNetwork=Object.freeze({VERSION,LIMITS,limits,completeCoverScanOptions,FLOW_METHODS,validFlowObservation,assess,signature,lifecycle});
 })(window);

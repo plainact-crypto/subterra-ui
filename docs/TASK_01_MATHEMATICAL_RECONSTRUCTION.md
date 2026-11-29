@@ -4,7 +4,7 @@
 
 ## Model and scope
 
-`subterra-network/1` stores the surveyed asset list, parent-scoped ports, compatible observations and excluded observation references, visited asset pairs, directed candidates, physical edges, unresolved ports, documentary connections, conflicts, matching hypotheses and search metadata. A possible unobserved junction has null coordinates. Each candidate has a provisional calculation status, separate review status and unverified physical continuity.
+`subterra-network/2` stores the surveyed asset list, parent-scoped ports, compatible observations and excluded observation references, visited asset pairs, directed candidates, physical edges, unresolved ports, documentary connectivity and independent hydraulic evidence dimensions, conflicts, matching hypotheses and search metadata. A possible unobserved junction has null coordinates. Each candidate has a provisional calculation status, separate review status and unverified physical continuity. The final-gate changes below supersede the original v1 network semantics.
 
 A port key is the JSON tuple `["PORT", assetId, openingId]`. An unordered asset-pair key uses sorted asset IDs, and a physical edge key uses sorted port keys. A directed candidate key retains endpoint order and distinguishes asset hypotheses from port hypotheses. Canonical sort order controls reproduction and display. It supplies no selection preference.
 
@@ -56,7 +56,7 @@ The default budgets are **256 asset pairs, 512 directed candidates, 24 eligible 
 
 The network view assesses the latest canonical project after compatible covers, opening inventory, observations, attributes, review or revocation change. The active manual sector is an inspection preference. The existing sector workflow remains available. One selected nominal connector is drawn dashed. The network view exposes counts, evidence features, conflicts, alternatives and unknown states.
 
-**Reassess and Save Network** freezes `subterra-network-snapshot/1`. Its input and output SHA-256 digests cover the calculation inputs, limits, lifecycle data and previous result link. Import checks project identity, sequence, previous result identity and exact deterministic replay. Candidate lifecycle entries identify new, changed, excluded, returned-to-unresolved, and no-longer-enumerated candidates, with changed feature names and scope reasons. Historical pipe arrays and the active inspection sector are excluded from network inputs. TASK 00A and 00B results and original dataset bytes are preserved.
+**Reassess and Save Network** freezes `subterra-network-snapshot/2`. Its input and output SHA-256 digests cover the calculation inputs, inspection chronology, search mode and limits, lifecycle data and previous result link. Import checks project identity, sequence, previous result identity and exact deterministic replay for v2. Archived v1 results are checked against their original stored input and output digests and retained with their original structure. Candidate lifecycle entries identify new, changed, excluded, returned-to-unresolved, and no-longer-enumerated candidates, with changed feature names and scope reasons. Historical pipe arrays and the active inspection sector are excluded from network inputs. TASK 00A and 00B results and original dataset bytes are preserved.
 
 The browser can export and import a compact project up to 64 MiB. A proposed freeze that would exceed the interchange cap is rejected. Browser-local quota can be smaller. If storage fails, the app keeps the session's result available with an export warning.
 
@@ -89,6 +89,8 @@ SUBTERRA_CHROMIUM_PATH=/usr/bin/chromium node tests/check-task-00a-browser.cjs
 node tests/benchmark-task-01.js
 git diff --exit-code d31926b5aca1fabbae789487431ebe970281c944 -- data/
 ```
+
+At the final gate the same commands were rerun with the pre-gate TASK 01 head as the dataset-diff baseline, using `git diff --exit-code f15dd426f2df75c39e7887a2d2d8f6c1ce7beae0 -- data/`. All commands exited **0**. The TASK 00B dataset manifest independently checked the original dataset blobs.
 
 AT-01-25 combines the deterministic TASK 00A and 00B regressions with the real-browser AT-00B-19 result. AT-01-26 comes from the same browser suite.
 
@@ -124,20 +126,56 @@ PASS AT-01-26 — browser network generation, ambiguity inspection, progressive 
 PASS AT-01-27 — all original dataset blobs pass the approved digest manifest
 ```
 
+## Final engineering gate
+
+The Technical Director provisionally accepted the initial implementation at `f15dd426f2df75c39e7887a2d2d8f6c1ce7beae0` and requested corrections on draft PR #18.
+
+### Documentary semantics
+
+Both directed views read the same connectivity record from the unordered physical edge. Reversing the inspection changes the retained inspection metadata while leaving the physical support and feasible matchings unchanged. Keep the ordered inspection endpoints, observation time when supplied, record time, source reference and effective review references. A reviewed report of endpoint continuity documents connectivity with directness unresolved. A reviewed report of one direct external span can require that edge under the modeled assumptions. Review is unauthenticated and physical continuity remains unverified.
+
+Hydraulic flow has its own reviewed observation with explicit origin and destination ports, dated UTC acquisition, and a direct-flow or tracer-transit method. Its default is unresolved. Conflicting or variable reviewed directions leave a single direction unresolved and retain the records. Inspection order, source order, cover elevations and the signed invert difference do not supply hydraulic direction.
+
+### Matching participation and candidate coverage
+
+Let `M` be the set of completed feasible modeled matchings and let `m(e) = |{ H ∈ M : e ∈ H }|`. After complete exact enumeration, global feasibility in that modeled scope is `m(e) > 0`. A locally eligible edge sharing a physical port with a required edge can have zero participation. Its record retains the competing edge, the documented requirement and the exclusion reason. Port records expose local eligibility and global participation separately. Required edges remain conditional on the documents and the one-connection-per-port rule.
+
+Candidate or solver truncation leaves global feasibility, participation and exact matching counts unknown. A documented required edge can still conditionally block another edge at their shared port. Documentary contradiction is a separate unresolved state, with all implicated evidence references retained and excluded from the connection inventory used for documentary support. The solver does not establish physical absence, including when a completed model gives zero participation.
+
+The default NCSF Round 00 scan visits **256 of 3,741** compatible cover pairs and leaves **3,485** unvisited pairs unassessed. **Scan All Cover Pairs** explicitly visits **3,741 of 3,741** and emits **7,482** directed asset hypotheses. It omits physical-port matching. It respects ceilings of 5,000 pairs, 10,000 directed candidates and 64 MiB project interchange when saving. Canonical order is for reproducibility and display. There is no proximity pruning or engineering rank. The browser test observed zero historical pipe or holdout requests during the scan.
+
+### Acceptance output
+
+The Node.js suite repeated AT-01-01–27 with the browser workflow supplying AT-01-26. The AT-01-24 regression now loads a synthetic v1 snapshot frozen by the original commit, compares the stored data and hashes, links and replays a new v2 snapshot after export/import, and rejects an altered v1 result. All 19 TASK 00A and 20 TASK 00B checks passed across the Node.js and browser suites. The remaining new output was:
+
+```text
+PASS AT-01-28 — unordered reviewed connectivity is shared by both views and leaves hydraulic flow unresolved
+PASS AT-01-29 — reversed inspection preserves unordered support and matching feasibility
+PASS AT-01-30 — required-edge occupation separates local eligibility from exact global feasibility
+PASS AT-01-31 — documentary contradictions are unresolved and their evidence is retained
+PASS AT-01-32 — partial search never establishes global participation, exclusion or uniqueness
+PASS AT-01-33 — explicit complete NCSF cover scan produces 3,741 pairs and 7,482 directions
+Chromium 156.0.8078.79
+PASS AT-01-33 browser — explicit complete scan visits 3,741 pairs, emits 7,482 candidates, and makes no historical pipe request
+PASS AT-00B-19 — real browser preserves compatible capture and incompatible-frame warnings through export/import
+PASS browser connectivity — both directed views share CCTV evidence and preserve inspection order with unresolved hydraulic flow
+PASS AT-01-26 — browser network generation, ambiguity inspection, progressive reassessment and snapshot round-trip
+```
+
 ## Measured computational performance
 
-v22.23.5 on Linux x64, Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, 2 available logical CPUs. One warm-up and five timed runs per case. Timings cover assessment only and exclude fixture construction, UI, snapshot serialization and fieldwork. Default limits are as specified above. Full cases use 5,000 pairs and 10,000 candidates with the default physical matching limits.
+The final-gate rerun used v22.23.5 on Linux x64, Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, 2 available logical CPUs. One warm-up and five timed runs per case. Timings cover assessment only and exclude fixture construction, UI, snapshot serialization and fieldwork. Default limits are as specified above. Full cases in this command use the ordinary network mode with 5,000 pairs and 10,000 candidates and default physical matching limits.
 
 | Input | Pair universe | Visited | Directed candidates | Physical edges | Matching result | Min / median / max (ms) |
 |---|---:|---:|---:|---:|---|---:|
-| Synthetic 5 covers | 10 | 10 | 20 | 0 | Complete, 1 modeled matching(s) | 1.06 / 1.47 / 1.76 |
-| Synthetic 25 covers | 300 | 300 | 600 | 0 | Complete, 1 modeled matching(s) | 31.55 / 39.68 / 50.66 |
-| Synthetic 50 covers | 1,225 | 1,225 | 2,450 | 0 | Complete, 1 modeled matching(s) | 41.63 / 48.83 / 99.49 |
-| Synthetic 2 assets x 4 ports | 1 | 1 | 32 | 16 | Complete, 209 modeled matching(s) | 1.61 / 2.05 / 2.75 |
-| NCSF 87 covers default | 3,741 | 256 | 512 | 0 | Incomplete | 19.84 / 20.89 / 25.64 |
-| NCSF 87 covers full pair universe | 3,741 | 3,741 | 7,482 | 0 | Complete, 1 modeled matching(s) | 157.27 / 173.68 / 220.88 |
+| Synthetic 5 covers | 10 | 10 | 20 | 0 | Complete, 1 modeled matching | 0.70 / 2.02 / 2.41 |
+| Synthetic 25 covers | 300 | 300 | 600 | 0 | Complete, 1 modeled matching | 35.72 / 39.17 / 71.51 |
+| Synthetic 50 covers | 1,225 | 1,225 | 2,450 | 0 | Complete, 1 modeled matching | 126.94 / 138.95 / 187.86 |
+| Synthetic 2 assets x 4 ports | 1 | 1 | 32 | 16 | Complete, 209 modeled matchings | 4.36 / 6.44 / 10.35 |
+| NCSF 87 covers default | 3,741 | 256 | 512 | 0 | Incomplete | 53.55 / 59.56 / 77.40 |
+| NCSF 87 covers full pair universe | 3,741 | 3,741 | 7,482 | 0 | Complete, 1 modeled matching | 383.82 / 422.79 / 544.53 |
 
-The NCSF cover-only full scan has zero physical-port edges. Its one matching is the empty visible-port matching. The 4×4 case visited 921 search nodes and returned all 209 expected matchings.
+The NCSF full-scope network benchmark has zero physical-port edges and produces the empty visible-port matching. The explicit cover scan in the browser omits matching. The 4×4 case visited 921 search nodes and returned all 209 expected matchings.
 
 ## Remaining blockers
 

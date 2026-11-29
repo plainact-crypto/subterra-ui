@@ -137,13 +137,26 @@ function evidence(p,r){
    source.halfWidthM=halfWidthM;
   }
  }
- if(["CCTV_CONTINUITY","DIRECT_SPAN_CONTRADICTION"].includes(type)){
+ if(["CCTV_CONTINUITY","DIRECT_SPAN_CONTRADICTION","OBSERVED_HYDRAULIC_FLOW"].includes(type)){
   source.openingIds=[nonempty(r.fromOpeningId),nonempty(r.toOpeningId)];
-  if(type==="DIRECT_SPAN_CONTRADICTION"||r.directSpan===true){
+  if(type!=="CCTV_CONTINUITY"||r.directSpan===true){
    if(!p.pair.every((asset,i)=>p.manholes.find(m=>m.id===asset)?.openings.some(o=>o.id===source.openingIds[i])))
-    throw Error("A direct-span statement requires both exact sector openings");
+    throw Error("This evidence requires both exact sector openings");
    if(type==="CCTV_CONTINUITY")source.directSpan=true;
   }
+ }
+ const inspectionObservedAt=nonempty(r.inspectionObservedAt);
+ if(inspectionObservedAt&&["CCTV_CONTINUITY","DIRECT_SPAN_CONTRADICTION"].includes(type)){
+  if(!S.isUtcTime(inspectionObservedAt))throw Error("Use an ISO UTC inspection observation time");
+  source.inspectionObservedAt=inspectionObservedAt;
+ }
+ if(type==="OBSERVED_HYDRAULIC_FLOW"){
+  const fromIndex=r.flowFrom==="FIRST_PORT"?0:r.flowFrom==="SECOND_PORT"?1:null;
+  const measured={method:nonempty(r.flowMethod),observedAt:nonempty(r.flowObservedAt)};
+  if(fromIndex===null||!N.validFlowObservation(measured))
+   throw Error("Observed flow requires an explicit origin port, supported observation method and ISO UTC observation time");
+  const endpoint=i=>({assetId:p.pair[i],openingId:source.openingIds[i]});
+  source.observedFlow={...measured,from:endpoint(fromIndex),to:endpoint(1-fromIndex)};
  }
  if(type==="PERMANENT_PORT_SEAL"){
   const port=r.port;
@@ -437,15 +450,22 @@ function accept(p,reason){
   score:assessment.result.score,reason:r,remaining:assessment.result.tasks.map(x=>x.key),warnings:[...assessment.warnings],
   conflicts:[...assessment.conflicts],status:"USER_ACCEPTED_WITH_UNRESOLVED_RISK"}};
 }
-const NETWORK_SNAPSHOT="subterra-network-snapshot/1";
+const NETWORK_SNAPSHOT="subterra-network-snapshot/2";
+const archivedNetwork=snapshot=>snapshot?.schema==="subterra-network-snapshot/1"&&snapshot.engineVersion==="subterra-network/1";
+const networkSnapshotStatus=snapshot=>archivedNetwork(snapshot)?"ARCHIVED_VERSION":"CURRENT_VERSION";
 const networkAdapters={point:getPoint,review:effectiveReviews,trace:traceAssessment};
 function networkInputs(p){
  const data=inputs(p);
  delete data.pair; // Sector selection is an inspection preference.
  return data;
 }
+function canonicalNetworkInputs(data){
+ const evidenceChronology=data.evidence.map(source=>({id:source.id,recordedAt:source.at??null,observedAt:source.observedAt??null}))
+  .sort((a,b)=>I.order(I.canonical(a),I.canonical(b)));
+ return {...I.calculationInputs(data),evidenceChronology};
+}
 function assessNetwork(p,options={}){
- return N.assess(I.calculationInputs(networkInputs(p)),options,networkAdapters);
+ return N.assess(canonicalNetworkInputs(networkInputs(p)),options,networkAdapters);
 }
 const previousCandidates=snapshot=>snapshot?snapshot.result.candidates.map(N.signature):[];
 function networkResult(canonical,options,previous){
@@ -453,7 +473,7 @@ function networkResult(canonical,options,previous){
  return {...result,changes:N.lifecycle(previous,result)};
 }
 function saveNetworkAssessment(p,options={}){
- const data=networkInputs(p),canonical=I.calculationInputs(data),search=N.limits(options);
+ const data=networkInputs(p),canonical=canonicalNetworkInputs(data),search=N.limits(options);
  const history=p.networkAssessments??[],last=history.at(-1),previous=previousCandidates(last);
  const snapshot={schema:NETWORK_SNAPSHOT,engineVersion:N.VERSION,id:"NETWORK-"+(history.length+1),
   at:new Date().toISOString(),data,search,previous,previousOutputHash:last?.outputHash??null};
@@ -463,12 +483,14 @@ function saveNetworkAssessment(p,options={}){
   inputHash:I.hash([canonical,search,previous,snapshot.previousOutputHash]),outputHash:I.hash(result)}]};
 }
 function replayNetworkAssessment(snapshot){
- if(snapshot?.schema!==NETWORK_SNAPSHOT||snapshot.engineVersion!==N.VERSION)throw Error("Unsupported network assessment version");
- const canonical=I.calculationInputs(snapshot.data);
- const prepared=I.calculationInputs(S.prepare(snapshot.data));
+ const archived=archivedNetwork(snapshot);
+ if(!archived&&(snapshot?.schema!==NETWORK_SNAPSHOT||snapshot.engineVersion!==N.VERSION))throw Error("Unsupported network assessment version");
+ const canonical=archived?I.calculationInputs(snapshot.data):canonicalNetworkInputs(snapshot.data);
  const hash=I.hash([canonical,snapshot.search,snapshot.previous,snapshot.previousOutputHash]);
- if(hash!==snapshot.inputHash||I.hash(canonical)!==I.hash(prepared)||I.hash(snapshot.result)!==snapshot.outputHash)
-  throw Error("Network assessment integrity check failed");
+ if(hash!==snapshot.inputHash||I.hash(snapshot.result)!==snapshot.outputHash)throw Error("Network assessment integrity check failed");
+ if(archived)return snapshot.result; // Verify archived digests without reclassifying v1 results.
+ const prepared=canonicalNetworkInputs(S.prepare(snapshot.data));
+ if(I.hash(canonical)!==I.hash(prepared))throw Error("Network assessment integrity check failed");
  const result=networkResult(prepared,snapshot.search,snapshot.previous);
  if(I.hash(result)!==snapshot.outputHash)throw Error("Network assessment replay differs from the frozen result");
  return result;
@@ -505,5 +527,5 @@ function selfTest(){
 }
 root.SubterraV2={W,VERSIONS,TRACE_METHODS,project,addManhole,setSurfaceSurveyComplete,setPair,addOpening,inventory,addPoint,
  field,evidence,reviewEvidence,assess,nextRound,accept,selfTest,importProject,importSimulationStage,replaySnapshot,snapshotStatus,inputHash,
- activeSector,registerFrame,documentBenchmark,addControl,reconcileReference,assessNetwork,saveNetworkAssessment,replayNetworkAssessment};
+ activeSector,registerFrame,documentBenchmark,addControl,reconcileReference,assessNetwork,saveNetworkAssessment,replayNetworkAssessment,networkSnapshotStatus};
 })(window);

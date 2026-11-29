@@ -252,6 +252,23 @@ test("24","network snapshot replay, export and history preserve canonical result
  assert.throws(()=>E.importProject(corrupt),/integrity/);
  assert.equal(final.result.changes.filter(c=>c.change==="NOT_ENUMERATED").length,2);
  assert.deepEqual(initial.result.physicalEdges,[]);
+
+ // Frozen with the original TASK 01 engine at f15dd426 using two synthetic covers.
+ const archived=JSON.parse(read("tests/fixtures/task-01-network-v1.json"));
+ assert.equal(archived.schema,"subterra-network-snapshot/1");
+ assert.equal(archived.outputHash,"f0ac8c56c813b953cd8effbb10f1d7ab4816f3baa5dce57b15c8399b85cb0bfd");
+ const imported=E.importProject({...archived.data,name:"Synthetic archived network snapshot",pair:[],rounds:[],networkAssessments:[archived]});
+ assert.equal(E.networkSnapshotStatus(imported.networkAssessments[0]),"ARCHIVED_VERSION");
+ const migrated=E.saveNetworkAssessment(imported);
+ const [kept,next]=E.importProject(JSON.parse(JSON.stringify(migrated))).networkAssessments;
+ assert.deepEqual(kept,archived);
+ assert.deepEqual(E.replayNetworkAssessment(kept),archived.result);
+ assert.equal(next.schema,"subterra-network-snapshot/2");
+ assert.equal(next.previousOutputHash,archived.outputHash);
+ assert.deepEqual(E.replayNetworkAssessment(next),next.result);
+ const edited=structuredClone(archived);
+ edited.result.search.status="INVENTED";
+ assert.throws(()=>E.replayNetworkAssessment(edited),/integrity/);
 });
 const regress=()=>execFileSync(process.execPath,["tests/test-task-00b.js"],{cwd:root,encoding:"utf8"});
 let regressionOutput;
@@ -262,4 +279,118 @@ test("25","TASK 00A and TASK 00B deterministic regression suites pass",()=>{
 });
 test("27","all original dataset blobs pass the approved digest manifest",()=>{
  assert.match(regressionOutput,/PASS AT-00B-20/);
+});
+
+const portKey=(asset,opening)=>JSON.stringify(["PORT",asset,opening]);
+const directed=(result,a,openingA,b,openingB)=>result.candidates.find(c=>
+ c.from.portId===portKey(a,openingA)&&c.to.portId===portKey(b,openingB));
+const physical=(result,a,openingA,b,openingB)=>result.physicalEdges.find(e=>
+ e.portIds.includes(portKey(a,openingA))&&e.portIds.includes(portKey(b,openingB)));
+
+test("28","unordered reviewed connectivity is shared by both views and leaves hydraulic flow unresolved",()=>{
+ const time="2026-11-21T12:00:00Z";
+ let p=record(twoPorts(),["A","B"],"CCTV_CONTINUITY",{fromOpeningId:"P",toOpeningId:"P",inspectionObservedAt:time});
+ const recordedAt=p.evidence[0].at;
+ p=review(p);
+ p=point(point(p,"A","PIPE_INVERT",0,0,101),"B","PIPE_INVERT",3,4,100.5);
+ const result=E.assessNetwork(p),ab=directed(result,"A","P","B","P"),ba=directed(result,"B","P","A","P");
+ assert.equal(ab.edgeId,ba.edgeId);
+ assert.deepEqual(ab.features.continuity,ba.features.continuity);
+ for(const candidate of [ab,ba]){
+  assert.equal(candidate.status,"DOCUMENTARILY_SUPPORTED");
+  assert.equal(candidate.features.continuity.value,"DOCUMENTED_ENDPOINT_CONTINUITY");
+  assert.equal(candidate.features.hydraulicFlow.value,null);
+  assert.equal(candidate.physicalContinuity,"UNVERIFIED");
+ }
+ assert.equal(ab.features.invertDifference.value,.5);
+ assert.equal(ba.features.invertDifference.value,-.5);
+ const edge=physical(result,"A","P","B","P");
+ assert.deepEqual(edge.connectivity.documents[0].inspection,{assetIds:["A","B"],portIds:[portKey("A","P"),portKey("B","P")],
+  observedAt:time,recordedAt});
+ assert.equal(edge.hydraulicFlow.status,"UNRESOLVED");
+ assert.throws(()=>record(p,["A","B"],"OBSERVED_HYDRAULIC_FLOW",{fromOpeningId:"P",toOpeningId:"P"}),/explicit origin/);
+ p=review(record(p,["A","B"],"OBSERVED_HYDRAULIC_FLOW",{fromOpeningId:"P",toOpeningId:"P",flowFrom:"SECOND_PORT",
+  flowMethod:"DIRECT_FLOW_OBSERVATION",flowObservedAt:time}));
+ const withFlow=E.assessNetwork(p),flowEdge=physical(withFlow,"A","P","B","P");
+ assert.equal(flowEdge.hydraulicFlow.status,"DOCUMENTED_FLOW_OBSERVATION");
+ assert.deepEqual(flowEdge.hydraulicFlow.direction,{fromPortId:portKey("B","P"),toPortId:portKey("A","P")});
+ assert.deepEqual(withFlow.search.hypotheses,result.search.hypotheses);
+ assert.deepEqual(flowEdge.connectivity,edge.connectivity);
+});
+test("29","reversed inspection preserves unordered support and matching feasibility",()=>{
+ const p=openings(openings(sites(),"A",[["A-OUT","OUTLET"]]),"B",[["B-IN","INLET"]]);
+ const forward=review(record(p,["A","B"],"CCTV_CONTINUITY",{fromOpeningId:"A-OUT",toOpeningId:"B-IN",directSpan:true}));
+ const reverse=review(record(p,["B","A"],"CCTV_CONTINUITY",{fromOpeningId:"B-IN",toOpeningId:"A-OUT",directSpan:true}));
+ const a=E.assessNetwork(forward),b=E.assessNetwork(reverse),e=a.physicalEdges[0],f=b.physicalEdges[0];
+ assert.equal(e.id,f.id);
+ assert.equal(e.connectivity.status,f.connectivity.status);
+ assert.deepEqual(e.feasibility,f.feasibility);
+ assert.deepEqual(a.search.hypotheses,b.search.hypotheses);
+ assert.deepEqual(e.connectivity.documents[0].inspection.portIds,[portKey("A","A-OUT"),portKey("B","B-IN")]);
+ assert.deepEqual(f.connectivity.documents[0].inspection.portIds,[portKey("B","B-IN"),portKey("A","A-OUT")]);
+ assert.ok(b.candidates.every(c=>c.features.continuity.value==="DOCUMENTED_DIRECT_SPAN"&&c.features.hydraulicFlow.value===null));
+});
+test("30","required-edge occupation separates local eligibility from exact global feasibility",()=>{
+ const p=review(record(branching(),["A","B"],"CCTV_CONTINUITY",{fromOpeningId:"O",toOpeningId:"P",directSpan:true}));
+ const n=E.assessNetwork(p),required=physical(n,"A","O","B","P"),blocked=physical(n,"A","O","C","P"),optional=physical(n,"A","I","C","P");
+ assert.equal(n.search.status,"COMPLETE");
+ assert.equal(required.feasibility.status,"CONDITIONALLY_REQUIRED");
+ assert.equal(required.feasibility.feasibleMatchingCount,n.search.hypothesisCount);
+ assert.equal(blocked.feasibility.locallyEligible,true);
+ assert.equal(blocked.feasibility.globallyFeasible,false);
+ assert.equal(blocked.feasibility.status,"MUTUALLY_INCOMPATIBLE");
+ assert.equal(blocked.feasibility.feasibleMatchingCount,0);
+ assert.deepEqual(blocked.feasibility.blockingRequiredEdgeIds,[required.id]);
+ assert.equal(optional.feasibility.status,"GLOBALLY_FEASIBLE");
+ const port=n.unresolvedPorts.find(p=>p.id===portKey("A","O"));
+ assert.ok(port.locallyEligibleEdgeIds.includes(blocked.id));
+ assert.ok(!port.globallyFeasibleEdgeIds.includes(blocked.id));
+ assert.ok(n.search.hypotheses.every(h=>h.edgeIds.includes(required.id)&&!h.edgeIds.includes(blocked.id)));
+ assert.ok(n.candidates.filter(c=>c.edgeId===blocked.id).every(c=>c.physicalContinuity==="UNVERIFIED"));
+});
+test("31","documentary contradictions are unresolved and their evidence is retained",()=>{
+ let p=review(record(twoPorts(),["A","B"],"CCTV_CONTINUITY",{fromOpeningId:"P",toOpeningId:"P",directSpan:true}));
+ p=review(record(p,["B","A"],"DIRECT_SPAN_CONTRADICTION",{fromOpeningId:"P",toOpeningId:"P"}));
+ const n=E.assessNetwork(p),e=n.physicalEdges[0];
+ assert.equal(n.search.status,"CONFLICT");
+ assert.equal(e.connectivity.status,"DOCUMENTARY_CONFLICT");
+ assert.equal(e.connectivity.physicalVerification,"UNESTABLISHED");
+ assert.equal(e.connectivity.conflictDocuments.length,2);
+ assert.equal(e.feasibility.status,"DOCUMENTARY_CONFLICT");
+ assert.equal(e.feasibility.globallyFeasible,null);
+ assert.equal(e.feasibility.conditionallyRequired,false);
+ assert.ok(n.candidates.every(c=>c.status==="DOCUMENTARY_CONFLICT"&&c.physicalContinuity==="UNVERIFIED"));
+ assert.ok(n.candidates.every(c=>c.features.continuity.evidenceRefs.length===2));
+ assert.deepEqual(n.knownConnections,[]);
+ assert.equal(n.documentaryConnections[0].status,"DOCUMENTARY_CONFLICT");
+});
+test("32","partial search never establishes global participation, exclusion or uniqueness",()=>{
+ for(const cfg of [{searchNodes:2},{assetPairs:1}]){
+  const n=E.assessNetwork(cfg.assetPairs?branching():twoPorts(),cfg);
+  assert.equal(n.search.status,"INCOMPLETE");
+  assert.equal(n.search.hypothesisCount,null);
+  assert.equal(n.search.hypotheses,null);
+  assert.ok(n.physicalEdges.every(e=>e.feasibility.globallyFeasible===null&&e.feasibility.feasibleMatchingCount===null));
+  assert.ok(n.unresolvedPorts.every(port=>port.globallyFeasibleEdgeIds===null&&port.unmatchedAllowed===null));
+ }
+ const p=review(record(branching(),["A","B"],"CCTV_CONTINUITY",{fromOpeningId:"O",toOpeningId:"P",directSpan:true}));
+ const n=E.assessNetwork(p,{searchNodes:1}),e=physical(n,"A","O","C","P");
+ assert.equal(e.feasibility.status,"MUTUALLY_INCOMPATIBLE"); // An independent documented requirement proves the conditional exclusion.
+ assert.equal(e.feasibility.globallyFeasible,null);
+ assert.equal(e.feasibility.blockingRequiredEdgeIds.length,1);
+});
+test("33","explicit complete NCSF cover scan produces 3,741 pairs and 7,482 directions",()=>{
+ const p=E.importSimulationStage(bundle,0),initial=E.assessNetwork(p);
+ assert.equal(initial.search.unassessedAssetPairs,3485);
+ const opts=window.SubterraNetwork.completeCoverScanOptions(initial.assetPairCount);
+ const n=E.assessNetwork(p,opts);
+ assert.equal(n.search.hypothesisScope,"COMPATIBLE_COVER_PAIRS_ONLY");
+ assert.equal(n.search.status,"NOT_APPLICABLE_COVER_SCAN");
+ assert.equal(n.search.candidateSearchComplete,true);
+ assert.equal(n.search.unassessedAssetPairs,0);
+ assert.equal(n.search.visitedAssetPairs,3741);
+ assert.equal(n.candidates.length,7482);
+ assert.ok(n.candidates.every(c=>c.edgeId===null));
+ assert.equal(n.physicalEdges.length,0);
+ assert.throws(()=>window.SubterraNetwork.completeCoverScanOptions(5001),/computational ceiling/);
 });

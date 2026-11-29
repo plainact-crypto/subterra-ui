@@ -31,6 +31,7 @@
     if(p){p.textContent=state.lastError;p.hidden=false;}
   }
   function update(p,message){
+    if(state.p?.id!==p.id){state.networkLimits={};state.candidateId=null;}
     state.p=p;
     state.network=null;
     state.historicalComparison=null;
@@ -281,12 +282,16 @@
       field("Trace sequence",number("sequence","Sequence or chainage",false,"1"))+
       field("Trace chainage (m)",number("chainageM","Optional if sequence supplied",false))+'</div>' ,'Record XYZ Observation');
     const ev=dataForm("evidence",'<div class="form-grid">'+
-      field("Evidence type",select("type",[["CCTV_CONTINUITY","Endpoint-to-endpoint CCTV"],["PERMANENT_PORT_SEAL","Permanent port seal"],["DIRECT_SPAN_CONTRADICTION","Contradictory direct-span evidence"],["DIRECT_EXPOSURE","Local point exposure"],["SONDE_TRACE","Sonde trace"],["CCTV_TRACE","Georeferenced CCTV trace"],["EM_TRACE","EM trace"],["GPR_TRACE","GPR trace"],["SPATIAL_CONSTRAINTS","Spatial constraints"],["TECHNICAL_QA","Technical QA"],["AS_BUILT_LATER_ROUND","Historical as-built"]]))+
+      field("Evidence type",select("type",[["CCTV_CONTINUITY","Endpoint-to-endpoint CCTV"],["OBSERVED_HYDRAULIC_FLOW","Observed hydraulic flow"],["PERMANENT_PORT_SEAL","Permanent port seal"],["DIRECT_SPAN_CONTRADICTION","Contradictory direct-span evidence"],["DIRECT_EXPOSURE","Local point exposure"],["SONDE_TRACE","Sonde trace"],["CCTV_TRACE","Georeferenced CCTV trace"],["EM_TRACE","EM trace"],["GPR_TRACE","GPR trace"],["SPATIAL_CONSTRAINTS","Spatial constraints"],["TECHNICAL_QA","Technical QA"],["AS_BUILT_LATER_ROUND","Historical as-built"]]))+
       field("Document / evidence ID",txt("ref","Attributable record"))+sourceField()+
       field("Source originator ID",txt("originatorId","Required for technical review",false))+
       field("Predicted chord half-width (m)",number("halfWidthM","Optional comparison tolerance",false))+
-      field("CCTV from opening ID",txt("fromOpeningId","Selected upstream opening",false))+
-      field("Continuity to opening ID",txt("toOpeningId","Selected downstream opening",false))+
+      field("First inspection opening ID",txt("fromOpeningId","Opening on first asset in inspection order",false))+
+      field("Second inspection opening ID",txt("toOpeningId","Opening on second asset in inspection order",false))+
+      field("Inspection observed at UTC",txt("inspectionObservedAt","ISO UTC time, if known",false))+
+      field("Observed flow origin",select("flowFrom",[["","Unspecified"],["FIRST_PORT","First opening"],["SECOND_PORT","Second opening"]]))+
+      field("Flow observation method",select("flowMethod",[["","Select for observed hydraulic flow"],...N.FLOW_METHODS.map(method=>[method,human(method)])]))+
+      field("Hydraulic flow observed at UTC",txt("flowObservedAt","ISO UTC time for observed hydraulic flow",false))+
       field("Documented scope",select("directSpan",[["","Continuity only or other evidence"],["yes","Single direct span without intermediate junction"]]))+
       field("Permanently sealed opening",select("portRef",[["","Select for permanent seal only"],...openingRefs]))+
       field("Spatial document finding",select("spatialConflict",[["","No conflict asserted"],["yes","Conflict recorded in supporting document"]]))+
@@ -395,8 +400,12 @@
     const options=[["","Choose a candidate"],...result.candidates.map(c=>[c.id,endpoint(c.from)+" → "+endpoint(c.to)+" · "+human(c.status)])];
     const supported=result.candidates.filter(c=>c.status==="DOCUMENTARILY_SUPPORTED").length;
     const unresolved=result.candidates.filter(c=>c.status==="UNRESOLVED").length;
-    const excluded=result.candidates.length-supported-unresolved;
-    const search=result.search;
+    const excluded=result.candidates.filter(c=>c.status==="DIRECT_MODEL_EXCLUDED").length;
+    const conflicted=result.candidates.filter(c=>c.status==="DOCUMENTARY_CONFLICT").length;
+    const search=result.search,coverOnly=search.limits.mode==="COVER_PAIRS_ONLY";
+    const count=value=>Number(value).toLocaleString("en-US");
+    const scanControls=(result.calculationStatus==="AWAITING_SURVEY"?"":'<button type="button" class="btn btn-primary" data-action="full-cover-scan">Scan All Cover Pairs</button>')+
+      (coverOnly?'<button type="button" class="btn secondary" data-action="port-candidate-scan">Return to Port Candidate Scan</button>':"");
     const control=dataForm("network",'<div class="form-grid">'+
       field("Asset pair budget",number("assetPairs","",true,"1",search.limits.assetPairs))+
       field("Directed candidate budget",number("candidates","",true,"1",search.limits.candidates))+
@@ -404,10 +413,20 @@
       field("Matching search node budget",number("searchNodes","",true,"1",search.limits.searchNodes))+
       '</div>',"Reassess and Save Network");
     const selectCandidate=dataForm("candidate",field("Candidate for inspection",select("candidateId",options)),"Inspect Candidate");
-    const incident=candidate?.edgeId?new Set(result.unresolvedPorts.filter(port=>[candidate.from.portId,candidate.to.portId].includes(port.id))
-      .flatMap(port=>port.eligibleEdgeIds).filter(id=>id!==candidate.edgeId)).size:null;
+    const edge=candidate?.edgeId?result.physicalEdges.find(e=>e.id===candidate.edgeId):null;
+    const incident=edge?new Set(result.unresolvedPorts.filter(port=>edge.portIds.includes(port.id))
+      .flatMap(port=>port.locallyEligibleEdgeIds).filter(id=>id!==edge.id)).size:null;
+    const inspections=edge?[...new Map([...edge.connectivity.documents,...(edge.connectivity.conflictDocuments??[]),...edge.hydraulicFlow.documents]
+      .filter(doc=>doc.inspection).map(doc=>[doc.id,doc])).values()]:[];
+    const inspectionDetails=inspections.length?'<details><summary>Original inspection records</summary><ul>'+
+      inspections.map(doc=>'<li>'+safe(doc.ref)+' · '+safe(doc.inspection.portIds.map(id=>portLabels.get(id)).join(" → "))+
+        ' · observed '+safe(doc.inspection.observedAt??doc.observedAt??"time unknown")+
+        ' · recorded '+safe(doc.inspection.recordedAt??"time unknown")+'</li>').join("")+'</ul></details>':"";
     const details=candidate?'<h3>'+safe(endpoint(candidate.from))+' → '+safe(endpoint(candidate.to))+'</h3>'+
-      (incident===null?'':'<p>'+incident+' other eligible edges share a physical port with this candidate.</p>')+
+      (incident===null?'':'<p>'+incident+' other locally eligible edges share a physical port with this candidate.</p>')+
+      (edge?'<p>Local eligibility '+(edge.feasibility.locallyEligible?'eligible':'excluded')+' · modeled feasibility '+
+        safe(human(edge.feasibility.status))+' · hydraulic flow '+safe(human(edge.hydraulicFlow.status))+'</p>'+
+        '<p>Global participation '+(edge.feasibility.feasibleMatchingCount==null?'unresolved':count(edge.feasibility.feasibleMatchingCount)+' of '+count(search.hypothesisCount)+' exact matchings')+'</p>':'')+inspectionDetails+
       '<p>Physical continuity is unverified. Intermediate alignment, junction coordinates and depth are unknown.</p><ul>'+
       candidate.reasons.map(reason=>'<li>'+safe(human(reason))+'</li>').join("")+'</ul>'+
       '<div class="table-scroll"><table><thead><tr><th>Feature</th><th>Value</th><th>Evidence and assumptions</th></tr></thead><tbody>'+
@@ -419,14 +438,20 @@
       '<button type="button" class="btn secondary" data-action="inspect-network-sector">Open This Sector for Field Verification</button>':"";
     const archived=p.networkAssessments??[];
     const history=archived.length?'<h3>Frozen network assessments</h3><ul>'+archived.map(snapshot=>'<li>'+safe(snapshot.id)+' · '+
-      snapshot.result.candidates.length+' candidates · '+safe(human(snapshot.result.search.status))+' · '+snapshot.result.changes.length+' candidate changes</li>').join("")+'</ul>':"";
+      snapshot.result.candidates.length+' candidates · '+safe(human(snapshot.result.search.status))+' · '+snapshot.result.changes.length+' candidate changes'+
+      (E.networkSnapshotStatus(snapshot)==="ARCHIVED_VERSION"?' · archived v1 result':'')+'</li>').join("")+'</ul>':"";
     return '<div class="block"><div class="step">NETWORK RECONSTRUCTION</div><h2>Connection hypotheses</h2>'+
       '<p>Candidate connectors are provisional. Multiple plausible or incomparable alternatives remain unresolved.</p>'+
-      '<p><strong>'+result.candidates.length+' directed candidates</strong> across '+search.visitedAssetPairs+' of '+result.assetPairCount+
-      ' compatible asset pairs. Inventory universe '+result.inventoryPairCount+' pairs.</p>'+
-      '<p>'+supported+' documentarily supported · '+unresolved+' unresolved · '+excluded+' outside the direct model · '+result.conflicts.length+' constraint conflicts.</p>'+
-      '<p>Candidate search '+(search.candidateSearchComplete?"complete":"incomplete")+' · physical-port hypotheses '+safe(human(search.status))+
-      (search.hypothesisCount==null?"":' · '+search.hypothesisCount+' feasible')+' · '+search.evaluatedHypotheses+' evaluated.</p>'+
+      '<p><strong>'+count(result.candidates.length)+' directed candidates</strong> across '+count(search.visitedAssetPairs)+' of '+count(result.assetPairCount)+
+      ' compatible asset pairs. Inventory universe '+count(result.inventoryPairCount)+' pairs.</p>'+
+      (search.unassessedAssetPairs?'<p>'+count(search.unassessedAssetPairs)+' unvisited pairs remain unassessed. Scan order follows canonical identifiers.</p>':'')+
+      (search.partiallyAssessedAssetPairs?'<p>'+count(search.partiallyAssessedAssetPairs)+' visited pair is only partially assessed.</p>':'')+
+      '<p>'+count(supported)+' documentarily supported · '+count(unresolved)+' unresolved · '+count(excluded)+' outside the direct model · '+
+      count(conflicted)+' directed documentary conflicts · '+count(result.conflicts.length)+' constraint conflicts.</p>'+
+      '<p>Candidate search '+(search.candidateSearchComplete?"complete":"incomplete")+' · '+
+      (coverOnly?'cover-only scan · physical-port matching omitted':'physical-port hypotheses '+safe(human(search.status))+
+       (search.hypothesisCount==null?"":' · '+count(search.hypothesisCount)+' feasible')+' · '+count(search.evaluatedHypotheses)+' evaluated.')+'</p>'+
+      scanControls+
       (search.reasons.length?'<ul>'+search.reasons.map(reason=>'<li>'+safe(human(reason))+'</li>').join("")+'</ul>':"")+
       (result.conflicts.length?'<ul>'+result.conflicts.map(c=>'<li>'+safe(human(c.code))+'</li>').join("")+'</ul>':"")+
       control+(result.candidates.length?selectCandidate:"")+details+history+'</div>';
@@ -466,7 +491,7 @@
       '<button data-tab="network" class="'+(networkMode?"active":"")+'">5 · Network</button></div>'+
       (networkMode?networkTab(p,network,candidate):state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
       state.tab==="catalog"?catalogTab(p):state.tab==="rounds"?roundsTab(p,r):surveyTab(p,r))+
-      '<footer class="application-footer">SUBTERRA v2.4 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
+      '<footer class="application-footer">SUBTERRA v2.4.1 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
       '<aside class="tasks-wrapper">'+(networkMode?'':tasks(p,r))+'</aside></div>';
   }
   function render(){
@@ -504,7 +529,7 @@
         "Evidence source registered and awaiting documented review.");return;
     }
     if(name==="network"){
-      const applied=N.limits(parseNums(data,Object.keys(N.LIMITS)));
+      const applied=N.limits({...parseNums(data,Object.keys(N.LIMITS)),mode:reportNetwork(p).search.limits.mode});
       const next=E.saveNetworkAssessment(p,applied);
       if(new Blob([JSON.stringify(next)]).size>PROJECT_FILE_LIMIT)
        throw Error("This snapshot would exceed the project export/import limit. Reduce network search limits before freezing.");
@@ -537,6 +562,15 @@
       }
       if(action==="historic-compare"){void compareHistoricalPipe56().catch(err=>notify(err.message||String(err)));return;}
       if(action==="map-scope"){state.mapScope=state.mapScope==="sector"?"site":"sector";render();return;}
+      if(action==="full-cover-scan"){
+        const applied=N.completeCoverScanOptions(reportNetwork(p).assetPairCount);
+        state.network=E.assessNetwork(p,applied);
+        state.networkLimits=applied;state.candidateId=null;render();
+        notify("Complete cover-pair scan prepared for inspection.");return;
+      }
+      if(action==="port-candidate-scan"){
+        state.networkLimits={};state.network=null;state.candidateId=null;render();return;
+      }
       if(action==="inspect-network-sector"){
         const candidate=reportNetwork(p).candidates.find(c=>c.id===state.candidateId);
         if(!candidate)throw Error("Select a current network candidate");
@@ -562,7 +596,7 @@
       if(action==="resume"){update({...p,accepted:null},"Verification rounds resumed.");return;}
       if(action==="reset"){
         if(window.confirm("Replace this local v2 project? Export a JSON copy first if required.")){
-          localStorage.removeItem(STORE);state.p=null;state.network=null;state.candidateId=null;state.tab="survey";render();
+          localStorage.removeItem(STORE);state.p=null;state.network=null;state.networkLimits={};state.candidateId=null;state.tab="survey";render();
         }return;
       }
       if(action==="export"){
