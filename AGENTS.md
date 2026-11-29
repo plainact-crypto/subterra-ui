@@ -2,7 +2,7 @@
 
 Read the [master plan](docs/MASTER_EXECUTION_PLAN.md), [decision register](docs/ENGINEERING_DECISIONS.md), [defect register](docs/DEFECT_REGISTER.md), and [development status](docs/DEVELOPMENT_STATUS.md) before changing engineering behavior.
 
-- Tasks 00A, 00B, 01 and 02 are approved within their software scopes. Task 03 is the authorized adaptive field survey checklist. Later tasks require Technical Director authorization.
+- Tasks 00A, 00B, 01, 02 and 03 are approved within their software scopes. Task 04 is the authorized deterministic uncertainty and confidence engine. Later tasks require Technical Director authorization.
 - Keep calculations deterministic and software-first. Start with Total Station XYZ of visible assets. Preserve unknown buried geometry and distinguish source class, calculation status, review, and user acceptance.
 - Protect historical inputs and original legacy results. Historical comparisons cannot feed initial reconstruction. Synthetic evidence and retrospective comparisons cannot establish field performance or TRL.
 - Work on the dedicated development branch. Run the commands in CI and record actual results. Production branch changes and deployment need explicit approval.

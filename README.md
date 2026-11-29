@@ -1,4 +1,4 @@
-# SUBTERRA v2.6 — Adaptive field survey and deterministic XYZ geometry
+# SUBTERRA v2.7 — Evidence and survey uncertainty
 
 SUBTERRA is a browser-local, deterministic survey workspace for provisional gravity sewer sectors. Start with Total Station XYZ for visible covers, then record typed evidence, manual detail XYZ and attributable review records. The technical director has withheld operational baseline approval. See the [pinned TASK 00 audit](docs/TASK_00_BASELINE_AUDIT.md) and [development status](docs/DEVELOPMENT_STATUS.md).
 
@@ -31,6 +31,10 @@ Open **Geometry & Depth** and select an enumerated candidate. Record internal in
 
 Open **Field Survey Checklist** and select an asset, opening or network candidate. R0–R3 group acquisition work from visible covers and control to conditional documentary or instrument-assisted evidence. Existing eligible observations close tasks. Use **Record disposition** to document unknown, inaccessible or inapplicable observations, and preserve the reason when access is limited. The complete 430-field catalog is searchable, and its versioned implementation mapping can be exported. [TASK 03 workflow and verification](docs/TASK_03_ADAPTIVE_CHECKLIST.md)
 
+## Evidence and uncertainty
+
+Inspect a network candidate or calculate a live geometry scenario, then open **Evidence and uncertainty**. Review the applicable evidence coverage and the independent connectivity and measurement summaries. Enter documented covariance and model assumptions when available. Unresolved covariance or a conflicted physical point is shown as unknown where it affects a result. Use **Freeze Uncertainty Assessment** before exporting project JSON. [TASK 04 formulas, declaration examples, and verification](docs/TASK_04_UNCERTAINTY_CONFIDENCE.md)
+
 ## NCSF retrospective demo
 
 The pinned fixtures contain 87 synthetic cover records derived from historical GIS manholes. There are 38 historical cover elevations and 49 simulated fills. The original historical vertical datum is unconfirmed and fixture-generation implementation is unavailable. The digest-pinned demo uses an explicitly synthetic UTM 17N working frame. Pen, CCTV, sonde, and QA observations in the fixture are fictional.
@@ -58,6 +62,8 @@ node --check v2-engine.js
 node --check v2-app.js
 node --check v2-checklist.js
 node --check v2-checklist-view.js
+node --check v2-uncertainty.js
+node --check v2-uncertainty-view.js
 node tests/test-v2.js
 node tests/test-ncsf-ui.js
 node tests/test-task-00a.js
@@ -65,6 +71,7 @@ node tests/test-task-00b.js
 node tests/test-task-01.js
 node tests/test-task-02.js
 node tests/test-task-03.js
+node tests/test-task-04.js
 ```
 
 CI uses Node.js 22. See the [master execution plan](docs/MASTER_EXECUTION_PLAN.md), [engineering decisions](docs/ENGINEERING_DECISIONS.md), and [defect register](docs/DEFECT_REGISTER.md).

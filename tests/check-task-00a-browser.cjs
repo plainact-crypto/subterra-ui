@@ -50,6 +50,8 @@ async function run(){
   await button(demo,'Calculate Geometry').click();
   await demo.locator('[data-geometry=plan]').waitFor();
   assert.equal(await demo.locator('[data-geometry=three-d] .geo-hypothesis').count(),0);
+  await button(demo,'Calculate Evidence and Uncertainty').click();
+  await demo.locator('[data-uncertainty-hidden]').waitFor();
   assert.ok(!requests.some(url=>/HOLDOUT|GIS_Pipes|validation-reference/.test(url)));
   await button(demo,'1 · Total Station').click();
   for(const [stage,score] of [[1,49],[2,66],[3,66]]){
@@ -367,6 +369,79 @@ async function run(){
   assert.deepEqual((await stored(page)).geometryAssessments[0],frozenGeometry);
   assert.deepEqual(errors,[]);
   console.log('PASS AT-03-15 — Chromium verified scoped adaptation, XYZ capture, safe disposition, candidate reassessment, catalog and JSON replay');
+
+  const inspect=async()=>{
+   await button(page,'5 · Network').click();
+   await fill('candidate',{candidateId:portCandidate});
+   await button(page,'Inspect Candidate').click();
+  };
+  const evaluateUncertainty=async()=>{
+   await button(page,'Calculate Evidence and Uncertainty').click();
+   await page.locator('[data-uncertainty-coverage]').waitFor();
+  };
+  await inspect();
+  await evaluateUncertainty();
+  const beforeEvidence=parseFloat(await page.locator('[data-uncertainty-coverage]').innerText());
+  assert.match(await page.locator('[data-uncertainty-gravity]').innerText(),/insufficient uncertainty inputs/i);
+  await button(page,'3 · Field Survey Checklist').click();
+  await task('OPENING_CENTER','B / P').getByRole('button',{name:'Open capture',exact:true}).click();
+  await fill('checklist-capture',{x:'3',y:'4',z:'100.1',sourceFrameChoice:primary,
+   sourceClass:'SIMULATED',evidenceRef:'SYNTHETIC-UNCERTAINTY-OPENING'});
+  await button(page,'Record Checklist XYZ').click();
+  for(const [asset,x,y,z,sigmaZ] of [['A','0','0','100.001','0.03'],['B','3','4','99.98','0.04']]){
+   await task('PIPE_INVERT',asset+' / P').getByRole('button',{name:'Record a correction',exact:true}).click();
+   await fill('checklist-capture',{x,y,z,sigmaZ,sigmaXY:String(.1*Math.SQRT2),sourceFrameChoice:primary,sourceClass:'SIMULATED',
+    evidenceRef:'SYNTHETIC-UNCERTAINTY-'+asset,correctionReason:'Analytical replacement fixture with recorded standard uncertainties'});
+   await button(page,'Record Corrected XYZ').click();
+   await task('PIPE_INVERT',asset+' / P').locator('.checklist-state').getByText('Completed',{exact:true}).waitFor();
+  }
+  const declarations={independence:'Analytical independent residual inputs',isotropy:'Analytical isotropic XY',
+   axisIndependence:'Analytical independent horizontal and vertical components',jointNormal:'Analytical joint normal errors only'};
+  await inspect();
+  await fill('uncertainty',declarations);
+  await evaluateUncertainty();
+  assert.ok(parseFloat(await page.locator('[data-uncertainty-coverage]').innerText())>beforeEvidence);
+  assert.match(await page.locator('[data-uncertainty-metric=invertFall]').innerText(),/0\.050/);
+  assert.match(await page.locator('[data-uncertainty-gravity]').innerText(),/sign unresolved within interval/i);
+  await page.getByText('Endpoint positional uncertainty and regions',{exact:true}).click();
+  assert.equal(await page.locator('.task04-ellipse').count(),2);
+  await button(page,'Freeze Uncertainty Assessment').click();
+  const frozenUncertainty=(await stored(page)).uncertaintyAssessments[0];
+  assert.equal(frozenUncertainty.result.hiddenAlignmentUncertainty.status,'UNESTABLISHED');
+  await button(page,'6 · Geometry & Depth').click();
+  await fill('geometry',{candidateId:portCandidate,scenario:'straight'});
+  await button(page,'Calculate Geometry').click();
+  await evaluateUncertainty();
+  await page.getByText('Fixed-fraction straight-span measurement uncertainty',{exact:true}).waitFor();
+  await page.getByText('Endpoint positional uncertainty and regions',{exact:true}).click();
+  if(process.env.SUBTERRA_UNCERTAINTY_SCREENSHOTS){
+   const dir=process.env.SUBTERRA_UNCERTAINTY_SCREENSHOTS;
+   await fs.mkdir(dir,{recursive:true});
+   await page.locator('[data-uncertainty-panel]').screenshot({path:path.join(dir,'task-04-assessment-and-regions.png')});
+  }
+  await button(page,'2 · Field Verification').click();
+  await fill('point',{kind:'PIPE_INVERT',manholeId:'B',openingRef:JSON.stringify(['B','P']),x:'3',y:'4',z:'98',
+   sigmaXY:String(.1*Math.SQRT2),sigmaZ:'0.04',sourceFrameChoice:primary,sourceClass:'SIMULATED',evidenceRef:'SYNTHETIC-CONFLICT'});
+  await button(page,'Record XYZ Observation').click();
+  await inspect();
+  await evaluateUncertainty();
+  assert.match(await page.locator('[data-uncertainty-support]').innerText(),/conflicting evidence/i);
+  assert.match(await page.locator('[data-uncertainty-conflicts]').innerText(),/contradictory point/i);
+  assert.match(await page.locator('[data-uncertainty-metric=invertFall]').innerText(),/unknown.*unknown/is);
+  if(process.env.SUBTERRA_UNCERTAINTY_SCREENSHOTS){
+   await page.locator('[data-uncertainty-panel] .task04-results').screenshot({path:path.join(process.env.SUBTERRA_UNCERTAINTY_SCREENSHOTS,'task-04-conflicting-evidence.png')});
+  }
+  const readyUncertainty=page.waitForEvent('download');
+  await button(page,'Export JSON').click();
+  const uncertaintyJson=await fs.readFile(await (await readyUncertainty).path());
+  await page.locator('#importProject').setInputFiles({name:'uncertainty.json',mimeType:'application/json',buffer:uncertaintyJson});
+  await page.getByText('SUBTERRA v2 project imported',{exact:true}).waitFor();
+  await inspect();
+  await button(page,'UNCERTAINTY-1').click();
+  await page.getByText('Frozen assessment UNCERTAINTY-1.',{exact:true}).waitFor();
+  assert.deepEqual((await stored(page)).uncertaintyAssessments[0],frozenUncertainty);
+  assert.deepEqual(errors,[]);
+  console.log('PASS AT-04-19 — Chromium verified progressive evidence, uncertainty regions, conflicting observations, limitations and frozen replay');
 
  }finally{
   if(browser)await browser.close();

@@ -487,6 +487,7 @@ function importProject(raw){
   previous=snapshot;
  }
  if(p.geometrySections!==undefined||p.geometryAssessments!==undefined)root.SubterraGeometry.validateProject(p);
+ if(p.uncertaintyAssessments!==undefined)root.SubterraUncertainty.validateProject(p);
  return p;
 }
 function nextRound(p){
@@ -550,7 +551,7 @@ function geometryData(p){
  const data=networkInputs(p);
  return {...data,geometrySections:root.SubterraGeometry.sections(p.geometrySections)};
 }
-function geometryResult(data,config){
+function geometryResult(data,config,inspect=null){
  const p=S.prepare(data),canonical=canonicalNetworkInputs(p);
  const network=N.assess(canonical,config.search,networkAdapters);
  const candidate=network.candidates.find(c=>c.id===config.candidateId);
@@ -559,7 +560,8 @@ function geometryResult(data,config){
   const selected=getPoint(canonical,asset,kind,openingId);
   return selected?p.points.find(pt=>pt.observationId===selected.observationId):null;
  };
- return root.SubterraGeometry.assess(p,candidate,config,{point,trace:traceAssessment,traceMethods:TRACE_METHODS});
+ const geometry=root.SubterraGeometry.assess(p,candidate,config,{point,trace:traceAssessment,traceMethods:TRACE_METHODS});
+ return inspect?inspect({project:p,network,candidate,geometry}):geometry;
 }
 function assessGeometry(p,options){
  const G=root.SubterraGeometry;
@@ -567,6 +569,13 @@ function assessGeometry(p,options){
 }
 function saveGeometryAssessment(p,options){
  return root.SubterraGeometry.freeze(p,geometryData(p),options);
+}
+function assessUncertainty(p,options){
+ const U=root.SubterraUncertainty;
+ return U.calculate(root.SubterraGeometry.canonicalData(geometryData(p)),U.options(options));
+}
+function saveUncertaintyAssessment(p,options){
+ return root.SubterraUncertainty.freeze(p,geometryData(p),options);
 }
 const NCSF_DIGEST="eb5dbdccd7f5ed6947c8b38f9ed8832e6d3df8b21622ad9b817b78e4596470fc";
 function importSimulationStage(bundleText,stage){
@@ -604,4 +613,6 @@ root.SubterraV2={W,VERSIONS,TRACE_METHODS,project,addManhole,setSurfaceSurveyCom
 root.SubterraV2.assessGeometry=assessGeometry;
 root.SubterraV2.saveGeometryAssessment=saveGeometryAssessment;
 root.SubterraV2.geometryResult=geometryResult;
+root.SubterraV2.assessUncertainty=assessUncertainty;
+root.SubterraV2.saveUncertaintyAssessment=saveUncertaintyAssessment;
 })(window);
