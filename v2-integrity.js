@@ -65,8 +65,7 @@ function captureSourceClass(record){
 const unauthenticated=record=>Object.hasOwn(record,"identityAuthentication")?{...record,identityAuthentication:"UNAUTHENTICATED"}:record;
 const classify=(record,simulation)=>({...unauthenticated(record),sourceClass:sourceClass(record,simulation),verificationStatus:"UNREVIEWED"});
 function normalize(project){
- if(project?.schema!=="subterra-v2"||!text(project.id)||!text(project.name)||!text(project.control?.crs)
-  ||!text(project.control?.verticalDatum)||!Array.isArray(project.pair)||project.pair.length>2
+ if(project?.schema!=="subterra-v2"||!text(project.id)||!text(project.name)||!project.control||!Array.isArray(project.pair)||project.pair.length>2
   ||!["manholes","points","fieldValues","evidence","rounds"].every(key=>Array.isArray(project[key])))
   throw Error("Invalid SUBTERRA v2 project");
  if(project.provenanceSchemaVersion&&project.provenanceSchemaVersion!==VERSION)throw Error("Unsupported evidence schema");
@@ -77,16 +76,17 @@ function normalize(project){
   return classify(record,migration&&knownSimulation);
  }
  const manholes=project.manholes.map(man=>({
-  ...observation(man),openings:man.openings.map(observation)
+  ...observation(man),openings:man.openings.map(observation),...(man.cover?{cover:observation(man.cover)}:{})
  }));
  const points=project.points.map(observation);
  const fieldValues=project.fieldValues.map(observation);
  const evidence=project.evidence.map(observation);
+ const survey=project.survey?{...project.survey,controls:project.survey.controls.map(observation)}:null;
  const evidenceReviews=project.evidenceReviews??[];
  if(!Array.isArray(evidenceReviews))throw Error("Invalid evidence review ledger");
  return {...project,provenanceSchemaVersion:VERSION,simulationDeclared:knownSimulation,
-  simulationFlag:knownSimulation||[...manholes,...manholes.flatMap(man=>man.openings),...points,...fieldValues,...evidence].some(record=>record.sourceClass==="SIMULATED"),
-  manholes,points,fieldValues,evidence,evidenceReviews:evidenceReviews.map(unauthenticated)};
+  simulationFlag:knownSimulation||[...manholes,...manholes.flatMap(man=>[...(man.cover?[man.cover]:[]),...man.openings]),...points,...fieldValues,...evidence,...(survey?.controls??[])].some(record=>record.sourceClass==="SIMULATED"),
+  manholes,points,fieldValues,evidence,evidenceReviews:evidenceReviews.map(unauthenticated),survey};
 }
 const metadataKeys=new Set(["at","observedAt","createdAt","updatedAt"]);
 const withoutCaptureTimes=record=>Object.fromEntries(Object.entries(record).filter(([key])=>!metadataKeys.has(key)));
@@ -100,7 +100,7 @@ function orderedCalculationInputs(data){
 function sortRecords(records){
  return records.map(record=>[canonical(record),record]).sort((a,b)=>order(a[0],b[0])).map(([,record])=>record);
 }
-function calculationInputs(data){
+function priorCalculationInputs(data){
  const ordered=orderedCalculationInputs(data);
  return {...ordered,
   manholes:sortRecords(ordered.manholes.map(man=>({...man,openings:sortRecords(man.openings)}))),
@@ -115,34 +115,80 @@ function calculationInputs(data){
    ?{...review,observationHashes:[...review.observationHashes].sort(order)}:review))
  };
 }
+function calculationInputs(data){
+ const inputs=priorCalculationInputs(data);
+ if(!Object.hasOwn(data,"survey"))return inputs;
+ const survey=inputs.survey;
+ return {...inputs,survey:survey?{...survey,frames:sortRecords(survey.frames),benchmarks:sortRecords(survey.benchmarks),controls:sortRecords(survey.controls)}:null};
+}
 // Coordinates from the immutable, published synthetic CSV example.
 const sampleRows=new Set([
  ["MH-101",640000,3310000,100.32,.015,.01],
  ["MH-102",640082.6,3310031.8,98.62,.015,.01],
  ["MH-103",640165.25,3310062.15,97.14,.02,.012]
 ].map(canonical));
+function csvRows(body){
+ if(typeof body!=="string")throw Error("CSV content must be text");
+ const rows=[];
+ let row=[],cell="",state="START";
+ const finishCell=()=>{row.push(cell);cell="";state="START";};
+ const finishRow=()=>{finishCell();if(row.length>1||row[0].trim())rows.push(row);row=[];};
+ for(let i=0;i<body.length;i++){
+  const c=body[i];
+  if(state==="QUOTED"){
+   if(c==='"'&&body[i+1]==='"'){cell+='"';i++;}
+   else if(c==='"')state="CLOSED";
+   else cell+=c;
+   continue;
+  }
+  if(c===","){finishCell();continue;}
+  if(c==="\n"||c==="\r"){if(c==="\r"&&body[i+1]==="\n")i++;finishRow();continue;}
+  if(c==='"'&&state==="START"){state="QUOTED";continue;}
+  if(c==='"'||state==="CLOSED")throw Error("Malformed CSV quoting");
+  state="UNQUOTED";
+  cell+=c;
+ }
+ if(state==="QUOTED")throw Error("Unterminated quoted CSV field");
+ finishRow();
+ return rows;
+}
 function surveyCsv(body){
- const lines=body.replace(/\r/g,"").split("\n").filter(line=>line.trim());
- if(lines.length<2)throw Error("Empty CSV");
- const cells=line=>line.split(",").map(cell=>cell.trim().replace(/^"|"$/g,""));
- const headers=cells(lines.shift()).map(header=>header.toLowerCase().replace(/[^a-z0-9]/g,""));
- const required=["id","x","y","z","sigmaxy","sigmaz"];
+ const rows=csvRows(body.replace(/^\uFEFF/,""));
+ if(rows.length<2)throw Error("Empty CSV");
+ const headers=rows.shift().map(header=>header.toLowerCase().replace(/[^a-z0-9]/g,""));
+ const required=["id","x","y","z"];
  if(new Set(headers).size!==headers.length||!required.every(key=>headers.includes(key)))
-  throw Error("Expected unique CSV columns id,x,y,z,sigmaXY,sigmaZ");
- return lines.map((line,i)=>{
-  const values=cells(line);
-  if(values.length!==headers.length)throw Error("Incorrect column count on row "+(i+2));
+  throw Error("Expected unique CSV columns id,x,y,z");
+ const ids=new Set(),observationIds=new Set();
+ return rows.map((values,i)=>{
+  if(values.length!==headers.length)throw Error("Incorrect column count on CSV record "+(i+2));
   const at=key=>values[headers.indexOf(key)]??"";
-  const numbers=required.slice(1).map(key=>{
-   const value=at(key);
-   if(!value||!Number.isFinite(Number(value)))throw Error("Missing or invalid "+key+" on row "+(i+2));
+  const numeric=(key,needed=false)=>{
+   const value=at(key).trim();
+   if(!value&&!needed)return null;
+   if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value)||!Number.isFinite(Number(value)))
+    throw Error("Missing or invalid "+key+" on CSV record "+(i+2));
    return Number(value);
-  });
-  const id=at("id"),[x,y,z,sigmaXY,sigmaZ]=numbers,declared=at("sourceclass");
-  if(declared&&!SOURCE_CLASSES.includes(declared))throw Error("Unknown evidence source class on row "+(i+2));
-  const sourceClass=sampleRows.has(canonical([id,...numbers]))?"SIMULATED":declared||"UNKNOWN_SOURCE";
-  return {id,x,y,z,sigmaXY,sigmaZ,sourceClass,evidenceRef:at("evidenceref"),
-   method:sourceClass==="FIELD_OBSERVED"||sourceClass==="SIMULATED"?"TOTAL_STATION":null};
+  };
+  const id=at("id").trim(),declared=at("sourceclass").trim();
+  if(!id||ids.has(id.toLowerCase()))throw Error("Missing or duplicate CSV identity on record "+(i+2));
+  ids.add(id.toLowerCase());
+  const observationId=at("observationid").trim()||id;
+  if(observationIds.has(observationId))throw Error("Duplicate CSV observation identity on record "+(i+2));
+  observationIds.add(observationId);
+  if(declared&&!SOURCE_CLASSES.includes(declared))throw Error("Unknown evidence source class on CSV record "+(i+2));
+  const [x,y,z]=["x","y","z"].map(k=>numeric(k,true)),sigmaXY=numeric("sigmaxy"),sigmaZ=numeric("sigmaz");
+  const sourceClass=sampleRows.has(canonical([id,x,y,z,sigmaXY,sigmaZ]))?"SIMULATED":declared||"UNKNOWN_SOURCE";
+  const frameId=at("sourceframeid").trim(),version=at("sourceframeversion").trim();
+  const covariance=at("covariance").trim()?{matrix:JSON.parse(at("covariance")),unit:at("covarianceunit").trim()}:null;
+  return {id,assetId:at("assetid").trim()||id,observationId,x,y,z,sigmaXY,sigmaZ,sourceClass,
+   evidenceRef:at("evidenceref"),pointDefinition:at("pointdefinition").trim()||"COVER_CENTER",
+   horizontalUnit:at("horizontalunit").trim()||null,verticalUnit:at("verticalunit").trim()||null,
+   sourceFrame:frameId||version?{id:frameId,version}:null,observedAt:at("observedat").trim()||null,
+   uncertaintyUnit:at("uncertaintyunit").trim()||null,horizontalUncertaintyDefinition:at("horizontaluncertaintydefinition").trim()||null,
+   verticalUncertaintyDefinition:at("verticaluncertaintydefinition").trim()||null,covariance,covarianceGroupId:at("covariancegroupid").trim(),
+   openingId:at("openingid").trim(),evidenceSourceId:at("evidencesourceid").trim(),sequence:numeric("sequence"),chainageM:numeric("chainagem"),
+   method:at("method").trim()||(["FIELD_OBSERVED","SIMULATED"].includes(sourceClass)?"TOTAL_STATION":null)};
  });
 }
 root.SubterraIntegrity=Object.freeze({SOURCE_CLASSES,VERSION,order,canonical,hashText,hash,text,sectorId,

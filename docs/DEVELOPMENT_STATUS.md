@@ -111,3 +111,7 @@ PASS v2.2.0 snapshot and acceptance retained with original content and verified 
 ```
 
 The draft PR records the GitHub Actions run for the published head. Technical Director source review, operational approval and independent physical validation remain pending.
+
+## TASK 00B — Coordinate and survey integrity
+
+The Technical Director approved TASK 00A at `510f7581146d7311518aa266c35195f91f55db11` and authorized TASK 00B only. Work is on `task-00b-coordinate-integrity`, with a draft review stacked on the accepted TASK 00A branch. The [TASK 00B report](TASK_00B_COORDINATE_INTEGRITY.md) records the frame and observation contract, independent numerical cases, exact checks, and all 20 acceptance results. The draft pull request records the published head and GitHub Actions run. Technical Director review is requested before further work.

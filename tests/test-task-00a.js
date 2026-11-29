@@ -2,19 +2,21 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
+const {frame,metric}=require("./survey-fixtures.cjs");
 const crypto=require("node:crypto");
 const root=path.resolve(__dirname,"..");
 const text=file=>fs.readFileSync(path.join(root,file),"utf8");
 const window={};
-for(const f of ["v2-integrity.js","v2-engine.js"])new Function("window",text(f))(window);
+for(const f of ["v2-integrity.js","v2-survey.js","v2-engine.js"])new Function("window",text(f))(window);
 const {SubterraV2:E,SubterraIntegrity:I}=window;
-const demo=JSON.parse(text("data/demo/NCSF_87_MH_Pipe56_Four_Rounds.json"));
+const bundle=text("data/demo/NCSF_87_MH_Pipe56_Four_Rounds.json");
+const demo=JSON.parse(bundle);
 const historical=JSON.parse(text("data/demo/NCSF_103_Historical_Pipes_HOLDOUT.json"));
 const clone=structuredClone;
-const scope={sourceClass:"FIELD_OBSERVED",method:"TOTAL_STATION"};
+const scope={...metric,sourceClass:"FIELD_OBSERVED",method:"TOTAL_STATION"};
 const test=(n,title,fn)=>{fn();console.log("PASS AT-00A-"+n+" — "+title);};
 function project({complete=true,ports=true}={}){
- let p=E.project({name:"Controlled synthetic test",crs:"LOCAL_METRES",verticalDatum:"TEST_BM",targetXY:.03,targetZ:.025});
+ let p=E.project({name:"Controlled synthetic test",frame,targetXY:.03,targetZ:.025});
  for(const [id,x] of [["A",0],["B",100],["C",200]])p=E.addManhole(p,{...scope,id,x,y:0,z:110,sigmaXY:.02,sigmaZ:.02,evidenceRef:"LAB-TEST-ONLY"});
  p=E.setPair(p,"A","B");
  if(ports){
@@ -29,7 +31,7 @@ function withSource(p,type="SONDE_TRACE",raw={}){
  return E.evidence(p,{...scope,type,ref:"TEST-EVIDENCE",originatorId:"TEST-ORIGINATOR",halfWidthM:5,...raw});
 }
 function tracePoint(p,x,sequence,raw={}){
- return E.addPoint(p,{sourceClass:"FIELD_OBSERVED",manholeId:"A",kind:"PIPE_TRACE_POINT",x,y:0,z:105,
+ return E.addPoint(p,{...metric,sourceClass:"FIELD_OBSERVED",manholeId:"A",kind:"PIPE_TRACE_POINT",x,y:0,z:105,
   sigmaXY:.02,sigmaZ:.02,method:"SONDE",sequence,evidenceSourceId:p.evidence.at(-1).id,...raw});
 }
 function decision(p,action="REVIEW",id=p.evidence.at(-1).id){
@@ -49,7 +51,7 @@ test("01","synthetic source survives station CSV uptake",()=>{
  const forged=sample.trimEnd().split("\n").map((line,i)=>line+","+(!i?"sourceClass":"FIELD_OBSERVED")).join("\n");
  assert.ok(I.surveyCsv(forged).every(row=>row.sourceClass==="SIMULATED"));
  let p=project();
- for(const row of rows)p=E.addManhole(p,row);
+ for(const row of rows)p=E.addManhole(p,{...row,...metric});
  p=E.setSurfaceSurveyComplete(p,true);
  assert.equal(p.simulationFlag,true);
  assert.equal(E.assess(p).simulationFlag,true);
@@ -61,8 +63,8 @@ test("01","synthetic source survives station CSV uptake",()=>{
  assert.equal(field.evidenceRef,"TEST-REF");
 });
 test("02","cover-only Round 00 is simulated across project, assessment and export",()=>{
- const raw=demo.stages[0].project,p=E.importProject(raw);
- assert.ok(p.manholes.every(m=>m.sourceClass==="SIMULATED"));
+ const raw=demo.stages[0].project,p=E.importSimulationStage(bundle,0);
+ assert.ok(p.manholes.every(m=>m.cover.sourceClass==="SIMULATED"));
  assert.equal(p.points.length,0);
  assert.equal(p.simulationFlag,true);
  assert.equal(E.assess(p).simulationFlag,true);
@@ -76,16 +78,16 @@ test("03","duplicate coordinates or IDs cannot establish trace coverage",()=>{
  assert.equal(factor(decision(p),"trace"),0);
  assert.equal(E.assess(p).traceEvidence.quarantined.length,2);
  p=supported();
- p.points[1].id=p.points[0].id;
+ p.points[1].observationId=p.points[1].id=p.points[0].id;
  assert.equal(factor(p,"trace"),0);
 });
 test("04","unrelated, out-of-project, malformed and incorrectly referenced trace points cannot qualify",()=>{
  let p=withSource(project());
  assert.throws(()=>tracePoint(p,25,1,{manholeId:"C"}),/matching evidence/);
- assert.throws(()=>tracePoint(p,25,1,{openingId:"another opening"}),/matching evidence/);
+ assert.throws(()=>tracePoint(p,25,1,{openingId:"another opening"}),/registered opening/);
  p=supported();
  p.points[0].projectId="unrelated project";
- p.points[1].sigmaZ=0;
+ p.points[1].uncertainty.vertical.value=0;
  assert.equal(factor(p,"trace"),0);
  assert.equal(E.assess(p).traceEvidence.quarantined.length,2);
  p=E.setPair(supported(),"A","C");
@@ -95,14 +97,14 @@ test("04","unrelated, out-of-project, malformed and incorrectly referenced trace
 test("05","trace requires a linked source, a frame and reviewed point content",()=>{
  let p=withSource(project());
  assert.throws(()=>tracePoint(p,25,1,{evidenceSourceId:"missing"}),/matching evidence/);
- assert.throws(()=>tracePoint(p,25,1,{crs:"OTHER"}),/must match/);
+ assert.equal(tracePoint(p,25,1,{sourceFrame:{id:"OTHER",version:"1"}}).points[0].calculationStatus,"QUARANTINED");
  p=decision(p);
  p=tracePoint(tracePoint(p,25,1),75,2);
  assert.equal(factor(p,"trace"),0);
  p=decision(p);
  assert.equal(factor(p,"trace"),12);
  assert.equal(E.assess(p).traceEvidence.supportedPoints.length,2);
- p.points[0].x=26;
+ p.points[0].raw.x=26;
  assert.equal(factor(p,"trace"),0);
  delete p.points[1].evidenceSourceId;
  assert.equal(factor(p,"trace"),0);
@@ -185,7 +187,7 @@ test("10","JSON round trip preserves provenance, references and canonical inputs
  assert.equal(imported.fieldValues.at(-1).sourceClass,"HISTORICAL_RECORD");
 });
 test("12","historical pipe alignment never enters initial calculation",()=>{
- const p=E.importProject(demo.stages[0].project),r=E.assess(p);
+ const p=E.importSimulationStage(bundle,0),r=E.assess(p);
  const extra={...p,historicalGIS:historical,observedPipes:historical.pipes};
  assert.deepEqual(E.assess(extra),r);
  assert.equal(E.inputHash(extra),E.inputHash(p));
@@ -194,14 +196,15 @@ test("12","historical pipe alignment never enters initial calculation",()=>{
 test("13","unclassified legacy provenance cannot qualify for verified status",()=>{
  const raw=project();
  delete raw.provenanceSchemaVersion;
- for(const m of raw.manholes){delete m.sourceClass;for(const o of m.openings)delete o.sourceClass;}
+ delete raw.survey;
+ for(const m of raw.manholes){Object.assign(m,m.cover.raw);delete m.cover;delete m.sourceClass;for(const o of m.openings)delete o.sourceClass;}
  raw.evidence=[{id:"LEGACY",pair:"A|B",type:"DIRECT_EXPOSURE",ref:"LEGACY",reviewed:true}];
  const p=E.importProject(raw);
  assert.ok(p.manholes.every(m=>m.sourceClass==="UNKNOWN_SOURCE"));
  assert.equal(p.evidence[0].sourceClass,"UNKNOWN_SOURCE");
  assert.equal(p.evidence[0].verificationStatus,"UNREVIEWED");
- assert.equal(factor(p,"control"),0);
- assert.equal(factor(p,"continuity"),0);
+ assert.equal(E.assess(p).route,null);
+ assert.ok(p.manholes.every(m=>m.cover.calculationStatus==="QUARANTINED"));
 });
 test("14","acceptance binds the assessment, warnings, conflict and reason without certification",()=>{
  let p=project();

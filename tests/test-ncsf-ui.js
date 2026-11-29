@@ -31,6 +31,7 @@ const FormData=class{constructor(form){this.items=Object.entries(form.values||{}
 const Blob=class{};
 const URL={createObjectURL:()=>"#",revokeObjectURL:()=>{}};
 new Function("window",fs.readFileSync(path.join(root,"v2-integrity.js"),"utf8"))(window);
+new Function("window",fs.readFileSync(path.join(root,"v2-survey.js"),"utf8"))(window);
 const code=fs.readFileSync(path.join(root,"v2-engine.js"),"utf8");
 new Function("window",code)(window);
 const app=fs.readFileSync(path.join(root,"v2-app.js"),"utf8");
