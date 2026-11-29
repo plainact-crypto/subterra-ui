@@ -8,7 +8,8 @@
     holdoutHash:"0b126d0b6c6e9c024e4ced7f7ae24c9d1391995a7acfaf17228450f4fcf306ab"
   };
   const el=document.getElementById("app");
-  const state={p:null,catalog:[],tab:"survey",filter:"",section:"ALL",lastError:null,mapScope:"sector",demoBundle:null,historicalComparison:null,network:null,candidateId:null,networkLimits:{}};
+  const state={p:null,catalog:[],tab:"survey",filter:"",section:"ALL",lastError:null,mapScope:"sector",demoBundle:null,historicalComparison:null,network:null,candidateId:null,networkLimits:{},
+    geometry:null,geometryConfig:null,geometryForm:{},geometrySnapshotId:null,geometryYaw:35,geometryTilt:24};
   const safe=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const n=(v,d=2)=>Number.isFinite(v)?Number(v).toFixed(d):"—";
   const color=score=>{
@@ -20,7 +21,8 @@
   const field=(label,input)=>'<label class="form-field"><span>'+label+'</span>'+input+'</label>';
   const txt=(name,placeholder="",req=true,value="")=>'<input name="'+name+'" type="text" placeholder="'+safe(placeholder)+'" value="'+safe(value)+'" '+(req?"required":"")+'/>';
   const number=(name,placeholder="",req=true,step="any",value="")=>'<input name="'+name+'" type="number" step="'+step+'" placeholder="'+placeholder+'" value="'+safe(value)+'" '+(req?"required":"")+'/>';
-  const select=(name,opts,extra="")=>'<select name="'+name+'" '+extra+'>'+opts.map(([v,l])=>'<option value="'+safe(v)+'">'+safe(l)+'</option>').join("")+'</select>';
+  const select=(name,opts,extra="",selected)=>'<select name="'+name+'" '+extra+'>'+opts.map(([v,l])=>
+    '<option value="'+safe(v)+'"'+(v===selected?' selected':'')+'>'+safe(l)+'</option>').join("")+'</select>';
   const sourceField=()=>field("Evidence source class",select("sourceClass",[["","Choose classification"],...I.SOURCE_CLASSES.map(c=>[c,c.replaceAll("_"," ")])],"required"));
   const demoStage=p=>Number.isInteger(p.demo?.stage)&&p.demo.stage>=0&&p.demo.stage<=3?p.demo.stage:null;
   const PROJECT_FILE_LIMIT=64*1024*1024;
@@ -30,10 +32,11 @@
     state.lastError=String(message||"");const p=document.getElementById("notification");
     if(p){p.textContent=state.lastError;p.hidden=false;}
   }
-  function update(p,message){
-    if(state.p?.id!==p.id){state.networkLimits={};state.candidateId=null;}
+  function update(p,message,snapshot=null){
+    if(state.p?.id!==p.id){state.networkLimits={};state.candidateId=null;state.geometryForm={};}
     state.p=p;
     state.network=null;
+    state.geometry=snapshot?.result??null;state.geometryConfig=null;state.geometrySnapshotId=snapshot?.id??null;
     state.historicalComparison=null;
     const persisted=persist();
     render();
@@ -272,7 +275,10 @@
     const sourceOptions=p.evidence.filter(source=>source.sectorId===E.activeSector(p)).map(source=>[source.id,source.type+" · "+source.ref]);
     const pointForm=dataForm("point",'<div class="form-grid">'+
       field("Point type",select("kind",[
-        ["OPENING_CENTER","Pipe opening center XYZ"],["PIPE_INVERT","Pipe invert XYZ"],["PIPE_CROWN","Pipe crown XYZ"],["PIPE_AXIS_POINT","Outward pipe-axis reference XYZ"],["GROUND_SURFACE_POINT","Ground surface XYZ"],["CHAMBER_CENTER","Chamber center XYZ"],["CHANNEL_POINT","Channel XYZ"],["BENCH_POINT","Bench XYZ"],["STEP_POINT","Step / ladder XYZ"],["PIPE_TRACE_POINT","Intermediate pipe trace XYZ"],["OTHER_POINT","Other visible feature XYZ"]]))+
+        ["OPENING_CENTER","Pipe opening center XYZ"],["PIPE_INVERT","Pipe invert XYZ"],["PIPE_CROWN","Legacy pipe crown, physical definition unspecified"],
+        ["PIPE_INTERNAL_CROWN","Internal pipe crown / soffit XYZ"],["PIPE_EXTERNAL_CROWN","External pipe crown XYZ"],
+        ["PIPE_INTERNAL_CENTERLINE","Internal pipe centreline XYZ"],["PIPE_AXIS_POINT","Outward pipe-axis reference XYZ"],
+        ["GROUND_SURFACE_POINT","Ground surface XYZ"],["CHAMBER_CENTER","Chamber center XYZ"],["CHANNEL_POINT","Channel XYZ"],["BENCH_POINT","Bench XYZ"],["STEP_POINT","Step / ladder XYZ"],["PIPE_TRACE_POINT","Intermediate pipe trace XYZ"],["OTHER_POINT","Other visible feature XYZ"]]))+
       field("Manhole",select("manholeId",mhOptions(p)))+
       field("Associated opening",select("openingRef",[["","Not applicable / choose if opening point"],...openingRefs]))+
       field("Measurement method",select("method",[["TOTAL_STATION","Total Station"],["SURVEY_PEN_SIMULATED","Simulated Pen Click (DEMO)"],["PEN_CALIBRATED","Calibrated Pen"],["LASER_SCAN","Laser Scan"],["SONDE","Sonde / trace"],["EM","EM trace"],["CCTV","CCTV trace"],["GPR","GPR trace"],["DIRECT_EXPOSURE","Direct exposure"],["OTHER","Other"]]))+
@@ -280,12 +286,15 @@
       field("Evidence / calibration ref",txt("evidenceRef","e.g. TS-2026-BM01",false))+sourceField()+
       field("Trace evidence source",select("evidenceSourceId",[["","Required for trace points"],...sourceOptions]))+
       field("Trace sequence",number("sequence","Sequence or chainage",false,"1"))+
-      field("Trace chainage (m)",number("chainageM","Optional if sequence supplied",false))+'</div>' ,'Record XYZ Observation');
+      field("Trace chainage (m)",number("chainageM","Optional if sequence supplied",false))+
+      field("Trace physical reference",select("traceReference",[["","Undefined"],...(window.SubterraGeometry?.TRACE_REFERENCES??[]).map(ref=>[ref,human(ref)])]))+
+      field("Trace physical reference document",txt("traceReferenceRef","Georeference and measured point definition",false))+'</div>' ,'Record XYZ Observation');
     const ev=dataForm("evidence",'<div class="form-grid">'+
       field("Evidence type",select("type",[["CCTV_CONTINUITY","Endpoint-to-endpoint CCTV"],["OBSERVED_HYDRAULIC_FLOW","Observed hydraulic flow"],["PERMANENT_PORT_SEAL","Permanent port seal"],["DIRECT_SPAN_CONTRADICTION","Contradictory direct-span evidence"],["DIRECT_EXPOSURE","Local point exposure"],["SONDE_TRACE","Sonde trace"],["CCTV_TRACE","Georeferenced CCTV trace"],["EM_TRACE","EM trace"],["GPR_TRACE","GPR trace"],["SPATIAL_CONSTRAINTS","Spatial constraints"],["TECHNICAL_QA","Technical QA"],["AS_BUILT_LATER_ROUND","Historical as-built"]]))+
       field("Document / evidence ID",txt("ref","Attributable record"))+sourceField()+
       field("Source originator ID",txt("originatorId","Required for technical review",false))+
       field("Predicted chord half-width (m)",number("halfWidthM","Optional comparison tolerance",false))+
+      field("Sampled trace polyline document",txt("sampledPolylineRef","Only where the evidence documents ordered XYZ",false))+
       field("First inspection opening ID",txt("fromOpeningId","Opening on first asset in inspection order",false))+
       field("Second inspection opening ID",txt("toOpeningId","Opening on second asset in inspection order",false))+
       field("Inspection observed at UTC",txt("inspectionObservedAt","ISO UTC time, if known",false))+
@@ -456,8 +465,50 @@
       (result.conflicts.length?'<ul>'+result.conflicts.map(c=>'<li>'+safe(human(c.code))+'</li>').join("")+'</ul>':"")+
       control+(result.candidates.length?selectCandidate:"")+details+history+'</div>';
   }
+  function geometryTab(p,network){
+    const G=window.SubterraGeometry,values=state.geometryForm;
+    const labels=new Map(network.ports.map(port=>[port.id,port.assetId+" / "+port.openingId]));
+    const endName=end=>end.portId?labels.get(end.portId):end.assetId+" / cover";
+    const selection=(key,entries,fallback)=>select(key,entries,"",values[key]??fallback);
+    const candidates=network.candidates.map(c=>[c.id,endName(c.from)+" → "+endName(c.to)]);
+    const history=(p.geometryAssessments??[]).map(frozen=>'<button class="btn secondary small" data-action="load-frozen-geometry" data-id="'+safe(frozen.id)+'">'+safe(frozen.id)+'</button>').join(" ");
+    const input=dataForm("geometry",'<div class="form-grid">'+field("Network candidate",selection("candidateId",[["","Choose a candidate"],...candidates],state.candidateId??""))+
+      field("Physical endpoint reference",selection("reference",Object.keys(G.REF).map(ref=>[ref,human(ref)]),"INTERNAL_INVERT"))+
+      field("Buried alignment scenario",selection("scenario",[["","Unresolved between observations"],["straight","Assume straight pipe and constant gradient"]],""))+
+      field("Ground surface evaluation",selection("surfaceMode",[["DIRECT","Co-located surface points only"],["LINEAR_PROFILE","Declared linear profile"],
+        ["DECLARED_TIN","Declared terrain triangles"]],"DIRECT"))+
+      field("Surface model document",txt("surfaceDoc","Required for interpolation",false,values.surfaceDoc))+
+      field("Linear profile observation IDs",txt("sampleIds","JSON array of two ground IDs",false,values.sampleIds))+
+      field("Terrain triangle observation IDs",txt("triangles","JSON array of three-ID triangles",false,values.triangles))+
+      field("Documented local cover-ground ties",txt("coverTies","JSON array of objects with id and ref",false,values.coverTies))+
+      '</div>',"Calculate Geometry");
+    const sections=new Set((p.geometrySections??[]).map(section=>section.invertId));
+    const inverts=p.points.filter(pt=>pt.kind==="PIPE_INVERT"&&pt.normalized&&!sections.has(pt.observationId)&&
+      (pt.sourceClass==="FIELD_OBSERVED"||pt.sourceClass==="SIMULATED")).map(pt=>[pt.observationId,pt.assetId+" / "+pt.openingId+" · "+pt.observationId]);
+    const sectionForm=inverts.length?'<details><summary>Record a documented cross-section</summary>'+
+      dataForm("geometry-section",'<div class="form-grid">'+field("Section invert observation",select("invertId",inverts))+
+       field("Section shape",select("shape",[["CIRCULAR","Circular"],["NON_CIRCULAR","Non-circular"],["UNKNOWN","Unknown"]]))+
+       field("Internal diameter (m)",number("diameterM","Unknown if blank",false))+
+       field("Diameter definition",select("diameterDefinition",[["","Choose definition"],["VERTICAL_INTERNAL","Explicit vertical internal diameter"],["NORMAL_TO_AXIS","Diameter measured normal to pipe axis"]]))+
+       field("Wall measurement (m)",number("wallM","Unknown if blank",false))+
+       field("Wall relationship",select("wallDefinition",[["","Choose relationship"],["VERTICAL_CROWN_OFFSET","Explicit vertical offset between crowns"],["NORMAL_WALL_THICKNESS","Thickness normal to wall"]]))+
+       field("Section evidence reference",txt("evidenceRef","Supporting document ID"))+sourceField()+'</div>',"Record Cross-Section")+'</details>':"";
+    const settings=p.points.filter(pt=>pt.kind==="GROUND_SURFACE_POINT"&&pt.normalized).map(pt=>[pt.observationId,"Ground · "+pt.assetId]);
+    const coverIds=p.manholes.filter(m=>m.cover.normalized).map(m=>[m.cover.observationId,"Cover · "+m.id]);
+    const ids=settings.concat(coverIds);
+    const references=ids.length?'<details><summary>Ground and cover observation IDs</summary><ul>'+
+      ids.map(([id,label])=>'<li>'+safe(label)+' · <code>'+safe(id)+'</code></li>').join("")+'</ul></details>':"";
+    return '<div class="block"><h2>Geometry &amp; Depth</h2>'+
+      (candidates.length?input:'<p>Confirm the visible inventory and survey two compatible covers to assess geometry.</p>')+
+      references+sectionForm+
+      (history?'<h3>Frozen geometry assessments</h3><div>'+history+'</div>':"")+
+      (state.geometrySnapshotId?'<p>Viewing immutable snapshot '+safe(state.geometrySnapshotId)+'.</p>':"")+
+      (state.geometryConfig?'<button class="btn secondary" data-action="freeze-geometry">Freeze Geometry Assessment</button>':"")+
+      (state.geometry?window.SubterraGeometryView.render(state.geometry,state.geometryYaw,state.geometryTilt):"")+'</div>';
+  }
   function main(p,r){
-    const networkMode=state.tab==="network",network=networkMode?reportNetwork(p):null;
+    const networkMode=state.tab==="network",geometryMode=state.tab==="geometry";
+    const network=networkMode||geometryMode?reportNetwork(p):null;
     const candidate=network?.candidates.find(c=>c.id===state.candidateId)??null;
     const mapProject=candidate?{...p,pair:[candidate.from.assetId,candidate.to.assetId]}:p;
     const status=r.score===null?"Awaiting ≥ 2 surveyed manholes":
@@ -476,23 +527,24 @@
       '<button class="btn secondary" data-action="export">Export JSON</button>'+
       '<label class="file-control">Import v2 JSON<input type="file" id="importProject" accept=".json,application/json"/></label></div></header>'+
       simBanner+
-      '<div class="workspace"><div class="confidence-wrapper">'+(networkMode?
+      '<div class="workspace"><div class="confidence-wrapper">'+(networkMode||geometryMode?
         '<aside class="confidence-col"><div class="panel-head">NETWORK INVENTORY</div><p>'+network.assets.length+
         ' surveyed assets · '+network.ports.length+' recorded ports</p><p class="technical-note">Initial candidates remain provisional until supported by attributable evidence.</p></aside>':
         dashboard(p,r))+'</div>'+
-      '<main class="workspace-main"><div class="map-panel"><div class="map-title"><strong>'+(networkMode?'NETWORK CANDIDATE':'RECONSTRUCTED ROUTE')+'</strong>'+
+      '<main class="workspace-main">'+(geometryMode?"":'<div class="map-panel"><div class="map-title"><strong>'+(networkMode?'NETWORK CANDIDATE':'RECONSTRUCTED ROUTE')+'</strong>'+
       '<span>'+safe(networkMode?"Provisional inspection":status)+'</span>'+mapToggle+'</div>'+mapSvg(mapProject,r,candidate,networkMode)+
       (networkMode?'':'<div class="map-legend"><span><i style="background:'+color(r.score)+'"></i>One active route · score '+
-      (r.score===null?"—":n(r.score,1))+'</span><span>'+safe(r.status.replaceAll("_"," "))+'</span></div>')+'</div>'+
+      (r.score===null?"—":n(r.score,1))+'</span><span>'+safe(r.status.replaceAll("_"," "))+'</span></div>')+'</div>')+
       '<div class="tabs"><button data-tab="survey" class="'+(state.tab==="survey"?"active":"")+'">1 · Total Station</button>'+
       '<button data-tab="verify" class="'+(state.tab==="verify"?"active":"")+'">2 · Field Verification</button>'+
       '<button data-tab="catalog" class="'+(state.tab==="catalog"?"active":"")+'">3 · 430-Field Checklist</button>'+
       '<button data-tab="rounds" class="'+(state.tab==="rounds"?"active":"")+'">4 · Rounds</button>'+
-      '<button data-tab="network" class="'+(networkMode?"active":"")+'">5 · Network</button></div>'+
-      (networkMode?networkTab(p,network,candidate):state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
+      '<button data-tab="network" class="'+(networkMode?"active":"")+'">5 · Network</button>'+
+      '<button data-tab="geometry" class="'+(geometryMode?"active":"")+'">6 · Geometry &amp; Depth</button></div>'+
+      (geometryMode?geometryTab(p,network):networkMode?networkTab(p,network,candidate):state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
       state.tab==="catalog"?catalogTab(p):state.tab==="rounds"?roundsTab(p,r):surveyTab(p,r))+
-      '<footer class="application-footer">SUBTERRA v2.4.1 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
-      '<aside class="tasks-wrapper">'+(networkMode?'':tasks(p,r))+'</aside></div>';
+      '<footer class="application-footer">SUBTERRA v2.5 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
+      '<aside class="tasks-wrapper">'+(networkMode||geometryMode?'':tasks(p,r))+'</aside></div>';
   }
   function render(){
     if(!state.p){el.innerHTML=projectView()+'<div class="notification" id="notification" hidden></div>';return;}
@@ -537,6 +589,17 @@
       update(next,"Network assessment frozen with its search limits and change record.");return;
     }
     if(name==="candidate"){state.candidateId=data.candidateId||null;render();return;}
+    if(name==="geometry-section"){
+      update(window.SubterraGeometry.addSection(p,parseNums(data,["diameterM","wallM"])),"Documented cross-section recorded.");return;
+    }
+    if(name==="geometry"){
+      const readList=value=>value?.trim()?JSON.parse(value):[];
+      const options={candidateId:data.candidateId,reference:data.reference,straight:data.scenario==="straight",search:reportNetwork(p).search.limits,
+       surface:{mode:data.surfaceMode,documentationRef:data.surfaceDoc,covers:readList(data.coverTies),
+        ...(data.surfaceMode==="LINEAR_PROFILE"?{sampleIds:readList(data.sampleIds)}:{}),
+        ...(data.surfaceMode==="DECLARED_TIN"?{triangles:readList(data.triangles)}:{})}};
+      state.geometry=E.assessGeometry(p,options);state.geometryConfig=options;state.geometryForm=data;state.geometrySnapshotId=null;render();return;
+    }
     if(name==="review"){update(E.reviewEvidence(p,data),"Evidence decision recorded.");return;}
     if(name==="filter"){state.filter=String(data.query||"");state.section=String(data.section||"ALL");render();return;}
     if(name==="catalog"){update(E.field(p,data.scope,data.fieldId,data.value,data),"Checklist observation recorded.");return;}
@@ -562,6 +625,26 @@
       }
       if(action==="historic-compare"){void compareHistoricalPipe56().catch(err=>notify(err.message||String(err)));return;}
       if(action==="map-scope"){state.mapScope=state.mapScope==="sector"?"site":"sector";render();return;}
+      if(action==="rotate-geometry"||action==="tilt-geometry"){
+        if(!state.geometry)return;
+        if(action==="rotate-geometry")state.geometryYaw=(state.geometryYaw+Number(target.dataset.angle)+360)%360;
+        else state.geometryTilt=state.geometryTilt>=60?12:state.geometryTilt+12;
+        el.querySelector('[data-geometry="three-d"]').outerHTML=window.SubterraGeometryView.threeD(state.geometry,state.geometryYaw,state.geometryTilt);
+        return;
+      }
+      if(action==="freeze-geometry"){
+        if(!state.geometryConfig)throw Error("Calculate the current geometry first");
+        const next=E.saveGeometryAssessment(p,state.geometryConfig);
+        if(new Blob([JSON.stringify(next)]).size>PROJECT_FILE_LIMIT)throw Error("The snapshot would exceed the 64 MiB project interchange limit");
+        const saved=next.geometryAssessments.at(-1);
+        update(next,"Geometry assessment frozen and available in the project JSON.",saved);
+        return;
+      }
+      if(action==="load-frozen-geometry"){
+        const snapshot=p.geometryAssessments?.find(item=>item.id===target.dataset.id);
+        if(!snapshot)throw Error("Frozen geometry assessment not found");
+        state.geometry=window.SubterraGeometry.replay(snapshot);state.geometryConfig=null;state.geometrySnapshotId=snapshot.id;render();return;
+      }
       if(action==="full-cover-scan"){
         const applied=N.completeCoverScanOptions(reportNetwork(p).assetPairCount);
         state.network=E.assessNetwork(p,applied);

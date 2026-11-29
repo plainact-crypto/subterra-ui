@@ -146,3 +146,28 @@ td small{display:block;color:#8a9ba9;line-height:1.5;margin-top:3px}
 .historical-result p{color:#856d50;font-size:10px;line-height:1.5}
 @media(max-width:960px){.sim-banner{align-items:start;flex-direction:column;gap:5px;padding:12px 16px}}
 @media(max-width:500px){.demo-cta{padding:15px}.demo-round-buttons{flex-direction:column}.demo-round-buttons .btn{width:100%}}
+
+/* TASK 02 geometry views */
+.geometry-result figure{margin:18px 0;border:1px solid var(--stroke);border-radius:9px;overflow:hidden;background:#f6fafb}
+.geometry-result figcaption{padding:12px 16px;font-weight:700;color:#15384b;border-bottom:1px solid var(--stroke)}
+.geometry-svg{display:block;width:100%;background:linear-gradient(#f6fafb,#fff);min-height:180px}
+.geometry-svg text{font:12px system-ui,sans-serif;fill:#21475d}
+.geometry-svg line{stroke-width:2.4;vector-effect:non-scaling-stroke}
+.geo-hypothesis{stroke:#2764a2;stroke-dasharray:8 5}
+.geo-surface{stroke:#28784e;stroke-dasharray:3 4}
+.geo-observed{fill:#164b70;stroke:white;stroke-width:1.2}
+.geo-ground-point{fill:#28784e;stroke:white;stroke-width:1.2}
+.geo-trace{fill:#b36c24;stroke:white;stroke-width:1.2}
+.geo-simulated{fill:#7551a1;stroke:white;stroke-width:1.2}
+.geo-simulated-cover{fill:white;stroke:#7551a1;stroke-width:1.5}
+.geo-orientation{stroke:#687d8a;opacity:.8}
+.geo-derived{fill:white;stroke:#29587a;stroke-width:1.5}
+.geo-crown{stroke:#00787c}.geo-external{stroke:#913c23}.geo-axis{stroke:#775299}
+.geo-metrics,.geo-key,.geo-rotate{display:flex;gap:8px 18px;flex-wrap:wrap}
+.geo-metrics span{border:1px solid var(--stroke);border-radius:7px;padding:9px 12px;background:#f6fafb}
+.geo-metrics strong{display:block;color:#15384b}
+.geo-key,.geo-rotate{padding:10px 14px;color:#39576a;font-size:12px}
+.legend-simulated{color:#654295}.legend-trace{color:#8a5218}
+.legend-nominal{color:#2764a2}.legend-surface{color:#28784e}.legend-crown{color:#00787c}
+.legend-external{color:#913c23}.legend-axis{color:#775299}
+.geometry-result td small{display:block;color:#39576a;white-space:normal}

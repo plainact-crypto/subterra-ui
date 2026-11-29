@@ -117,6 +117,12 @@ function addPoint(p,r){
   if(!(Number.isSafeInteger(sequence)&&sequence>=0)&&!(num(chainageM)&&chainageM>=0))
    throw Error("Trace requires a non-negative sequence or chainage");
   Object.assign(rec,{projectId:p.id,sectorId:activeSector(p),evidenceSourceId:source.id,sequence,chainageM});
+  if(nonempty(r.traceReference)){
+   if(!root.SubterraGeometry.TRACE_REFERENCES.includes(r.traceReference)||!nonempty(r.traceReferenceRef))
+    throw Error("An explicit trace reference requires a supporting record");
+   rec.traceReference=r.traceReference;
+   rec.traceReferenceRef=nonempty(r.traceReferenceRef);
+  }
  }
  return changed(p,{points:[...p.points,rec]});
 }
@@ -130,6 +136,7 @@ function evidence(p,r){
  if(!sectorId||!type||!ref)throw Error("Select pair and evidence type/reference");
  const source={id:id(),projectId:p.id,sectorId,type,ref,originatorId:nonempty(r.originatorId)||null,...recordClass(r),at:new Date().toISOString()};
  if(Object.hasOwn(TRACE_METHODS,type)){
+  if(nonempty(r.sampledPolylineRef))source.sampledPolylineRef=nonempty(r.sampledPolylineRef);
   const width=r.halfWidthM;
   if(width!=null&&width!==""){
    const halfWidthM=Number(width);
@@ -436,6 +443,7 @@ function importProject(raw){
   replayNetworkAssessment(snapshot);
   previous=snapshot;
  }
+ if(p.geometrySections!==undefined||p.geometryAssessments!==undefined)root.SubterraGeometry.validateProject(p);
  return p;
 }
 function nextRound(p){
@@ -495,6 +503,28 @@ function replayNetworkAssessment(snapshot){
  if(I.hash(result)!==snapshot.outputHash)throw Error("Network assessment replay differs from the frozen result");
  return result;
 }
+function geometryData(p){
+ const data=networkInputs(p);
+ return {...data,geometrySections:root.SubterraGeometry.sections(p.geometrySections)};
+}
+function geometryResult(data,config){
+ const p=S.prepare(data),canonical=canonicalNetworkInputs(p);
+ const network=N.assess(canonical,config.search,networkAdapters);
+ const candidate=network.candidates.find(c=>c.id===config.candidateId);
+ if(!candidate)throw Error("Choose an enumerated network candidate for geometry");
+ const point=(_project,asset,kind,openingId)=>{
+  const selected=getPoint(canonical,asset,kind,openingId);
+  return selected?p.points.find(pt=>pt.observationId===selected.observationId):null;
+ };
+ return root.SubterraGeometry.assess(p,candidate,config,{point,trace:traceAssessment,traceMethods:TRACE_METHODS});
+}
+function assessGeometry(p,options){
+ const G=root.SubterraGeometry;
+ return geometryResult(G.canonicalData(geometryData(p)),G.options(options));
+}
+function saveGeometryAssessment(p,options){
+ return root.SubterraGeometry.freeze(p,geometryData(p),options);
+}
 const NCSF_DIGEST="eb5dbdccd7f5ed6947c8b38f9ed8832e6d3df8b21622ad9b817b78e4596470fc";
 function importSimulationStage(bundleText,stage){
  if(I.hashText(bundleText)!==NCSF_DIGEST)throw Error("NCSF simulation bundle does not match the pinned original");
@@ -528,4 +558,7 @@ function selfTest(){
 root.SubterraV2={W,VERSIONS,TRACE_METHODS,project,addManhole,setSurfaceSurveyComplete,setPair,addOpening,inventory,addPoint,
  field,evidence,reviewEvidence,assess,nextRound,accept,selfTest,importProject,importSimulationStage,replaySnapshot,snapshotStatus,inputHash,
  activeSector,registerFrame,documentBenchmark,addControl,reconcileReference,assessNetwork,saveNetworkAssessment,replayNetworkAssessment,networkSnapshotStatus};
+root.SubterraV2.assessGeometry=assessGeometry;
+root.SubterraV2.saveGeometryAssessment=saveGeometryAssessment;
+root.SubterraV2.geometryResult=geometryResult;
 })(window);

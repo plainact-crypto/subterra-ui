@@ -7,6 +7,8 @@ on:
       - 'v2-integrity.js'
       - 'v2-engine.js'
       - 'v2-network.js'
+      - 'v2-geometry.js'
+      - 'v2-geometry-view.js'
       - 'v2-survey.js'
       - 'v2-app.js'
       - 'index.html'
@@ -20,6 +22,7 @@ on:
       - 'tests/test-task-00a.js'
       - 'tests/test-task-00b.js'
       - 'tests/test-task-01.js'
+      - 'tests/test-task-02.js'
       - 'tests/survey-fixtures.cjs'
       - '.github/workflows/v2-ci.yml'
 jobs:
@@ -35,6 +38,8 @@ jobs:
           node --check v2-integrity.js
           node --check v2-survey.js
           node --check v2-network.js
+          node --check v2-geometry.js
+          node --check v2-geometry-view.js
           node --check v2-engine.js
           node --check v2-app.js
       - name: Run deterministic engineering tests
@@ -44,3 +49,4 @@ jobs:
           node tests/test-task-00a.js
           node tests/test-task-00b.js
           node tests/test-task-01.js
+          node tests/test-task-02.js
