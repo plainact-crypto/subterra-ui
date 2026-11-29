@@ -1,4 +1,4 @@
-/* Real-browser regression for the TASK 00A and TASK 00B workflows. */
+/* Real-browser regression for TASK 00A, TASK 00B and TASK 01. */
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const http=require('node:http');
@@ -140,6 +140,53 @@ async function run(){
   assert.deepEqual(errors,[]);
   console.log('PASS real browser: linked trace, reconciliation, review and revocation, saved round, JSON download and import.');
   console.log('PASS AT-00B-19 — real browser preserves compatible capture and incompatible-frame warnings through export/import');
+  await button(page,'Start Another Project').click();
+  await fill('create',{name:'Synthetic network workflow',...frameFields});
+  await button(page,'Create Field Survey Project').click();
+  await declareCsv();
+  const networkCsv='id,x,y,z,sourceClass\nA,0,0,13,FIELD_OBSERVED\nB,3,4,12,FIELD_OBSERVED\nC,20,0,11,FIELD_OBSERVED';
+  await page.locator('#importStation').setInputFiles({name:'network.csv',mimeType:'text/csv',buffer:Buffer.from(networkCsv)});
+  await button(page,'Confirm All Visible Manholes Surveyed').click();
+  await button(page,'Assess Network Candidates').click();
+  await page.getByText('6 directed candidates',{exact:true}).waitFor();
+  assert.equal(await page.locator('.plan-svg polyline').count(),0);
+  const initialId=JSON.stringify(['ASSET_HYPOTHESIS','A','B']);
+  await fill('candidate',{candidateId:initialId});
+  await button(page,'Inspect Candidate').click();
+  await page.getByText('A → B',{exact:true}).waitFor();
+  await page.getByText(/Physical continuity is unverified/).waitFor();
+  assert.equal(await page.locator('.plan-svg polyline[stroke-dasharray]').count(),1);
+  await button(page,'Reassess and Save Network').click();
+  const first=(await stored(page)).networkAssessments[0];
+  assert.equal(first.result.search.candidateSearchComplete,true);
+  assert.equal(first.result.candidates.length,6);
+  await button(page,'Open This Sector for Field Verification').click();
+  for(const [manholeId,role] of [['A','OUTLET'],['B','INLET']]){
+   await fill('opening',{manholeId,id:'P',role,condition:'OPEN',sourceClass:'FIELD_OBSERVED'});
+   await button(page,'Register Visible Opening').click();
+   const scope=page.locator('.opening-group').filter({has:page.getByText(manholeId,{exact:true})});
+   await scope.getByRole('button',{name:'Mark All Visible Openings Recorded',exact:true}).click();
+  }
+  await button(page,'5 · Network').click();
+  const portCandidate=JSON.stringify(['PORT_HYPOTHESIS',JSON.stringify(['PORT','A','P']),JSON.stringify(['PORT','B','P'])]);
+  await fill('candidate',{candidateId:portCandidate});
+  await button(page,'Inspect Candidate').click();
+  await page.getByText('A / P → B / P',{exact:true}).waitFor();
+  await button(page,'Reassess and Save Network').click();
+  const after=(await stored(page)).networkAssessments;
+  assert.equal(after.length,2);
+  assert.deepEqual(after[0],first);
+  assert.ok(after[1].result.changes.some(change=>change.id===initialId&&change.change==='NOT_ENUMERATED'));
+  assert.ok(after[1].result.changes.some(change=>change.id===portCandidate&&change.change==='ADDED'));
+  const readyNetwork=page.waitForEvent('download');
+  await button(page,'Export JSON').click();
+  const netBody=await fs.readFile(await (await readyNetwork).path());
+  await page.locator('#importProject').setInputFiles({name:'network.json',mimeType:'application/json',buffer:netBody});
+  await page.getByText('SUBTERRA v2 project imported',{exact:true}).waitFor();
+  assert.deepEqual((await stored(page)).networkAssessments,after);
+  assert.deepEqual(errors,[]);
+  console.log('PASS AT-01-26 — browser network generation, ambiguity inspection, progressive reassessment and snapshot round-trip');
+
  }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));

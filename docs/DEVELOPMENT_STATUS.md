@@ -115,3 +115,7 @@ The draft PR records the GitHub Actions run for the published head. Technical Di
 ## TASK 00B — Coordinate and survey integrity
 
 The Technical Director approved TASK 00A at `510f7581146d7311518aa266c35195f91f55db11` and authorized TASK 00B only. Work is on `task-00b-coordinate-integrity`, with a draft review stacked on the accepted TASK 00A branch. The [TASK 00B report](TASK_00B_COORDINATE_INTEGRITY.md) records the frame and observation contract, independent numerical cases, exact checks, and all 20 acceptance results. The draft pull request records the published head and GitHub Actions run. Technical Director review is requested before further work.
+
+## TASK 01 — Mathematical Reconstruction Solver
+
+TASK 00B was approved at `d31926b5aca1fabbae789487431ebe970281c944`. TASK 01 is on `task-01-mathematical-reconstruction`, stacked on the accepted TASK 00B branch. The [mathematical report](TASK_01_MATHEMATICAL_RECONSTRUCTION.md) records the model, exact matching, evidence constraints, commands, measured performance and acceptance results. Technical Director source review is requested. TASK 02 requires separate authorization.
