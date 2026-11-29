@@ -1,0 +1,91 @@
+# SUBTERRA development status
+
+**TASK 00A recommendation — PASS for software evidence integrity, pending Technical Director review.** Operational baseline approval remains withheld. Original generation and checklist records, independent physical evidence, and other engineering gaps remain open.
+
+| Item | Status |
+|---|---|
+| Development branch | `task-00a-evidence-integrity` |
+| Audited parent | `aaa12227e471b67da6bce75566519b172961d9fb` |
+| Archived report | [TASK 00 baseline audit](TASK_00_BASELINE_AUDIT.md) |
+| Engineering controls | [Master plan](MASTER_EXECUTION_PLAN.md), [decisions](ENGINEERING_DECISIONS.md), [22-finding defect register](DEFECT_REGISTER.md) |
+| Production | Verified GitHub `main` and the latest Pages build at the audited commit. |
+| Datasets | All tracked files under `data/` match the audited commit byte-for-byte. |
+| Later tasks | TASK 00B and TASK 01 await authorization. |
+
+## Before and after
+
+| Finding | Audited behavior | TASK 00A behavior |
+|---|---|---|
+| D01 | Shipped synthetic CSV was stored as ordinary Total Station evidence. Cover-only NCSF Round 00 reported false for simulation. | The shipped rows acquire `SIMULATED` through CSV import. A source class travels with each observation, including covers. The demo and ordinary projects with synthetic records are flagged from assessment through save, export, UI and re-import. Unclassified legacy or CSV inputs use `UNKNOWN_SOURCE`. |
+| D02 | Duplicate points outside the sector and a user checkbox produced `TRACE_SUPPORTED` and an invented 339 m connector in an audit fixture. | Require canonical project and sector, source, acquisition method and order, coordinates, frame, uncertainties, and attributable review bound to point content. Reject incompatible capture and quarantine invalid geometry. Reviewed sparse points appear separately. The connector remains a hypothesis and hidden alignment stays unknown. |
+| D04 | Round 02 and 03 saved null geometry Z where v2.1 returned numeric values. Demo startup checked score only. | Preserve original snapshots exactly and identify them as legacy non-reproducible in the UI and export index. New `subterra-snapshot/1` records freeze versioned inputs and complete results with distinct SHA-256 digests, warnings and conflicts. Import verifies both hashes and deterministically replays the results. |
+| D09 | Source references disappeared, `UNKNOWN` could match, and revocation could leave QA credit. One exposure declaration could credit both continuity and trace. | Capture source references and document technical review through separately attributed, linked events. Revocation excludes effective credit. Unknown materials and unknown-source attributes earn zero matching credit. Local exposure cannot award continuity or trace credit. Independence and verification remain unestablished by this browser-local review. |
+| D11 | Original checklist CSV and fixture generation records unavailable. Holdout author blindness unproved. | Missing inputs and limitations are documented. The committed catalog remains provisional and the fixtures retain their historical bytes. The demo is retrospective. |
+| D12 | An edited sector could substitute its 170.406 m length into the Pipe 56 comparison. | Only the original unedited NCSF project, sector and frozen Round 03 can compare its 83.542 m opening-face result against the digest-pinned historical centerline. Switching the sector clears and disables the comparison. Initial calculation remains outside the holdout path. |
+| D19 | Acceptance retained a score, reason and task keys without evidence of which exact result was accepted. | Acceptance requires a reason and binds versioned input and output digests, warnings and conflicts. It records `USER_ACCEPTED_WITH_UNRESOLVED_RISK` separately from technical review. |
+
+The historical fixture still stores 14/49/70/100. Live v2.2 assessment returns 14/49/66/66. The last two figures exclude the archived unsupported review, trace, QA and constraint declarations. Both workflows remain synthetic.
+
+## Verification
+
+Run from the repository root on Linux. The audit environment used Node.js `v22.23.5`.
+
+```bash
+export PATH="/workspace/.subterra-tools/node-v22.23.5-linux-x64/bin:$PATH"
+node --version
+node --check v2-integrity.js
+node --check v2-engine.js
+node --check v2-app.js
+node tests/test-v2.js
+node tests/test-ncsf-ui.js
+node tests/test-task-00a.js
+git diff --exit-code aaa12227e471b67da6bce75566519b172961d9fb -- data/
+```
+
+Each check exited **0**. Syntax checks and the dataset comparison had no output. Actual test output:
+
+```text
+NCSF replay: 87 manholes, 103 reference pipes, four preserved legacy rounds, separate current assessment.
+SUBTERRA v2 QA passed: catalog inventory, surface gate, unknown initial invert, round preservation, conflict cap, user acceptance.
+PASS AT-00A-11 — sector switch clears comparison and blocks holdout access
+NCSF UI validated: deep link, real 87-MH fixture, 14→49→66→66 live round buttons, 87-site zoom, deferred holdout comparison, replay and acceptance.
+PASS AT-00A-01 — synthetic source survives station CSV uptake
+PASS AT-00A-02 — cover-only Round 00 is simulated across project, assessment and export
+PASS AT-00A-03 — duplicate coordinates or IDs cannot establish trace coverage
+PASS AT-00A-04 — unrelated, outside-width, out-of-sector and inconsistent points cannot qualify
+PASS AT-00A-05 — trace requires a linked source, a frame and reviewed point content
+PASS AT-00A-06 — a checkbox, point exposure or sparse trace cannot verify alignment
+PASS AT-00A-07 — review is separate, attributed and revoked sources lose credit
+PASS AT-00A-08 — UNKNOWN materials and unknown-source attributes cannot earn matching credit
+PASS AT-00A-09 — versioned snapshots replay full results and preserve legacy rounds exactly
+PASS AT-00A-10 — JSON round trip preserves provenance, references and canonical inputs
+PASS AT-00A-12 — historical pipe alignment never enters initial calculation
+PASS AT-00A-13 — unclassified legacy provenance cannot qualify for verified status
+PASS AT-00A-14 — acceptance binds the assessment, warnings, conflict and reason without certification
+PASS AT-00A-15 — surface-first, catalog, XYZ, snapshot, import and replay remain operational
+```
+
+An additional local Playwright probe exited **0** using Chromium **156.0.8078.79**. Playwright and Chromium are optional test dependencies. The audit used the environment's preinstalled copies.
+
+```bash
+SUBTERRA_CHROMIUM_PATH=/usr/bin/chromium node tests/check-task-00a-browser.cjs
+```
+
+It covered the real DOM, actual file fetches, CSV input, trace capture, documented review and revocation, a saved assessment, and the browser's JSON download and re-import. All probe data were isolated and used solely for verification.
+
+```text
+Chromium 156.0.8078.79
+PASS real browser: demo provenance, stage progression, pinned comparison, sector invalidation.
+PASS real browser: bundled CSV becomes simulated and its frozen result retains provenance.
+PASS real browser: linked trace, documented review, revocation, saved round, JSON download and import.
+```
+
+## Review blockers for operational use
+
+- D03 remains blocked on controlled physical observations and independently retained reference measurements. Demo and test assertions establish software behavior.
+- D11 remains blocked on the source checklist and scenario-generator lineage, or a formally approved replacement with reproducible generation.
+- D05–D08 remain open for frame validation, candidate selection, point definitions, uncertainty, and depth.
+- D10 and D13–D18 retain schema, persistence, field operating, policy and interchange gaps. D20–D22 retain submission evidence, test coverage, and documentation gaps.
+- The reviewed-source ledger documents claims and references. It cannot authenticate the claimant or prove external review, continuous alignment, or field performance.
+
+**Requested decision:** review TASK 00A and its remaining blockers before authorizing any further stage.

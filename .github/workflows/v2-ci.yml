@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'v2-integrity.js'
       - 'v2-engine.js'
       - 'v2-app.js'
       - 'index.html'
@@ -14,6 +15,7 @@ on:
       - 'v2.css'
       - 'tests/test-v2.js'
       - 'tests/test-ncsf-ui.js'
+      - 'tests/test-task-00a.js'
       - '.github/workflows/v2-ci.yml'
 jobs:
   test:
@@ -25,9 +27,11 @@ jobs:
           node-version: '22'
       - name: Check syntax
         run: |
+          node --check v2-integrity.js
           node --check v2-engine.js
           node --check v2-app.js
       - name: Run deterministic engineering tests
         run: |
           node tests/test-v2.js
           node tests/test-ncsf-ui.js
+          node tests/test-task-00a.js

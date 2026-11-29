@@ -1,0 +1,111 @@
+/* Optional real-browser regression. Requires Playwright and an isolated Chromium install. */
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const http=require('node:http');
+const path=require('node:path');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'), key='subterra_v2_survey_first';
+const types={'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.csv':'text/csv'};
+async function run(){
+ const server=http.createServer(async(req,res)=>{
+  const route=new URL(req.url,'http://localhost').pathname;
+  const file=path.resolve(root,'.'+(route==='/'?'/index.html':route));
+  try{
+   if(!file.startsWith(root+'/'))throw Error('Outside source root');
+   const bytes=await fs.readFile(file);
+   res.writeHead(200,{'Content-Type':types[path.extname(file)],'Cache-Control':'no-store'}).end(bytes);
+  }catch{res.writeHead(404).end();}
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true,executablePath:process.env.SUBTERRA_CHROMIUM_PATH,args:['--no-sandbox']});
+  console.log('Chromium '+browser.version());
+  const base='http://127.0.0.1:'+server.address().port+'/';
+  const demo=await browser.newPage(), requests=[], errors=[];
+  const button=(page,name)=>page.getByRole('button',{name,exact:true});
+  const stored=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
+  const assess=page=>page.evaluate(key=>window.SubterraV2.assess(JSON.parse(localStorage.getItem(key))),key);
+  demo.on('request',request=>requests.push(request.url()));
+  demo.on('pageerror',error=>errors.push(error.message));
+  demo.on('dialog',dialog=>dialog.accept());
+  await demo.goto(base+'?demo=ncsf&v=2.1');
+  await demo.locator('.sim-banner').waitFor();
+  assert.equal((await assess(demo)).simulationFlag,true);
+  for(const [stage,score] of [[1,49],[2,66],[3,66]]){
+   await demo.getByRole('button',{name:/Run Next Simulated Survey Round/}).click();
+   await demo.waitForFunction(([key,stage])=>JSON.parse(localStorage.getItem(key))?.demo.stage===stage,[key,stage]);
+   assert.equal((await assess(demo)).score,score);
+  }
+  assert.equal(requests.filter(url=>url.includes('HOLDOUT')).length,0);
+  const frozen=await stored(demo);
+  await button(demo,'Compare with held-out GIS Pipe 56').click();
+  await demo.getByText('Frozen simulated opening-face length: 83.542 m',{exact:true}).waitFor();
+  assert.deepEqual(await stored(demo),frozen);
+  await button(demo,'1 · Total Station').click();
+  await demo.locator('[name=from]').selectOption('NCSF-MH-1');
+  await demo.locator('[name=to]').selectOption('NCSF-MH-45');
+  await button(demo,'Select Sector / Recompute').click();
+  await button(demo,'4 · Rounds').click();
+  assert.equal(await button(demo,'Compare with held-out GIS Pipe 56').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('PASS real browser: demo provenance, stage progression, pinned comparison, sector invalidation.');
+  await demo.close();
+
+  const page=await browser.newPage({acceptDownloads:true});
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('dialog',dialog=>dialog.accept());
+  await page.goto(base);
+  const fill=async(form,values)=>{
+   const container=page.locator('[data-form='+form+']');
+   for(const [field,value] of Object.entries(values)){
+    const target=container.locator('[name='+field+']');
+    if(await target.evaluate(el=>el.tagName)==='SELECT')await target.selectOption(value);
+    else await target.fill(value);
+   }
+  };
+  await fill('create',{name:'Task 00A synthetic browser test',crs:'TEST_METRES',verticalDatum:'TEST_DATUM'});
+  await button(page,'Create Field Survey Project').click();
+  await page.locator('#importStation').setInputFiles(path.join(root,'data/SUBTERRA_Synthetic_Total_Station_Example.csv'));
+  await button(page,'Confirm All Visible Manholes Surveyed').click();
+  assert.ok((await stored(page)).manholes.every(m=>m.sourceClass==='SIMULATED'));
+  assert.equal((await stored(page)).rounds[0].result.simulationFlag,true);
+  console.log('PASS real browser: bundled CSV becomes simulated and its frozen result retains provenance.');
+  const fieldCsv='id,x,y,z,sigmaXY,sigmaZ,sourceClass,evidenceRef\nA,0,0,11,.02,.02,FIELD_OBSERVED,TEST-ONLY\nB,100,0,11,.02,.02,FIELD_OBSERVED,TEST-ONLY';
+  await button(page,'Start Another Project').click();
+  await fill('create',{name:'Synthetic test pretending field capture',crs:'TEST_METRES',verticalDatum:'TEST_DATUM'});
+  await button(page,'Create Field Survey Project').click();
+  await page.locator('#importStation').setInputFiles({name:'audit.csv',mimeType:'text/csv',buffer:Buffer.from(fieldCsv)});
+  await button(page,'Confirm All Visible Manholes Surveyed').click();
+  await button(page,'2 · Field Verification').click();
+  await fill('evidence',{type:'SONDE_TRACE',ref:'TEST-SOURCE',sourceClass:'FIELD_OBSERVED',originatorId:'TEST-AUTHOR',halfWidthM:'2'});
+  await button(page,'Attach Evidence Record').click();
+  const sourceId=(await stored(page)).evidence.at(-1).id;
+  for(const [x,sequence] of [['25','1'],['75','2']]){
+   await fill('point',{kind:'PIPE_TRACE_POINT',manholeId:'A',method:'SONDE',x,y:'0',z:'9',sourceClass:'FIELD_OBSERVED',evidenceSourceId:sourceId,sequence});
+   await button(page,'Record XYZ Observation').click();
+  }
+  await fill('review',{evidenceSourceId:sourceId,action:'REVIEW',reviewerId:'TEST-REVIEWER',reviewRef:'TEST-REPORT'});
+  await button(page,'Record Evidence Decision').click();
+  assert.equal((await assess(page)).traceEvidence.supportedPoints.length,2);
+  assert.equal((await assess(page)).route.hiddenAlignmentUnquantified,true);
+  await fill('review',{evidenceSourceId:sourceId,action:'REVOKE',reviewerId:'TEST-REVIEWER',reviewRef:'TEST-REVOCATION'});
+  await button(page,'Record Evidence Decision').click();
+  assert.equal((await assess(page)).traceEvidence.coverage,false);
+  await button(page,'Recalculate and Save Verification Round').click();
+  const snapshot=await stored(page);
+  const ready=page.waitForEvent('download');
+  await button(page,'Export JSON').click();
+  const download=await ready;
+  const exported=await fs.readFile(await download.path());
+  await page.locator('#importProject').setInputFiles({name:'round-trip.json',mimeType:'application/json',buffer:exported});
+  await page.getByText('SUBTERRA v2 project imported',{exact:true}).waitFor();
+  assert.deepEqual(await stored(page),snapshot);
+  assert.deepEqual(errors,[]);
+  console.log('PASS real browser: linked trace, documented review, revocation, saved round, JSON download and import.');
+ }finally{
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+ }
+}
+run().catch(error=>{console.error(error);process.exitCode=1;});
