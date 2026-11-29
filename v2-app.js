@@ -10,7 +10,7 @@
   const el=document.getElementById("app");
   const state={p:null,catalog:null,checklistMode:"focused",checklistOpen:null,tab:"survey",filter:"",section:"ALL",lastError:null,mapScope:"sector",demoBundle:null,historicalComparison:null,network:null,candidateId:null,networkLimits:{},
     geometry:null,geometryConfig:null,geometryForm:{},geometrySnapshotId:null,geometryYaw:35,geometryTilt:24,
-    uncertainty:null,uncertaintyDraft:null};
+    uncertainty:null,uncertaintyDraft:null,measurementPlan:null};
   const safe=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const n=(v,d=2)=>Number.isFinite(v)?Number(v).toFixed(d):"—";
   const color=score=>{
@@ -34,7 +34,8 @@
     if(p){p.textContent=state.lastError;p.hidden=false;}
   }
   function update(p,message,snapshot=null,uncertaintySnapshot=null){
-    if(state.p?.id!==p.id){state.networkLimits={};state.candidateId=null;state.geometryForm={};state.checklistOpen=null;state.checklistMode="focused";state.uncertaintyDraft=null;}
+    if(state.p?.id!==p.id){state.networkLimits={};state.candidateId=null;state.geometryForm={};state.checklistOpen=null;state.checklistMode="focused";
+      state.uncertaintyDraft=null;state.measurementPlan=null;}
     state.p=p;
     state.network=null;
     if(!uncertaintySnapshot){state.geometry=snapshot?.result??null;state.geometryConfig=null;state.geometrySnapshotId=snapshot?.id??null;}
@@ -319,11 +320,38 @@
       '<div class="next-footer"><button class="btn btn-primary" data-action="next-round">Recalculate and Save Verification Round</button><button class="btn secondary" data-tab="catalog">Open Field Survey Checklist</button></div></div>';
   }
   const checklistSelection=p=>p.checklist?.selection??(p.manholes.length?{assetId:p.manholes[0].id}:{});
-  const checklistContext=p=>({...checklistSelection(p),search:state.networkLimits});
+  const checklistContext=p=>({...checklistSelection(p),search:state.networkLimits,measurementPlanning:!!state.measurementPlan&&!state.measurementPlan.archive});
+  function measurementConfig(p){
+    const selection=checklistSelection(p),id=selection.candidateId;
+    const frozen=id?p.uncertaintyAssessments?.findLast(s=>s.config.geometry.candidateId===id):null;
+    const live=state.uncertainty?.config;
+    const previous=live?.geometry.candidateId===id?live:frozen?.config;
+    return window.SubterraMeasurements.options({selection,search:state.networkLimits,
+      geometry:previous?.geometry,declarations:state.uncertaintyDraft?.id===id?state.uncertaintyDraft?.value:previous?.declarations});
+  }
+  function currentMeasurements(p){
+    const P=window.SubterraMeasurements,s=state.measurementPlan;
+    if(!s||s.archive)return s;
+    const config=P.options({...s.config,search:state.networkLimits});
+    if(s.project===p&&I.canonical(config)===I.canonical(s.config))return s;
+    const result=P.assess(p,config),diff=P.changes(s.result,result);
+    return state.measurementPlan={...s,config,project:p,result,changes:diff.length?diff:s.changes??[]};
+  }
+  function recommendedAction(p,id){
+    const plan=currentMeasurements(p),action=!plan?.archive&&plan?.result.actions.find(item=>item.id===id);
+    if(!action)throw Error("This recommendation is no longer in the current assessment");
+    return action;
+  }
+  function moveToCapture(taskId){
+    const card=[...el.querySelectorAll("[data-checklist-task]")].find(node=>node.dataset.checklistTask===taskId);
+    if(card){card.setAttribute("tabindex","-1");card.focus();card.scrollIntoView({block:"start"});}
+  }
   function catalogTab(p){
     const view=window.SubterraChecklistView,T={safe,field,txt,number,select,form:dataForm,sourceField,xyzFields,observationFields,human};
     if(state.checklistMode==="full")return view.catalog(p,state.catalog,{query:state.filter,section:state.section},T);
-    return view.focused(p,checklistSelection(p),reportNetwork(p),C.assess(p,checklistContext(p)),state.checklistOpen,T);
+    const network=reportNetwork(p);
+    const panel=window.SubterraMeasurementsView.render(p,currentMeasurements(p),T);
+    return view.focused(p,checklistSelection(p),network,C.assess(p,checklistContext(p),network),state.checklistOpen,T,panel);
   }
   function downloadJson(name,value,indent=0){
     const a=document.createElement("a"),blob=new Blob([JSON.stringify(value,null,indent)],{type:"application/json"});
@@ -438,7 +466,8 @@
       '</tbody></table></div>'+(candidate.features.trace.conflictStatus==="UNRESOLVED_CONFLICT"?'<p class="caution">Trace reconciliation required. Measurements remain separate from the connector.</p>':'')+
       '<button type="button" class="btn secondary" data-action="inspect-network-sector">Open This Sector for Field Verification</button> '+
       '<button type="button" class="btn secondary" data-action="checklist-candidate">Open Checklist for Candidate</button>'+
-      uncertaintyPanel(p,{candidateId:candidate.id,search:result.search.limits}):"";
+      uncertaintyPanel(p,state.measurementPlan?.uncertaintyCapture===candidate.id?
+        currentMeasurements(p).config.geometry:{candidateId:candidate.id,search:result.search.limits}):"";
     const archived=p.networkAssessments??[];
     const history=archived.length?'<h3>Frozen network assessments</h3><ul>'+archived.map(snapshot=>'<li>'+safe(snapshot.id)+' · '+
       snapshot.result.candidates.length+' candidates · '+safe(human(snapshot.result.search.status))+' · '+snapshot.result.changes.length+' candidate changes'+
@@ -538,7 +567,7 @@
       '<button data-tab="geometry" class="'+(geometryMode?"active":"")+'">6 · Geometry &amp; Depth</button></div>'+
       (geometryMode?geometryTab(p,network):networkMode?networkTab(p,network,candidate):state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
       state.tab==="catalog"?catalogTab(p):state.tab==="rounds"?roundsTab(p,r):surveyTab(p,r))+
-      '<footer class="application-footer">SUBTERRA v2.7 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
+      '<footer class="application-footer">SUBTERRA v2.8 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
       '<aside class="tasks-wrapper">'+(networkMode||geometryMode?'':tasks(p,r))+'</aside></div>';
   }
   function render(){
@@ -605,12 +634,17 @@
       const result=E.assessUncertainty(p,config);
       state.uncertainty={config,result,archiveId:null};
       state.uncertaintyDraft={id:config.geometry.candidateId,value:config.declarations};
+      if(state.measurementPlan?.config.selection.candidateId===config.geometry.candidateId&&!state.measurementPlan.archive){
+        state.measurementPlan.config=window.SubterraMeasurements.options({...state.measurementPlan.config,geometry:config.geometry,declarations:config.declarations});
+        state.measurementPlan.project=null;
+        state.measurementPlan.uncertaintyCapture=null;
+      }
       render();return;
     }
     if(name==="review"){update(E.reviewEvidence(p,data),"Evidence decision recorded.");return;}
     if(name==="filter"){state.filter=String(data.query||"");state.section=String(data.section||"ALL");render();return;}
     if(name==="checklist-scope"){
-      state.checklistOpen=null;update(C.setSelection(p,JSON.parse(data.selection)));return;
+      state.checklistOpen=null;state.measurementPlan=null;update(C.setSelection(p,JSON.parse(data.selection)));return;
     }
     if(name==="checklist-methods"){
       update(C.setMethods(p,Object.keys(C.METHODS).filter(method=>data["method_"+method]==="on")),"Available methods recorded.");return;
@@ -621,14 +655,29 @@
     }
     if(name==="checklist-capture"){
       const raw=parseNums(observationFromForm(data),["diameterM","wallM","diameterMm"]);
+      const recommended=state.measurementPlan?.captureTaskId===data.taskId;
       const next=C.capture(p,checklistContext(p),data.taskId,{...raw,directSpan:data.directSpan==="yes",
-        sourceOnly:data.sourceOnly==="true",confirm:data.confirm==="on"});
+        sourceOnly:data.sourceOnly==="true",confirm:data.confirm==="on",documentUncertainty:data.documentUncertainty==="yes"});
       const kind=JSON.parse(data.taskId)[0];
       if(!["TRACE","OPENING_INVENTORY"].includes(kind)||data.confirm==="on")state.checklistOpen=null;
-      update(next,"Checklist record saved. Current assessments will use eligible evidence.");return;
+      if(recommended){state.measurementPlan.captureTaskId=null;state.checklistOpen=null;}
+      update(next,"Checklist record saved. Current assessments will use eligible evidence.");
+      if(recommended)el.querySelector("[data-measurement-panel]")?.scrollIntoView({block:"start"});
+      return;
     }
     if(name==="checklist-description"){
       update(C.saveDescriptive(p,data.fieldId,JSON.parse(data.scope),data),"Descriptive note recorded.");return;
+    }
+    if(name==="measurement-effort"){
+      const action=recommendedAction(p,data.actionId),numbers=parseNums(data,["personMinutes","crewSize","incrementalCost"]);
+      const cost=numbers.incrementalCost==null?null:{amount:numbers.incrementalCost,currency:data.currency};
+      update(window.SubterraMeasurements.setEffort(p,action.id,{...numbers,cost}),"Scoped effort and cost declaration saved.");return;
+    }
+    if(name==="measurement-trace"){
+      const action=recommendedAction(p,data.actionId);
+      if(!action.trace?.edgeId)throw Error("Select a current physical trace candidate");
+      update(window.SubterraMeasurements.setTraceAuthorization(p,{...data,edgeId:action.trace.edgeId}),
+        "Trace suitability and non-entry authorization recorded.");return;
     }
   }
   document.addEventListener("submit",e=>{
@@ -653,8 +702,56 @@
       if(action==="checklist-candidate"){
         const selected=reportNetwork(p).candidates.find(candidate=>candidate.id===state.candidateId);
         if(!selected)throw Error("Select a current network candidate");
-        state.tab="catalog";state.checklistMode="focused";state.checklistOpen=null;
+        state.tab="catalog";state.checklistMode="focused";state.checklistOpen=null;state.measurementPlan=null;
         update(C.setSelection(p,{candidateId:selected.id}));return;
+      }
+      if(action==="assess-measurements"){
+        const prior=state.measurementPlan,config=prior&&!prior.archive?prior.config:measurementConfig(p);
+        state.measurementPlan={config,result:prior?.archive?null:prior?.result,project:null,archive:null};
+        currentMeasurements(p);render();return;
+      }
+      if(action==="measurement-capture"){
+        const recommendation=recommendedAction(p,target.dataset.id),capture=recommendation.capture;
+        if(recommendation.status!=="READY"||!capture)throw Error("The prerequisites for this action are not satisfied");
+        const frozen=window.SubterraMeasurements.freeze(p,state.measurementPlan.config,true);
+        const canRetain=frozen===p||new Blob([JSON.stringify(frozen)]).size<=PROJECT_FILE_LIMIT;
+        const captureProject=canRetain?frozen:p;
+        const openCapture=next=>{
+          if(next===p)render();
+          else update(next);
+          if(!canRetain)notify("The starting assessment exceeds the project interchange limit. Capture remains available.");
+        };
+        if(capture.type==="SURVEY"){
+          state.tab="survey";openCapture(captureProject);
+          const controls=el.querySelector(".survey-controls details")??[...el.querySelectorAll("summary")]
+            .find(s=>s.textContent==="Survey frames and control")?.parentElement;
+          if(controls){controls.open=true;controls.scrollIntoView({block:"start"});}
+          return;
+        }
+        if(capture.type==="UNCERTAINTY"){
+          state.measurementPlan.uncertaintyCapture=capture.candidateId;
+          state.uncertaintyDraft={id:capture.candidateId,value:state.measurementPlan.config.declarations};
+          state.tab="network";state.candidateId=capture.candidateId;state.uncertainty=null;openCapture(captureProject);
+          el.querySelector("[data-uncertainty-panel]")?.scrollIntoView({block:"start"});return;
+        }
+        state.checklistOpen={id:capture.taskId,mode:capture.mode,observationId:capture.observationId};
+        state.measurementPlan.captureTaskId=capture.taskId;
+        openCapture(I.canonical(capture.selection)===I.canonical(checklistSelection(p))?
+          captureProject:C.setSelection(captureProject,capture.selection));
+        moveToCapture(capture.taskId);return;
+      }
+      if(action==="freeze-measurements"){
+        const plan=currentMeasurements(p);
+        if(!plan||plan.archive)throw Error("Calculate the current recommendations first");
+        const next=window.SubterraMeasurements.freeze(p,plan.config);
+        if(new Blob([JSON.stringify(next)]).size>PROJECT_FILE_LIMIT)throw Error("The snapshot would exceed the 64 MiB project interchange limit");
+        update(next,"Measurement assessment frozen in the project JSON.");return;
+      }
+      if(action==="load-measurements"){
+        const record=p.measurementAssessments?.find(item=>item.id===target.dataset.id);
+        if(!record)throw Error("Frozen measurement assessment not found");
+        state.measurementPlan={project:p,config:record.config,result:window.SubterraMeasurements.replay(record),archive:record.id,changes:[]};
+        render();return;
       }
       if(action==="checklist-clear"){
         state.checklistOpen=null;update(C.clearDecision(p,target.dataset.item),"Checklist disposition cleared.");return;

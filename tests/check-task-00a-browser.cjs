@@ -1,4 +1,4 @@
-/* Real-browser regression for TASK 00A, TASK 00B and TASK 01. */
+/* Real-browser regression for TASK 00A through TASK 05. */
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const http=require('node:http');
@@ -52,6 +52,9 @@ async function run(){
   assert.equal(await demo.locator('[data-geometry=three-d] .geo-hypothesis').count(),0);
   await button(demo,'Calculate Evidence and Uncertainty').click();
   await demo.locator('[data-uncertainty-hidden]').waitFor();
+  await button(demo,'3 · Field Survey Checklist').click();
+  await button(demo,'Assess Next Measurements').click();
+  await demo.locator('[data-measurement-panel]').getByText('Simulation. The measurements and modeled counts are illustrative.',{exact:true}).waitFor();
   assert.ok(!requests.some(url=>/HOLDOUT|GIS_Pipes|validation-reference/.test(url)));
   await button(demo,'1 · Total Station').click();
   for(const [stage,score] of [[1,49],[2,66],[3,66]]){
@@ -442,6 +445,53 @@ async function run(){
   assert.deepEqual((await stored(page)).uncertaintyAssessments[0],frozenUncertainty);
   assert.deepEqual(errors,[]);
   console.log('PASS AT-04-19 — Chromium verified progressive evidence, uncertainty regions, conflicting observations, limitations and frozen replay');
+
+  await button(page,'3 · Field Survey Checklist').click();
+  const panel=page.locator('[data-measurement-panel]');
+  await button(page,'Assess Next Measurements').click();
+  const invertRecommendation=panel.locator('[data-measurement-kind=PIPE_INVERT]').filter({hasText:'B / P'});
+  await invertRecommendation.waitFor();
+  assert.match(await invertRecommendation.innerText(),/reconcile|conflict/i);
+  assert.match(await panel.locator('[data-measurement-fall]').innerText(),/unknown/i);
+  const screenshots=process.env.SUBTERRA_MEASUREMENT_SCREENSHOTS;
+  async function capturePanel(name){
+   if(!screenshots)return;
+   await fs.mkdir(screenshots,{recursive:true});
+   await panel.evaluate(el=>el.scrollIntoView({block:'start'}));
+   await page.screenshot({path:path.join(screenshots,name),animations:'disabled'});
+  }
+  await capturePanel('task-05-recommendation-before.png');
+  await invertRecommendation.getByRole('button',{name:'Open Recommended Capture',exact:true}).click();
+  await task('PIPE_INVERT','B / P').locator('[data-form=checklist-capture]').waitFor();
+  const beforeMeasurement=(await stored(page)).measurementAssessments[0];
+  assert.ok(beforeMeasurement.result.actions.some(action=>action.kind==='PIPE_INVERT'&&action.group==='A'));
+  await fill('checklist-capture',{x:'3',y:'4',z:'99.501',sigmaZ:'0.04',sigmaXY:String(.1*Math.SQRT2),
+   sourceFrameChoice:primary,sourceClass:'SIMULATED',evidenceRef:'SYNTHETIC-RECOMMENDATION-RECONCILIATION',
+   correctionReason:'Synthetic fixture reconciles B invert and retains the conflicting record in history'});
+  await button(page,'Record Corrected XYZ').click();
+  await panel.locator('[data-measurement-change=SATISFIED]').filter({hasText:/invert/i}).waitFor();
+  assert.equal(await invertRecommendation.count(),0);
+  assert.match(await panel.locator('[data-measurement-fall]').innerText(),/signed fall 0\.5 m/i);
+  assert.match(await panel.innerText(),/Fall standard uncertainty 0\.05 m/);
+  assert.match(await panel.innerText(),/physical route selection remains unresolved/i);
+  await capturePanel('task-05-recommendation-after.png');
+  await button(page,'Freeze Measurement Assessment').click();
+  const measured=(await stored(page)).measurementAssessments;
+  assert.equal(measured.length,2);
+  assert.deepEqual(measured[0],beforeMeasurement);
+  const measurementDownload=page.waitForEvent('download');
+  await button(page,'Export JSON').click();
+  const measurementJson=await fs.readFile(await (await measurementDownload).path());
+  await page.locator('#importProject').setInputFiles({name:'measurement-assessments.json',mimeType:'application/json',buffer:measurementJson});
+  await page.getByText('SUBTERRA v2 project imported',{exact:true}).waitFor();
+  await button(page,'3 · Field Survey Checklist').click();
+  await button(page,'MEASUREMENT-1').click();
+  await panel.getByText('Frozen assessment MEASUREMENT-1.',{exact:true}).waitFor();
+  assert.equal(await panel.getByRole('button',{name:'Open Recommended Capture',exact:true}).count(),0);
+  assert.match(await panel.locator('[data-measurement-fall]').innerText(),/unknown/i);
+  assert.deepEqual((await stored(page)).measurementAssessments,measured);
+  assert.deepEqual(errors,[]);
+  console.log('PASS AT-05-15 — Chromium assessed a conflict, opened its exact checklist capture, reassessed geometry and uncertainty, and replayed JSON history');
 
  }finally{
   if(browser)await browser.close();

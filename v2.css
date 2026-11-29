@@ -213,3 +213,27 @@ td small{display:block;color:#8a9ba9;line-height:1.5;margin-top:3px}
 .task04-ellipse ellipse{fill:#c5deef;fill-opacity:.65;stroke:#225d88;stroke-width:1.5}
 .task04-ellipse text{font:12px ui-sans-serif,system-ui;fill:#214759}
 .task04-card textarea{width:100%;min-height:100px;padding:8px;border:1px solid var(--stroke);border-radius:6px;font:12px ui-monospace,monospace}
+
+/* TASK 05 recommended measurement panel */
+.measurement-panel{margin:18px 0;padding:16px;border:1px solid #c7dbe8;border-radius:10px;background:#f9fcfd}
+.measurement-panel h3{margin:0 0 8px;padding:0;border:0;font-size:17px}
+.measurement-panel p,.measurement-panel li{overflow-wrap:anywhere}
+.measurement-history{margin:10px 0}
+.measurement-summary{display:flex;flex-wrap:wrap;gap:8px 14px;margin:13px 0;padding:12px;border-radius:7px;background:#eef6fa;color:#193c50}
+.measurement-summary p{width:100%;margin:0}
+.measurement-group{margin:10px 0;border:1px solid #cbdce5;border-radius:7px;background:white}
+.measurement-group>summary{padding:10px 12px;color:#214b63}
+.measurement-group>summary span{float:right;border-radius:4px;padding:2px 6px;background:#e4f0f7;font-weight:700}
+.measurement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:9px;padding:0 10px 10px}
+.measurement-row{border:1px solid #d6e4eb;border-left:4px solid #6e98af;border-radius:6px;padding:12px;background:#f8fbfc;min-width:0}
+.measurement-row[data-measurement-status=RESTRICTED]{border-left-color:#905b3e;background:#fffaf3}
+.measurement-row header{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.measurement-row header h4{margin:0;font-size:15px;color:#153b53}
+.measurement-row header span{padding:3px 5px;border-radius:4px;font-size:12px;font-weight:700;background:#e5eff5;white-space:nowrap}
+.measurement-row p,.measurement-row details{margin:8px 0}
+.measurement-row small{display:block;color:#486779}
+.measurement-row .btn{margin:9px 0 0}
+.measurement-target,.measurement-effort{color:#35576b}
+.measurement-target{font-weight:700}
+.measurement-effort{padding:6px 7px;background:#eaf3f7;border-radius:5px}
+.measurement-calculation,.measurement-changes{margin:10px 0;padding:9px 10px;background:#edf6f4;border-left:3px solid #5e9389}

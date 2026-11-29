@@ -21,8 +21,9 @@ function scopedLabel(row){
  const {assetId,openingId,candidateId}=row.scope;
  return assetId?assetId+(openingId?" / "+openingId:""):candidateId?"Selected candidate":"Project";
 }
-function forms(p,row,mode,T){
+function forms(p,row,open,T){
  const {safe,field,txt,number,select,form,sourceField,xyzFields,observationFields,human}=T;
+ let mode=open.mode;
  const id='<input type="hidden" name="taskId" value="'+safe(row.id)+'">';
  const grid=body=>'<div class="form-grid">'+body+'</div>';
  const save=(body,label)=>form("checklist-capture",id+body,label);
@@ -34,6 +35,19 @@ function forms(p,row,mode,T){
   const choices=row.computedState==="CONFLICTING"?["NOT_ACCESSIBLE"]:C.DISPOSITIONS;
   return form("checklist-disposition",id+grid(field("Checklist disposition",select("disposition",choices.map(s=>[s,status[s]])))+
    field("Reason",txt("reason","Required for inaccessible or not applicable",false,row.decision?.reason??""))),"Save Checklist Disposition");
+ }
+ if(mode==="uncertainty"){
+  const current=row.evidence.find(e=>e.id===open.observationId);
+  if(!current?.xyz||row.state!=="COMPLETED"||row.decision?.status==="NOT_ACCESSIBLE")return "";
+  return save(hidden("documentUncertainty","yes")+hidden("sourceObservationId",current.id)+
+   '<p class="checklist-target">Retained XYZ · '+safe(current.xyz.join(", "))+' m · observation <code>'+safe(current.id)+
+   '</code>. Blank entries preserve the original uncertainty fields.</p>'+grid(
+    field("Documented horizontal radial standard uncertainty (m)",number("sigmaXY","Optional",false))+
+    field("Documented vertical standard uncertainty (m)",number("sigmaZ","Optional",false))+
+    field("Documented XYZ covariance (m² JSON)",txt("covariance","Optional 3 × 3 matrix",false))+
+    field("Covariance group ID",txt("covarianceGroupId","Optional",false))+
+    field("Supporting survey record",txt("evidenceRef"))+field("Uncertainty revision reason",txt("correctionReason"))),
+   "Save Documented Point Uncertainty");
  }
  if(mode==="correct"||row.capture==="POINT"){
   if(row.facts.target)mode="ground";
@@ -76,6 +90,11 @@ function forms(p,row,mode,T){
  if(row.capture==="CONTINUITY")return save(grid(field("Continuity document ID",txt("ref"))+sourceField()+
   field("Source originator ID",txt("originatorId"))+field("Inspection observed at UTC",txt("inspectionObservedAt","ISO UTC if known",false))+
   field("Documented scope",select("directSpan",[["","Endpoint continuity"],["yes","Single direct span without intermediate junction"]]))),"Attach Checklist Continuity");
+ if(row.capture==="DIRECT_SPAN")return save(grid(field("Scoped direct-span document",txt("ref"))+sourceField()+
+  field("Source originator ID",txt("originatorId"))+field("Inspection observed at UTC",txt("inspectionObservedAt","Optional",false))+
+  field("Documented finding",select("finding",[["INCONCLUSIVE","Inconclusive"],["PRESENT","Conclusive direct span at these openings"],
+   ["ABSENT","Conclusive exclusion of this direct span"]]))),
+  "Attach Checklist Direct-Span Finding");
  if(row.capture==="TRACE"){
   const sources=row.facts.availableSources;
   const sourceForm=save(hidden("sourceOnly","true")+grid(field("Available trace method",select("method",row.facts.methods.map(m=>[m,m])))+
@@ -108,21 +127,21 @@ function taskCard(p,row,open,T){
   row.capture?action("capture",row.capture==="REVIEW"?"Review or revoke":row.capture==="CONFIRM_SURFACE"?"Confirm inventory":"Open capture"):"";
  const correction=!row.capture&&row.state==="COMPLETED"&&correctionKinds.has(row.kind)?
   action(row.kind==="MATERIAL"||row.kind==="DIAMETER"?"correct-attribute":"correct","Record a correction"):"";
- const clear=row.decision?'<button type="button" class="btn secondary small" data-action="checklist-clear" data-item="'+safe(row.id)+'">Clear disposition</button>':"";
+ const clear=row.decision?'<button type="button" class="btn secondary small" data-action="checklist-clear" data-item="'+safe(row.decision.id)+'">Clear disposition</button>':"";
  const ids=row.catalogIds.map(id=>'<button type="button" class="checklist-ref" data-action="checklist-catalog-ref" data-id="'+safe(id)+'">'+safe(id)+'</button>').join("");
  const evidence=row.evidence.length?'<details><summary>'+row.evidence.length+' linked record'+(row.evidence.length===1?"":"s")+'</summary><ul>'+
   row.evidence.map(e=>'<li><code>'+safe(e.id)+'</code> '+safe([e.sourceClass,e.verificationStatus,e.reference,e.attribute,
    e.xyz?[e.xyz.x,e.xyz.y,e.xyz.z].join(", ")+" m":null].filter(Boolean).join(" · "))+'</li>').join("")+'</ul></details>':"";
- return '<article class="checklist-card" data-checklist-kind="'+safe(row.kind)+'" data-checklist-state="'+safe(row.state)+'"><header><div><small>'+
+ return '<article class="checklist-card" data-checklist-task="'+safe(row.id)+'" data-checklist-kind="'+safe(row.kind)+'" data-checklist-state="'+safe(row.state)+'"><header><div><small>'+
   safe(scopedLabel(row))+'</small><h4>'+safe(row.title)+'</h4></div><span class="checklist-state">'+safe(status[row.state])+'</span></header>'+
   (row.state==="COMPLETED"?"":'<p>'+safe(row.instruction)+'</p>')+
   '<p class="muted">'+safe(row.why)+'</p>'+evidence+
   (row.decision?.reason?'<p class="checklist-reason">Recorded reason · '+safe(row.decision.reason)+'</p>':"")+
   '<div class="checklist-controls">'+capture+correction+(canMark?action("disposition","Record disposition"):"")+clear+'</div>'+
   '<div class="checklist-refs">'+ids+'</div>'+
-  (open?.id===row.id?forms(p,row,open.mode,T):"")+'</article>';
+  (open?.id===row.id?forms(p,row,open,T):"")+'</article>';
 }
-function focused(p,selection,network,result,open,T){
+function focused(p,selection,network,result,open,T,panel=""){
  const {safe,field,form,select}=T;
  const scope=form("checklist-scope",field("Checklist target",select("selection",scopeOptions(p,network),"",JSON.stringify(selection))),"Apply Checklist Target");
  const methods=Object.keys(C.METHODS).map(m=>'<label class="check-row"><input type="checkbox" name="method_'+m+'" '+
@@ -144,7 +163,7 @@ function focused(p,selection,network,result,open,T){
   (selection.candidateId&&!result.selectedCandidate?'<p class="caution">This candidate is outside the current enumerated set. Select a current candidate or an asset.</p>':"")+
   (result.selectedCandidate?'<p class="muted">Modeled candidate · '+safe(T.human(result.candidateStatus))+
    (result.sourceSearchStatus==="INCOMPLETE"?' · Search incomplete. Other alternatives may remain unassessed.':'')+'</p>':"")+
-  '<details class="checklist-methods"><summary>Declare available advanced methods</summary>'+enabled+'</details>'+groups+'</div>';
+  '<details class="checklist-methods"><summary>Declare available advanced methods</summary>'+enabled+'</details>'+panel+groups+'</div>';
 }
 function catalog(p,mapping,filters,T){
  const {safe,field,txt,select,form,human,sourceField}=T;
