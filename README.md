@@ -1,4 +1,4 @@
-# SUBTERRA v2.2 — Evidence integrity development baseline
+# SUBTERRA v2.2.1 — Evidence integrity development baseline
 
 SUBTERRA is a browser-local, deterministic survey workspace for provisional gravity sewer sectors. Start with Total Station XYZ for visible covers, then record typed evidence, manual detail XYZ and attributable review records. The technical director has withheld operational baseline approval. See the [pinned TASK 00 audit](docs/TASK_00_BASELINE_AUDIT.md) and [development status](docs/DEVELOPMENT_STATUS.md).
 
@@ -10,7 +10,7 @@ Serve the repository root with a static HTTP server, for example `python3 -m htt
 2. Record each visible cover XYZ or import `id,x,y,z,sigmaXY,sigmaZ`. Optional CSV columns are `sourceClass,evidenceRef`. Unclassified records are `UNKNOWN_SOURCE`. The shipped synthetic sample is recognized as `SIMULATED`.
 3. Confirm inventory and select a sector. The initial connector uses available covers, preserves unknown buried Z, and is provisional.
 4. Register openings and field XYZ, choosing an evidence source class for each observation. The 430-field catalog is a provisional reference. Its original CSV is unavailable and its general scope and type rules remain to be implemented.
-5. For trace, register a source with a reference, originator, acquisition type, and documented corridor half-width. Attach XYZ observations to that source with the matching method, frame and acquisition sequence or chainage. Document review after collecting the points. A technical review uses a reviewer ID distinct from the originator and a supporting reference. The application records these declarations without authenticating the reviewer. A revocation removes the source's effective credit. Local reviewable points remain separate from the provisional connector.
+5. For trace, register a source with a reference, originator, and acquisition type. An optional predicted chord half-width is a comparison tolerance. A source-linked observation outside it remains in the project for reconciliation. Project, sector, source and reference-frame linkage establish scope. Attach XYZ observations to that source with the matching method, frame and acquisition sequence or chainage. Document review after collecting the points. A technical review uses a reviewer ID distinct from the originator and a supporting reference. The application records these declarations without authenticating the reviewer. A revocation removes the source's effective credit. Local observations remain separate from the provisional connector. Unreconciled field trace disagreements suspend trace coverage credit.
 6. Recalculate and save a versioned round, or record your reason for accepting the current assessment. Acceptance retains the warning and conflict lists and the exact assessment identity. It does not certify the survey.
 
 Observation source classes are `FIELD_OBSERVED`, `HISTORICAL_RECORD`, `SIMULATED`, and `UNKNOWN_SOURCE`. Acquisition method, calculation status and verification status are separate. A project containing simulated inputs is visibly identified through assessment and export, and cannot earn field review credit. Coverage points describe the rubric. They do not quantify accuracy or probability.
@@ -19,14 +19,14 @@ Observation source classes are `FIELD_OBSERVED`, `HISTORICAL_RECORD`, `SIMULATED
 
 The pinned fixtures contain 87 synthetic cover records derived from historical GIS manholes. There are 38 historical cover elevations and 49 simulated fills. Original vertical datum and fixture-generation implementation are unavailable. Pen, CCTV, sonde, and QA observations in the fixture are fictional.
 
-| Stage | Original saved result | Live v2.2 coverage |
+| Stage | Original saved result | Live v2.2.1 coverage |
 |---|---:|---:|
 | 00 | 14 | 14 |
 | 01 | 49 | 49 |
 | 02 | 70 | 66 |
 | 03 | 100 | 66 |
 
-The original results stay in the export alongside a legacy status index. `LEGACY_NON_REPRODUCIBLE` means the legacy record cannot be verified as an exact replay under the current version. New snapshots bind full canonical inputs and results under separate SHA-256 digests.
+The original results stay in the export alongside a legacy status index. `LEGACY_NON_REPRODUCIBLE` means the legacy record cannot be verified as an exact replay under the current version. New snapshots bind canonical observation collections and full results under separate SHA-256 digests. They preserve ordered sector endpoints, explicit trace acquisition order and detail-capture revisions. Earlier versioned snapshots retain their original input and result checksums.
 
 Historical Pipe 56 comparison is available for the original unedited final sector. It reads the pinned holdout only on request, verifies dataset identity, and compares the frozen opening-face length with historical centerline length. This is retrospective reference context.
 

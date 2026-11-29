@@ -2,7 +2,9 @@
 (function(root){
 "use strict";
 const I=root.SubterraIntegrity;
-const VERSIONS=Object.freeze({schemaVersion:"subterra-snapshot/1",engineVersion:"2.2.0",rubricVersion:"subterra-coverage/2",configurationVersion:"subterra-evidence-integrity/1"});
+const VERSIONS=Object.freeze({schemaVersion:"subterra-snapshot/1",engineVersion:"2.2.1",rubricVersion:"subterra-coverage/3",configurationVersion:"subterra-evidence-integrity/2"});
+const PREVIOUS_VERSIONS={schemaVersion:"subterra-snapshot/1",engineVersion:"2.2.0",rubricVersion:"subterra-coverage/2",configurationVersion:"subterra-evidence-integrity/1"};
+const matchesVersion=(round,versions)=>Object.keys(versions).every(key=>round[key]===versions[key]);
 const TRACE_METHODS=Object.freeze({SONDE_TRACE:"SONDE",EM_TRACE:"EM",CCTV_TRACE:"CCTV",GPR_TRACE:"GPR"});
 const W=Object.freeze([["control","Survey control",8],["centers","Chamber positions",10],["inventory","All openings",10],["ports","Opening XYZ",15],["inverts","Invert XYZ / gravity",12],["attributes","Pipe attributes",6],["channels","Channel XYZ",5],["continuity","Connection evidence",12],["trace","Buried trace evidence",12],["constraints","Spatial constraints",4],["qa","Documented technical QA",6]].map(Object.freeze));
 const num=n=>typeof n==="number"&&Number.isFinite(n),round=n=>Math.round(n*10)/10,copy=o=>JSON.parse(JSON.stringify(o)),id=()=>Math.random().toString(36).slice(2,12);
@@ -10,7 +12,7 @@ const note="Score is a verification-coverage index / 100, NOT the probability th
 const validPt=p=>p&&num(p.x)&&num(p.y)&&num(p.z);
 const validSigma=n=>num(n)&&n>0&&n<=5;
 const changed=(p,patch)=>I.normalize({...p,...patch,accepted:null});
-const recordClass=raw=>({sourceClass:I.captureSourceClass(raw),verificationStatus:"UNREVIEWED"});
+const recordClass=raw=>({sourceClass:I.captureSourceClass(raw),verificationStatus:"UNREVIEWED",identityAuthentication:"UNAUTHENTICATED"});
 const activeSector=p=>I.sectorId(p.id,p.pair);
 const nonempty=I.text;
 const majorFieldSource=c=>c==="FIELD_OBSERVED"||c==="SIMULATED";
@@ -63,10 +65,14 @@ function addPoint(p,r){
  const rec={id:observationId,mhId:m.id,openingId:o||null,kind:k,x:r.x,y:r.y,z:r.z,sigmaXY:sxy,sigmaZ:sz,
   method,evidenceRef:nonempty(r.evidenceRef)||null,crs:r.crs||p.control.crs,
   verticalDatum:r.verticalDatum||p.control.verticalDatum,...recordClass(r),observedAt:new Date().toISOString()};
+ if(!trace){
+  const prior=p.points.filter(pt=>pt.mhId===rec.mhId&&pt.kind===rec.kind&&pt.openingId===rec.openingId);
+  rec.captureRevision=1+prior.reduce((max,pt)=>Number.isSafeInteger(pt.captureRevision)?Math.max(max,pt.captureRevision):max,0);
+ }
  if(trace){
   const source=p.evidence.find(e=>e.id===r.evidenceSourceId);
   if(!source||!activeSector(p)||source.sectorId!==activeSector(p)||!p.pair.includes(m.id)||!Object.hasOwn(TRACE_METHODS,source.type)
-   ||TRACE_METHODS[source.type]!==method||source.sourceClass!==rec.sourceClass)
+   ||TRACE_METHODS[source.type]!==method||source.sourceClass!==rec.sourceClass||o&&!m.openings.some(opening=>opening.id===o))
    throw Error("Trace requires a matching evidence source, method and active sector");
   const sequence=r.sequence===""||r.sequence==null?null:Number(r.sequence);
   const chainageM=r.chainageM===""||r.chainageM==null?null:Number(r.chainageM);
@@ -87,9 +93,12 @@ function evidence(p,r){
  if(!sectorId||!type||!ref)throw Error("Select pair and evidence type/reference");
  const source={id:id(),projectId:p.id,sectorId,type,ref,originatorId:nonempty(r.originatorId)||null,...recordClass(r),at:new Date().toISOString()};
  if(Object.hasOwn(TRACE_METHODS,type)){
-  const halfWidthM=Number(r.halfWidthM);
-  if(!num(halfWidthM)||halfWidthM<=0)throw Error("Supply a documented trace corridor half-width in metres");
-  source.halfWidthM=halfWidthM;
+  const width=r.halfWidthM;
+  if(width!=null&&width!==""){
+   const halfWidthM=Number(width);
+   if(!num(halfWidthM)||halfWidthM<=0)throw Error("The predicted chord half-width must be positive");
+   source.halfWidthM=halfWidthM;
+  }
  }
  if(type==="CCTV_CONTINUITY")source.openingIds=[nonempty(r.fromOpeningId),nonempty(r.toOpeningId)];
  return changed(p,{evidence:[...p.evidence,source]});
@@ -103,7 +112,7 @@ function reviewEvidence(p,r){
  if(r.action==="REVIEW"&&(!nonempty(source.originatorId)||reviewerId.toLowerCase()===source.originatorId.toLowerCase()))
   throw Error("Documented review requires a named source originator and a different reviewer");
  const event={id:id(),projectId:p.id,sectorId:source.sectorId,evidenceSourceId:source.id,action:r.action,
-  reviewerId,reviewRef,sourceHash:evidenceHash(source),observationHashes:p.points
+  reviewerId,reviewRef,identityAuthentication:"UNAUTHENTICATED",sourceHash:evidenceHash(source),observationHashes:p.points
    .filter(pt=>pt.evidenceSourceId===source.id).map(evidenceHash),at:new Date().toISOString()};
  return changed(p,{evidenceReviews:[...p.evidenceReviews,event]});
 }
@@ -117,62 +126,98 @@ function effectiveReviews(p,source){
 }
 const acquisition=point=>Number.isSafeInteger(point.sequence)&&point.sequence>=0?["sequence",point.sequence]
  :num(point.chainageM)&&point.chainageM>=0?["chainage",point.chainageM]:null;
+function chordPosition(pt,qA,vec,length,halfWidthM){
+ if(!num(length)||length<=0)return {station:null,reasons:["PREDICTION_UNAVAILABLE"]};
+ const dx=pt.x-qA.x,dy=pt.y-qA.y;
+ const station=dx*(vec[0]/length)+dy*(vec[1]/length);
+ const offset=Math.abs(dx*(vec[1]/length)-dy*(vec[0]/length));
+ if(!num(station)||!num(offset))return {station:null,reasons:["PREDICTION_UNAVAILABLE"]};
+ const reasons=[];
+ if(station<0||station>length)reasons.push("BEYOND_PREDICTED_ENDPOINTS");
+ if(num(halfWidthM)&&halfWidthM>0&&offset>halfWidthM)reasons.push("OUTSIDE_PREDICTED_CORRIDOR");
+ return {station,reasons};
+}
 function traceAssessment(p,sources,qA,vec,length){
- const groups=[], quarantined=[];
- const candidates=p.points.filter(pt=>pt.kind==="PIPE_TRACE_POINT");
+ const groups=new Map(),quarantined=[],retainedObservations=[];
  const counts=new Map();
  for(const pt of p.points)counts.set(pt.id,(counts.get(pt.id)||0)+1);
- for(const pt of candidates){
-  const source=sources.get(pt.evidenceSourceId), position=acquisition(pt);
+ for(const pt of p.points.filter(pt=>pt.kind==="PIPE_TRACE_POINT")){
+  const source=sources.get(pt.evidenceSourceId),position=acquisition(pt);
+  const manhole=p.manholes.find(man=>man.id===pt.mhId);
   if(!source||!Object.hasOwn(TRACE_METHODS,source.type)||pt.projectId!==p.id||pt.sectorId!==activeSector(p)||!p.pair.includes(pt.mhId)
+   ||!manhole||pt.openingId&&!manhole.openings.some(opening=>opening.id===pt.openingId)
    ||!nonempty(pt.id)||counts.get(pt.id)!==1||!validPt(pt)||!validSigma(pt.sigmaXY)||!validSigma(pt.sigmaZ)||!position
    ||pt.crs!==p.control.crs||pt.verticalDatum!==p.control.verticalDatum||pt.method!==TRACE_METHODS[source.type]||pt.sourceClass!==source.sourceClass){
    quarantined.push({id:pt.id??null,reason:"INVALID_OR_UNLINKED"});continue;
   }
-  const dx=pt.x-qA.x,dy=pt.y-qA.y;
-  const station=(dx*vec[0]+dy*vec[1])/length,offset=Math.abs(dx*vec[1]-dy*vec[0])/length;
-  if(!num(station)||station<=0||station>=length||!num(source.halfWidthM)||source.halfWidthM<=0||offset>source.halfWidthM){
-   quarantined.push({id:pt.id,reason:"OUT_OF_SCOPE"});continue;
-  }
-  if(!groups.some(g=>g.source===source))groups.push({source,points:[]});
-  groups.find(g=>g.source===source).points.push({pt,position,station});
+  if(!groups.has(source))groups.set(source,[]);
+  groups.get(source).push({pt,position});
  }
- const supportedPoints=[];
- let coverage=false;
- for(const {source,points} of groups){
+ let reviewedCoverage=false,reconciliationRequired=false;
+ for(const [source,points] of groups){
   points.sort((a,b)=>a.position[1]-b.position[1]||I.order(a.pt.id,b.pt.id));
-  const inconsistent=points.some((x,i)=>i>0&&(x.position[0]!==points[0].position[0]||
-   x.position[1]===points[i-1].position[1]||x.station<=points[i-1].station));
-  if(inconsistent){
-   quarantined.push(...points.map(({pt})=>({id:pt.id,reason:"DUPLICATE_OR_INCONSISTENT_ORDER"})));continue;
+  const coordinateCounts=new Map(),positionCounts=new Map();
+  for(const {pt,position} of points){
+   const key=I.canonical([pt.x,pt.y,pt.z]);
+   coordinateCounts.set(key,(coordinateCounts.get(key)||0)+1);
+   positionCounts.set(position[1],(positionCounts.get(position[1])||0)+1);
   }
-  const reviewed=effectiveReviews(p,source);
-  const group=points.filter(({pt})=>reviewed.some(r=>Array.isArray(r.observationHashes)&&r.observationHashes.includes(evidenceHash(pt))));
-  if(group.length>=2)coverage=true;
-  supportedPoints.push(...group.map(({pt})=>({observationId:pt.id,evidenceSourceId:source.id,x:pt.x,y:pt.y,z:pt.z,
-   sourceClass:pt.sourceClass,verificationStatus:"DOCUMENTED_TECHNICAL_REVIEW"})));
+  const fieldEvidence=source.sourceClass==="FIELD_OBSERVED"&&!p.simulationFlag;
+  const reviews=fieldEvidence?effectiveReviews(p,source):[];
+  const comparableOrder=points.every(x=>x.position[0]===points[0].position[0]);
+  let reviewedCount=0,previousStation=null;
+  for(const {pt,position} of points){
+   const key=I.canonical([pt.x,pt.y,pt.z]);
+   if(coordinateCounts.get(key)!==1||comparableOrder&&positionCounts.get(position[1])!==1){
+    quarantined.push({id:pt.id,reason:"DUPLICATE_TRACE_OBSERVATION"});continue;
+   }
+   const {station,reasons}=chordPosition(pt,qA,vec,length,source.halfWidthM);
+   if(!comparableOrder)reasons.push("ACQUISITION_ORDER_UNRESOLVED");
+   if(comparableOrder&&previousStation!==null&&station!==null&&station<previousStation)
+    reasons.push("ACQUISITION_ORDER_DISAGREES_WITH_PREDICTION");
+   previousStation=station;
+   const reviewed=reviews.some(r=>Array.isArray(r.observationHashes)&&r.observationHashes.includes(evidenceHash(pt)));
+   if(reasons.length&&fieldEvidence)reconciliationRequired=true;
+   if(reviewed&&!reasons.length)reviewedCount++;
+   retainedObservations.push({
+    observationId:pt.id,evidenceSourceId:source.id,x:pt.x,y:pt.y,z:pt.z,sourceClass:pt.sourceClass,
+    verificationStatus:reviewed?"DOCUMENTED_TECHNICAL_REVIEW":"UNREVIEWED",identityAuthentication:"UNAUTHENTICATED",
+    predictionStatus:reasons.length?"RECONCILIATION_REQUIRED":"CONSISTENT_WITH_PREDICTION",reasons
+   });
+  }
+  if(reviewedCount>=2)reviewedCoverage=true;
  }
- return {coverage,supportedPoints,quarantined};
+ quarantined.sort((a,b)=>I.order(I.canonical(a),I.canonical(b)));
+ const supportedPoints=retainedObservations.filter(pt=>pt.verificationStatus==="DOCUMENTED_TECHNICAL_REVIEW"&&!pt.reasons.length);
+ return {coverage:reviewedCoverage&&!reconciliationRequired,supportedPoints,retainedObservations,quarantined,reconciliationRequired};
 }
+const revision=point=>Number.isSafeInteger(point.captureRevision)&&point.captureRevision>0?point.captureRevision:0;
 function getPoint(p,m,k,o){
- for(let i=p.points.length-1;i>=0;i--){
-  const z=p.points[i];if(z.mhId===m.id&&z.kind===k&&(!o||z.openingId===o))return z;
- }return null;
+ const matches=p.points.filter(pt=>pt.mhId===m.id&&pt.kind===k&&(!o||pt.openingId===o));
+ if(matches.length<=1)return matches[0]??null;
+ const latestRevision=Math.max(...matches.map(revision));
+ const latest=latestRevision?matches.filter(pt=>revision(pt)===latestRevision):matches;
+ if(latest.length===1)return latest[0];
+ if(latestRevision||latest.some(pt=>!num(pt.captureTime)))return null;
+ const captureTime=Math.max(...latest.map(pt=>pt.captureTime));
+ const atTime=latest.filter(pt=>pt.captureTime===captureTime);
+ return atTime.length===1?atTime[0]:null;
 }
 function assessNormalized(p){
  const pair=p.pair||[],a=p.manholes.find(m=>m.id===pair[0]),b=p.manholes.find(m=>m.id===pair[1]);
  if(!a||!b||!validPt(a)||!validPt(b)||a.id===b.id||!p.surfaceSurveyComplete)return {schema:"subterra-assessment/v3",calculationStatus:"AWAITING_INPUT",verificationStatus:"UNVERIFIED",simulationFlag:p.simulationFlag,status:"AWAITING_SURVEY",score:null,route:null,completeness:null,factors:[],warnings:[],
   tasks:[{key:"survey",label:"Total Station XYZ for at least two visible manholes",priority:100,method:"TOTAL_STATION"}],meaning:note};
- const opA=a.openings.find(x=>x.role==="OUTLET"),opB=b.openings.find(x=>x.role==="INLET");
+ const outlets=a.openings.filter(x=>x.role==="OUTLET"),inlets=b.openings.filter(x=>x.role==="INLET");
+ const opA=outlets.length===1?outlets[0]:null,opB=inlets.length===1?inlets[0]:null;
  const centerA=getPoint(p,a,"CHAMBER_CENTER"),centerB=getPoint(p,b,"CHAMBER_CENTER");
  const pA=opA?getPoint(p,a,"OPENING_CENTER",opA.id):null,pB=opB?getPoint(p,b,"OPENING_CENTER",opB.id):null;
  const invA=opA?getPoint(p,a,"PIPE_INVERT",opA.id):null,invB=opB?getPoint(p,b,"PIPE_INVERT",opB.id):null;
  const qA=pA||a,qB=pB||b;
  const sectorId=activeSector(p);
- const qualifyingSources=p.evidence.filter(x=>x.projectId===p.id&&x.sectorId===sectorId&&nonempty(x.id)&&nonempty(x.ref)
-  &&p.evidence.filter(y=>y.id===x.id).length===1
-  &&x.sourceClass==="FIELD_OBSERVED"&&!p.simulationFlag);
- const sources=new Map(qualifyingSources.map(x=>[x.id,x]));
+ const scopedSources=p.evidence.filter(x=>x.projectId===p.id&&x.sectorId===sectorId&&nonempty(x.id)&&nonempty(x.ref)
+  &&p.evidence.filter(y=>y.id===x.id).length===1);
+ const sources=new Map(scopedSources.map(x=>[x.id,x]));
+ const qualifyingSources=scopedSources.filter(x=>x.sourceClass==="FIELD_OBSERVED"&&!p.simulationFlag);
  const reviewed=type=>qualifyingSources.some(x=>x.type===type&&effectiveReviews(p,x).length);
  const continuity=!!opA&&!!opB&&qualifyingSources.some(x=>x.type==="CCTV_CONTINUITY"
   &&x.openingIds?.length===2&&x.openingIds[0]===opA.id&&x.openingIds[1]===opB.id&&effectiveReviews(p,x).length);
@@ -186,7 +231,7 @@ function assessNormalized(p){
  const match=majorFieldSource(opA?.sourceClass)&&majorFieldSource(opB?.sourceClass)
   &&material&&!["UNKNOWN","UNVERIFIED","UNSPECIFIED","N/A","NA","NONE","NULL","-","?"].includes(material)
   &&num(opA.diameterMm)&&opA.diameterMm>0&&opA.diameterMm===opB.diameterMm&&material===knownMaterial(opB.material);
- const hasChan=[a,b].every(m=>!!getPoint(p,m,"CHANNEL_POINT"));
+ const hasChan=[a,b].every(m=>p.points.some(pt=>pt.mhId===m.id&&pt.kind==="CHANNEL_POINT"));
  const quality=(sigma,target)=>num(sigma)&&sigma>0&&num(target)&&target>0?Math.min(1,target/sigma):0;
  const qxy=quality(Math.max(a.sigmaXY,b.sigmaXY),p.control.targetXY);
  const qz=quality(Math.max(a.sigmaZ,b.sigmaZ),p.control.targetZ);
@@ -214,19 +259,21 @@ function assessNormalized(p){
  .map(x=>({key:x[0],label:x[1],method:x[2],maxMissing:round(W.find(y=>y[0]===x[0])[2]-scores[x[0]]),priority:round(x[3]/x[4])}))
  .sort((a,b)=>b.priority-a.priority||I.order(a.key,b.key));
  const warnings=[];
+ if(outlets.length>1||inlets.length>1)warnings.push("Multiple candidate openings require engineering selection.");
  if(!pA||!pB)warnings.push("Unmeasured opening XYZ: displayed route uses manhole cover positions where necessary");
  if(!invA||!invB)warnings.push("Pipe invert Z UNKNOWN; surveyed cover Z is NOT invert Z");
  if(conflict)warnings.push("Non-positive gravity fall — check assumed flow direction / vertical datum");
  warnings.push(continuity?"Continuity has documented technical review. Independent verification is unestablished."
   :"Physical continuity of the selected openings is unverified.");
  warnings.push("Hidden alignment remains unknown between observations; the endpoint connector is a hypothesis.");
+ if(trace.reconciliationRequired)warnings.push("Trace observations require reconciliation with the predicted chord. Trace coverage is withheld.");
  if(trace.quarantined.length)warnings.push("Trace observations quarantined: "+trace.quarantined.length);
  if(p.simulationFlag)warnings.push("Project contains simulated evidence.");
  if([a,b,pA,pB,invA,invB].some(rec=>rec?.sourceClass==="UNKNOWN_SOURCE"||rec?.sourceClass==="HISTORICAL_RECORD"))
   warnings.push("Historical or unknown-source coordinates are provisional inputs.");
  const status=conflict?"CONFLICT":"PROVISIONAL_ENDPOINT_CONNECTOR";
  const completeCount=[a.inventoryComplete,b.inventoryComplete,!!centerA,!!centerB,!!pA,!!pB,!!invA,!!invB,!!opA,!!opB].filter(Boolean).length;
- return {schema:"subterra-assessment/v3",calculationStatus:"CALCULATED_HYPOTHESIS",verificationStatus:"UNVERIFIED_ALIGNMENT",sectorId,status,score,completeness:round(completeCount*10),factors,tasks,warnings,meaning:note,
+ return {schema:"subterra-assessment/v3",calculationStatus:"CALCULATED_HYPOTHESIS",verificationStatus:"UNVERIFIED_ALIGNMENT",identityAuthentication:"UNAUTHENTICATED",sectorId,status,score,completeness:round(completeCount*10),factors,tasks,warnings,meaning:note,
   route:{geometry:routeGeom,lengthM:round(length*100)/100,bearingDeg:round((Math.atan2(vec[0],vec[1])*180/Math.PI+360)%360),
    gradePercent:num(dz)&&dz>0&&length>0?round(1000*dz/length)/10:null,invertFromZ:invA?.z??null,invertToZ:invB?.z??null,
    xyInputSigmaM:round(1000*Math.hypot(qA.sigmaXY||a.sigmaXY,qB.sigmaXY||b.sigmaXY))/1000,
@@ -234,31 +281,42 @@ function assessNormalized(p){
   continuityStatus:continuity?"DOCUMENTED_TECHNICAL_REVIEW":"UNREVIEWED",traceEvidence:trace,
   fullRubricSatisfied:!conflict&&factors.every(f=>f.score===f.max),simulationFlag:p.simulationFlag};
 }
-function assess(p){return assessNormalized(I.normalize(p));}
+function assess(p){return assessNormalized(I.calculationInputs(I.normalize(p)));}
 function inputs(p){
  const {schema,provenanceSchemaVersion,id,network,simulationDeclared,simulationFlag,control,manholes,points,fieldValues,evidence,evidenceReviews,pair,surfaceSurveyComplete}=I.normalize(p);
  return copy({schema,provenanceSchemaVersion,id,network,simulationDeclared,simulationFlag,control,manholes,points,fieldValues,
   evidence,evidenceReviews,pair,surfaceSurveyComplete});
 }
 const inputHash=p=>I.hash(I.calculationInputs(inputs(p)));
+function conflicts(result){
+ const list=[];
+ if(result.status==="CONFLICT")list.push("NON_POSITIVE_GRAVITY_FALL");
+ if(result.traceEvidence?.reconciliationRequired)list.push("TRACE_PREDICTION_DISAGREEMENT");
+ return list;
+}
 function makeSnapshot(p){
- const data=inputs(p),result=assessNormalized(data);
+ const data=inputs(p),canonicalInput=I.calculationInputs(data),result=assessNormalized(canonicalInput);
  if(result.score===null)throw Error("Select at least two surveyed manholes");
- return {...VERSIONS,data,result,inputHash:I.hash(I.calculationInputs(data)),outputHash:I.hash(result),
-  warnings:[...result.warnings],conflicts:result.status==="CONFLICT"?["NON_POSITIVE_GRAVITY_FALL"]:[]};
+ return {...VERSIONS,data,result,inputHash:I.hash(canonicalInput),outputHash:I.hash(result),
+  warnings:[...result.warnings],conflicts:conflicts(result)};
 }
 function replaySnapshot(round){
- if(!Object.keys(VERSIONS).every(key=>round[key]===VERSIONS[key]))throw Error("Unsupported assessment version");
- const actualInputHash=I.hash(I.calculationInputs(round.data));
- const result=assessNormalized(round.data);
+ if(!matchesVersion(round,VERSIONS))throw Error("Unsupported assessment version");
+ const canonicalInput=I.calculationInputs(round.data);
+ const actualInputHash=I.hash(canonicalInput);
+ const result=assessNormalized(canonicalInput);
  if(actualInputHash!==round.inputHash||I.hash(result)!==round.outputHash||I.hash(round.result)!==round.outputHash||
   I.hash(round.warnings)!==I.hash(result.warnings)||
-  I.hash(round.conflicts)!==I.hash(result.status==="CONFLICT"?["NON_POSITIVE_GRAVITY_FALL"]:[]))
+  I.hash(round.conflicts)!==I.hash(conflicts(result)))
   throw Error("Snapshot integrity or reproducibility check failed");
  return result;
 }
 const assessmentId=assessment=>I.hash({...VERSIONS,inputHash:assessment.inputHash,outputHash:assessment.outputHash});
-const snapshotStatus=round=>round.schemaVersion===VERSIONS.schemaVersion?"VERSIONED":"LEGACY_NON_REPRODUCIBLE";
+const snapshotStatus=round=>matchesVersion(round,VERSIONS)?"VERSIONED":"LEGACY_NON_REPRODUCIBLE";
+function checkArchivedSnapshot(round){
+ if(I.hash(I.orderedCalculationInputs(round.data))!==round.inputHash||I.hash(round.result)!==round.outputHash)
+  throw Error("Archived snapshot integrity check failed");
+}
 function importProject(raw){
  const p=I.normalize(raw);
  const ids=new Set();
@@ -266,10 +324,16 @@ function importProject(raw){
  for(const round of p.rounds){
   if(!round?.id||typeof round.result?.status!=="string"||ids.has(round.id))throw Error("Invalid or duplicate assessment round");
   ids.add(round.id);
-  if(round.schemaVersion)replaySnapshot(round);
-  else legacyRoundStatuses.push({roundId:round.id,status:snapshotStatus(round)});
+  if(matchesVersion(round,PREVIOUS_VERSIONS))checkArchivedSnapshot(round);
+  else if(round.schemaVersion)replaySnapshot(round);
+  if(snapshotStatus(round)!=="VERSIONED")legacyRoundStatuses.push({roundId:round.id,status:snapshotStatus(round)});
  }
  if(legacyRoundStatuses.length)p.legacyRoundStatuses=legacyRoundStatuses;
+ if(p.accepted?.assessment&&matchesVersion(p.accepted.assessment,PREVIOUS_VERSIONS)){
+  checkArchivedSnapshot(p.accepted.assessment);
+  p.archivedAcceptance=p.accepted;
+  p.accepted=null;
+ }
  if(p.accepted?.assessment){
   replaySnapshot(p.accepted.assessment);
   if(p.accepted.assessmentId!==assessmentId(p.accepted.assessment)||p.accepted.assessment.inputHash!==inputHash(p)||
@@ -280,7 +344,7 @@ function importProject(raw){
    p.accepted.status!=="USER_ACCEPTED_WITH_UNRESOLVED_RISK"||!nonempty(p.accepted.reason))
    throw Error("Acceptance does not reference the exact assessment");
  }
- assessNormalized(p);
+ assessNormalized(I.calculationInputs(p));
  return p;
 }
 function nextRound(p){

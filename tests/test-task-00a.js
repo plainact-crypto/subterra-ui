@@ -79,17 +79,18 @@ test("03","duplicate coordinates or IDs cannot establish trace coverage",()=>{
  p.points[1].id=p.points[0].id;
  assert.equal(factor(p,"trace"),0);
 });
-test("04","unrelated, outside-width, out-of-sector and inconsistent points cannot qualify",()=>{
+test("04","unrelated, out-of-project, malformed and incorrectly referenced trace points cannot qualify",()=>{
  let p=withSource(project());
  assert.throws(()=>tracePoint(p,25,1,{manholeId:"C"}),/matching evidence/);
- p=tracePoint(tracePoint(p,120,1),25,2,{y:6});
- assert.equal(factor(decision(p),"trace"),0);
- assert.ok(E.assess(p).traceEvidence.quarantined.every(x=>x.reason==="OUT_OF_SCOPE"));
+ assert.throws(()=>tracePoint(p,25,1,{openingId:"another opening"}),/matching evidence/);
+ p=supported();
+ p.points[0].projectId="unrelated project";
+ p.points[1].sigmaZ=0;
+ assert.equal(factor(p,"trace"),0);
+ assert.equal(E.assess(p).traceEvidence.quarantined.length,2);
  p=E.setPair(supported(),"A","C");
  assert.equal(factor(p,"trace"),0);
- p=withSource(project());
- p=tracePoint(tracePoint(p,75,1),25,2);
- assert.equal(factor(decision(p),"trace"),0);
+ assert.equal(E.assess(p).traceEvidence.quarantined.length,2);
 });
 test("05","trace requires a linked source, a frame and reviewed point content",()=>{
  let p=withSource(project());
@@ -226,4 +227,99 @@ test("15","surface-first, catalog, XYZ, snapshot, import and replay remain opera
  p=E.nextRound(p);
  assert.equal(E.importProject(JSON.parse(JSON.stringify(p))).rounds.length,1);
  assert.deepEqual(E.replaySnapshot(p.rounds[0]),E.assess(p));
+});
+
+test("16","source-linked observations outside the predicted corridor are retained for reconciliation",()=>{
+ let p=withSource(project());
+ p=tracePoint(tracePoint(tracePoint(p,25,1,{y:6}),110,2),75,3);
+ p=decision(p);
+ const r=E.assess(p);
+ assert.equal(r.traceEvidence.quarantined.length,0);
+ assert.equal(r.traceEvidence.retainedObservations.length,3);
+ const [side,beyond,reversed]=r.traceEvidence.retainedObservations;
+ assert.deepEqual([side.x,side.y,side.z],[25,6,105]);
+ assert.equal(side.verificationStatus,"DOCUMENTED_TECHNICAL_REVIEW");
+ assert.equal(side.predictionStatus,"RECONCILIATION_REQUIRED");
+ assert.deepEqual(side.reasons,["OUTSIDE_PREDICTED_CORRIDOR"]);
+ assert.deepEqual(beyond.reasons,["BEYOND_PREDICTED_ENDPOINTS"]);
+ assert.deepEqual(reversed.reasons,["ACQUISITION_ORDER_DISAGREES_WITH_PREDICTION"]);
+ const round=E.nextRound(p).rounds[0];
+ assert.deepEqual(round.conflicts,["TRACE_PREDICTION_DISAGREEMENT"]);
+ assert.deepEqual(round.result.traceEvidence.retainedObservations,r.traceEvidence.retainedObservations);
+ assert.ok(round.warnings.some(warning=>warning.includes("reconciliation")));
+ p=withSource(project(),"SONDE_TRACE",{halfWidthM:""});
+ p=tracePoint(p,110,1);
+ assert.deepEqual(E.assess(p).traceEvidence.retainedObservations[0].reasons,["BEYOND_PREDICTED_ENDPOINTS"]);
+});
+test("17","conflicting trace earns no route credit and leaves continuity and geometry unresolved",()=>{
+ const start=withSource(project()),baseline=E.assess(start);
+ let p=tracePoint(tracePoint(tracePoint(start,20,1),50,2,{y:15}),80,3);
+ assert.equal(factor(p,"trace"),0);
+ p=decision(p);
+ const result=E.assess(p);
+ assert.equal(result.score,baseline.score);
+ assert.equal(result.traceEvidence.coverage,false);
+ assert.equal(result.traceEvidence.reconciliationRequired,true);
+ assert.equal(result.continuityStatus,"UNREVIEWED");
+ assert.equal(factor(p,"continuity"),0);
+ assert.deepEqual(result.route,baseline.route);
+ assert.equal(result.verificationStatus,"UNVERIFIED_ALIGNMENT");
+ const existing=supported();
+ assert.equal(factor(existing,"trace"),12);
+ const withConflict=tracePoint(existing,90,3,{y:15});
+ assert.equal(factor(withConflict,"trace"),0);
+});
+test("18","declared field sources and review identities remain unauthenticated",()=>{
+ const p=supported();
+ assert.equal(p.points[0].sourceClass,"FIELD_OBSERVED");
+ assert.equal(p.points[0].identityAuthentication,"UNAUTHENTICATED");
+ assert.equal(p.evidence[0].identityAuthentication,"UNAUTHENTICATED");
+ assert.equal(p.evidenceReviews[0].identityAuthentication,"UNAUTHENTICATED");
+ p.evidenceReviews[0].identityAuthentication="AUTHENTICATED_INDEPENDENT_REVIEWER";
+ p.points[0].identityAuthentication="AUTHENTICATED";
+ p.points[0].verificationStatus="INDEPENDENTLY_VERIFIED";
+ const loaded=E.importProject(p);
+ assert.equal(loaded.evidenceReviews[0].identityAuthentication,"UNAUTHENTICATED");
+ assert.equal(loaded.points[0].identityAuthentication,"UNAUTHENTICATED");
+ assert.equal(loaded.points[0].verificationStatus,"UNREVIEWED");
+ const r=E.assess(loaded);
+ assert.equal(r.identityAuthentication,"UNAUTHENTICATED");
+ assert.equal(r.verificationStatus,"UNVERIFIED_ALIGNMENT");
+ assert.equal(r.traceEvidence.supportedPoints[0].verificationStatus,"DOCUMENTED_TECHNICAL_REVIEW");
+ assert.equal(r.traceEvidence.supportedPoints[0].identityAuthentication,"UNAUTHENTICATED");
+});
+test("19","permuting record collections preserves canonical input, replay, and acquisition semantics",()=>{
+ let p=supported();
+ p=withSource(p,"SONDE_TRACE",{ref:"SECOND-TEST-SOURCE"});
+ p=tracePoint(tracePoint(p,20,2),90,1); // Acquisition order runs back along the predicted chord.
+ p=decision(p);
+ p=withSource(p,"TECHNICAL_QA");
+ p=decision(decision(p),"REVOKE");
+ p=E.addOpening(p,"A",{...scope,id:"LATERAL-A",role:"LATERAL"});
+ for(const [manholeId,openingId,x,z] of [["A","OUTLET",0,109],["A","OUTLET",0,108],["B","INLET",100,106]])
+  p=E.addPoint(p,{...scope,manholeId,openingId,kind:"PIPE_INVERT",x,y:0,z,sigmaXY:.02,sigmaZ:.02});
+ p=E.field(E.field(p,"A","OPN-020","105",scope),"B","OPN-020","106",scope);
+ const reorder=data=>{
+  for(const key of ["manholes","points","fieldValues","evidence","evidenceReviews"])data[key].reverse();
+  for(const manhole of data.manholes)manhole.openings.reverse();
+  for(const event of data.evidenceReviews)event.observationHashes.reverse();
+ };
+ const r=E.assess(p),permuted=clone(p);
+ assert.equal(r.route.invertFromZ,108);
+ assert.equal(r.traceEvidence.reconciliationRequired,true);
+ reorder(permuted);
+ assert.deepEqual(E.assess(permuted),r);
+ assert.equal(E.inputHash(permuted),E.inputHash(p));
+ const first=E.nextRound(p).rounds[0], second=E.nextRound(permuted).rounds[0];
+ assert.equal(second.outputHash,first.outputHash);
+ reorder(first.data);
+ assert.deepEqual(E.replaySnapshot(first),r);
+ const reversedSector=E.setPair(p,"B","A");
+ assert.notEqual(E.inputHash(reversedSector),E.inputHash(p));
+ const ambiguous=E.addOpening(p,"A",{...scope,id:"OTHER-OUTLET",role:"OUTLET"});
+ const ambiguousPermuted=clone(ambiguous);
+ reorder(ambiguousPermuted);
+ assert.deepEqual(E.assess(ambiguousPermuted),E.assess(ambiguous));
+ assert.equal(E.assess(ambiguous).route.invertFromZ,null);
+ assert.ok(E.assess(ambiguous).warnings.some(warning=>warning.includes("Multiple candidate openings")));
 });

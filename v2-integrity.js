@@ -62,7 +62,8 @@ function captureSourceClass(record){
  if(!SOURCE_CLASSES.includes(record?.sourceClass))throw Error("Choose an explicit evidence source class");
  return sourceClass(record);
 }
-const classify=(record,simulation)=>({...record,sourceClass:sourceClass(record,simulation),verificationStatus:"UNREVIEWED"});
+const unauthenticated=record=>Object.hasOwn(record,"identityAuthentication")?{...record,identityAuthentication:"UNAUTHENTICATED"}:record;
+const classify=(record,simulation)=>({...unauthenticated(record),sourceClass:sourceClass(record,simulation),verificationStatus:"UNREVIEWED"});
 function normalize(project){
  if(project?.schema!=="subterra-v2"||!text(project.id)||!text(project.name)||!text(project.control?.crs)
   ||!text(project.control?.verticalDatum)||!Array.isArray(project.pair)||project.pair.length>2
@@ -85,15 +86,34 @@ function normalize(project){
  if(!Array.isArray(evidenceReviews))throw Error("Invalid evidence review ledger");
  return {...project,provenanceSchemaVersion:VERSION,simulationDeclared:knownSimulation,
   simulationFlag:knownSimulation||[...manholes,...manholes.flatMap(man=>man.openings),...points,...fieldValues,...evidence].some(record=>record.sourceClass==="SIMULATED"),
-  manholes,points,fieldValues,evidence,evidenceReviews};
+  manholes,points,fieldValues,evidence,evidenceReviews:evidenceReviews.map(unauthenticated)};
 }
 const metadataKeys=new Set(["at","observedAt","createdAt","updatedAt"]);
 const withoutCaptureTimes=record=>Object.fromEntries(Object.entries(record).filter(([key])=>!metadataKeys.has(key)));
-function calculationInputs(data){
+function orderedCalculationInputs(data){
  const {manholes,points,fieldValues,evidence,evidenceReviews,...scope}=data;
  return {...scope,manholes:manholes.map(man=>({...withoutCaptureTimes(man),openings:man.openings.map(withoutCaptureTimes)})),
   points:points.map(withoutCaptureTimes),fieldValues:fieldValues.map(withoutCaptureTimes),
   evidence:evidence.map(withoutCaptureTimes),evidenceReviews:evidenceReviews.map(withoutCaptureTimes)};
+}
+// Observation collections are sets. Sector endpoints and explicit acquisition order retain their meaning.
+function sortRecords(records){
+ return records.map(record=>[canonical(record),record]).sort((a,b)=>order(a[0],b[0])).map(([,record])=>record);
+}
+function calculationInputs(data){
+ const ordered=orderedCalculationInputs(data);
+ return {...ordered,
+  manholes:sortRecords(ordered.manholes.map(man=>({...man,openings:sortRecords(man.openings)}))),
+  points:sortRecords(ordered.points.map((point,i)=>{
+   const observedAt=data.points[i].observedAt;
+   const captureTime=typeof observedAt==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(observedAt)
+    ?Date.parse(observedAt):NaN;
+   return point.kind!=="PIPE_TRACE_POINT"&&!(Number.isSafeInteger(point.captureRevision)&&point.captureRevision>0)&&Number.isFinite(captureTime)?{...point,captureTime}:point;
+  })),
+  fieldValues:sortRecords(ordered.fieldValues),evidence:sortRecords(ordered.evidence),
+  evidenceReviews:sortRecords(ordered.evidenceReviews.map(review=>Array.isArray(review.observationHashes)
+   ?{...review,observationHashes:[...review.observationHashes].sort(order)}:review))
+ };
 }
 // Coordinates from the immutable, published synthetic CSV example.
 const sampleRows=new Set([
@@ -126,5 +146,5 @@ function surveyCsv(body){
  });
 }
 root.SubterraIntegrity=Object.freeze({SOURCE_CLASSES,VERSION,order,canonical,hashText,hash,text,sectorId,
- sourceClass,captureSourceClass,normalize,calculationInputs,withoutCaptureTimes,surveyCsv});
+ sourceClass,captureSourceClass,normalize,calculationInputs,orderedCalculationInputs,withoutCaptureTimes,surveyCsv});
 })(window);

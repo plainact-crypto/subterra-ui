@@ -89,3 +89,25 @@ PASS real browser: linked trace, documented review, revocation, saved round, JSO
 - The reviewed-source ledger documents claims and references. It cannot authenticate the claimant or prove external review, continuous alignment, or field performance.
 
 **Requested decision:** review TASK 00A and its remaining blockers before authorizing any further stage.
+
+## TASK 00A final review gate
+
+Implemented against the reviewed local tree at `14fa6855ce7672c03b39f117f72a4ef954eaffd2`. The GitHub review history uses the same reviewed source tree with repository-account no-reply metadata. The original review commit is retained locally.
+
+- The prior version used chord width, projected station limits and increasing chord station as eligibility boundaries. Version 2.2.1 retains otherwise valid observations that disagree with those predictions and flags them in field verification, frozen results and acceptance records. It does not extrapolate or replace the provisional connector.
+- Project scope is established by project and sector identifiers, attributable source, acquisition method, reference frame and any referenced opening. Documentary spatial constraints remain separate evidence. The optional predicted corridor is solely an unverified geometric comparison.
+- A valid conflicting field trace suspends the sector's trace coverage credit. Independently submitted continuity documents retain their documentary review status. User-declared source and reviewer identities remain unauthenticated, and concealed alignment remains unresolved.
+- Canonical calculation collections are sorted before hashing and evaluation. Ordered sector endpoints, acquisition sequence or chainage and explicit detail-capture chronology retain their meaning. Ambiguous opening roles require selection, and unresolved detail revisions do not choose a record by array order. Exact v2.2.0 results and acceptance records are retained as archival evidence with original digests.
+
+All six configured Node.js checks passed under **v22.23.5**, including the rerun of AT-00A-01 through 15. The real-browser workflow passed in Chromium **156.0.8078.79**. The commands are listed in the Verification section. The additional test output was:
+
+```text
+PASS AT-00A-16 — source-linked observations outside the predicted corridor are retained for reconciliation
+PASS AT-00A-17 — conflicting trace earns no route credit and leaves continuity and geometry unresolved
+PASS AT-00A-18 — declared field sources and review identities remain unauthenticated
+PASS AT-00A-19 — permuting record collections preserves canonical input, replay, and acquisition semantics
+PASS real browser: linked trace, reconciliation, review and revocation, saved round, JSON download and import.
+PASS v2.2.0 snapshot and acceptance retained with original content and verified stored digests.
+```
+
+The draft PR records the GitHub Actions run for the published head. Technical Director source review, operational approval and independent physical validation remain pending.

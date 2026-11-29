@@ -89,6 +89,16 @@ async function run(){
   await button(page,'Record Evidence Decision').click();
   assert.equal((await assess(page)).traceEvidence.supportedPoints.length,2);
   assert.equal((await assess(page)).route.hiddenAlignmentUnquantified,true);
+  await fill('point',{kind:'PIPE_TRACE_POINT',manholeId:'A',method:'SONDE',x:'85',y:'5',z:'9',
+   sourceClass:'FIELD_OBSERVED',evidenceSourceId:sourceId,sequence:'3'});
+  await button(page,'Record XYZ Observation').click();
+  await page.getByText('Trace reconciliation required',{exact:true}).waitFor();
+  const conflict=await assess(page);
+  assert.equal(conflict.traceEvidence.coverage,false);
+  assert.ok(conflict.traceEvidence.retainedObservations.some(point=>point.y===5&&point.reasons.includes('OUTSIDE_PREDICTED_CORRIDOR')));
+  assert.equal(conflict.traceEvidence.quarantined.length,0);
+  assert.equal(conflict.route.geometry.length,2);
+  assert.equal(conflict.identityAuthentication,'UNAUTHENTICATED');
   await fill('review',{evidenceSourceId:sourceId,action:'REVOKE',reviewerId:'TEST-REVIEWER',reviewRef:'TEST-REVOCATION'});
   await button(page,'Record Evidence Decision').click();
   assert.equal((await assess(page)).traceEvidence.coverage,false);
@@ -102,7 +112,7 @@ async function run(){
   await page.getByText('SUBTERRA v2 project imported',{exact:true}).waitFor();
   assert.deepEqual(await stored(page),snapshot);
   assert.deepEqual(errors,[]);
-  console.log('PASS real browser: linked trace, documented review, revocation, saved round, JSON download and import.');
+  console.log('PASS real browser: linked trace, reconciliation, review and revocation, saved round, JSON download and import.');
  }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));

@@ -216,23 +216,28 @@
       field("Evidence type",select("type",[["CCTV_CONTINUITY","Endpoint-to-endpoint CCTV"],["DIRECT_EXPOSURE","Local point exposure"],["SONDE_TRACE","Sonde trace"],["CCTV_TRACE","Georeferenced CCTV trace"],["EM_TRACE","EM trace"],["GPR_TRACE","GPR trace"],["SPATIAL_CONSTRAINTS","Spatial constraints"],["TECHNICAL_QA","Technical QA"],["AS_BUILT_LATER_ROUND","Historical as-built"]]))+
       field("Document / evidence ID",txt("ref","Attributable record"))+sourceField()+
       field("Source originator ID",txt("originatorId","Required for technical review",false))+
-      field("Trace corridor half-width (m)",number("halfWidthM","Documented extent for trace sources",false))+
+      field("Predicted chord half-width (m)",number("halfWidthM","Optional comparison tolerance",false))+
       field("CCTV from opening ID",txt("fromOpeningId","Selected upstream opening",false))+
       field("CCTV to opening ID",txt("toOpeningId","Selected downstream opening",false))+'</div>','Attach Evidence Record');
     const reviews=p.evidenceReviews.filter(review=>review.sectorId===E.activeSector(p));
     const reviewLog=reviews.length?'<ul>'+reviews.map(review=>'<li>'+safe(review.action)+' · '+safe(review.reviewerId)+
-      ' · '+safe(review.reviewRef)+'</li>').join("")+'</ul>':"";
+      ' (declared) · '+safe(review.reviewRef)+'</li>').join("")+'</ul>':"";
     const quick=sourceOptions.length?dataForm("review",'<div class="form-grid">'+
       field("Evidence source",select("evidenceSourceId",sourceOptions))+
       field("Action",select("action",[["REVIEW","Record documented technical review"],["REVOKE","Revoke evidence"]]))+
-      field("Reviewer ID",txt("reviewerId","Different from source originator"))+
+      field("Declared reviewer ID",txt("reviewerId","Different from source originator"))+
       field("Review or revocation reference",txt("reviewRef","Supporting record ID"))+'</div>','Record Evidence Decision'):"";
+    const disagreements=r.traceEvidence.retainedObservations.filter(point=>point.reasons.length);
+    const reconciliation=disagreements.length?'<div class="caution"><strong>Trace reconciliation required</strong>'+
+      '<p>These observations are retained. The predicted chord and its tolerance serve only to flag disagreements.</p><ul>'+
+      disagreements.map(point=>'<li>'+safe(point.observationId)+' · '+[point.x,point.y,point.z].map(v=>n(v,3)).join(', ')+
+        ' m · '+safe(point.reasons.map(reason=>reason.replaceAll("_"," ").toLowerCase()).join(', '))+'</li>').join("")+'</ul></div>':"";
     return '<div class="block"><div class="step">02 · TARGETED FIELD VERIFICATION</div><h2>Inspect the sector between '+safe(p.pair[0]||"?")+' and '+safe(p.pair[1]||"?")+'</h2>'+
       '<p class="muted">Survey all visible connections in both manholes. Every measured geometric point must be XYZ, with capture method and uncertainty. Record roles and material only if actually observed.</p>'+
       '<h3>Every opening — no exceptions</h3>'+openingForm+'<div class="opening-list">'+list+'</div>'+
       '<h3>Survey actual point XYZ</h3>'+pointForm+
-      '<h3>Connection and trace evidence</h3>'+ev+
-      '<p class="caution">Collect trace XYZ before documenting its review. The review links a named reviewer and supporting record to the submitted data. The application does not authenticate the reviewer or certify the alignment.</p>'+
+      '<h3>Connection and trace evidence</h3>'+ev+reconciliation+
+      '<p class="caution">Collect trace XYZ before documenting its review. The review links a named reviewer and supporting record to the submitted data. Field source and reviewer identities are user-declared. Independent verification is unestablished.</p>'+
       '<h3>Evidence review and revocation</h3>'+quick+reviewLog+
       '<div class="next-footer"><button class="btn btn-primary" data-action="next-round">Recalculate and Save Verification Round</button><button class="btn secondary" data-tab="catalog">Open Complete 430-Field Checklist</button></div></div>';
   }
@@ -337,7 +342,7 @@
       '<button data-tab="rounds" class="'+(state.tab==="rounds"?"active":"")+'">4 · Rounds</button></div>'+
       (state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
       state.tab==="catalog"?catalogTab(p):state.tab==="rounds"?roundsTab(p,r):surveyTab(p,r))+
-      '<footer class="application-footer">SUBTERRA v2.2 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
+      '<footer class="application-footer">SUBTERRA v2.2.1 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
       '<aside class="tasks-wrapper">'+tasks(p,r)+'</aside></div>';
   }
   function render(){
