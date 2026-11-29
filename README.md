@@ -1,4 +1,4 @@
-# SUBTERRA v2.3 — Coordinate integrity development baseline
+# SUBTERRA v2.4 — Deterministic network candidate development baseline
 
 SUBTERRA is a browser-local, deterministic survey workspace for provisional gravity sewer sectors. Start with Total Station XYZ for visible covers, then record typed evidence, manual detail XYZ and attributable review records. The technical director has withheld operational baseline approval. See the [pinned TASK 00 audit](docs/TASK_00_BASELINE_AUDIT.md) and [development status](docs/DEVELOPMENT_STATUS.md).
 
@@ -14,6 +14,14 @@ Serve the repository root with a static HTTP server, for example `python3 -m htt
 6. Recalculate and save a versioned round, or record your reason for accepting the current assessment. Acceptance retains the warning and conflict lists and the exact assessment identity. It does not certify the survey.
 
 Observation source classes are `FIELD_OBSERVED`, `HISTORICAL_RECORD`, `SIMULATED`, and `UNKNOWN_SOURCE`. Acquisition method, calculation status and verification status are separate. A project containing simulated inputs is visibly identified through assessment and export, and cannot earn field review credit. Coverage points describe the rubric. They do not quantify accuracy or probability.
+
+## Network candidates
+
+After signing off the compatible visible cover inventory, open **Assess Network Candidates**. The engine lists nominal directed alternatives regardless of the active inspection sector. Register visible openings to add physical-port alternatives. Use **Reassess and Save Network** to freeze the assessment and its change record. Select one candidate to inspect its dashed connector and evidence, or open its sector to add observations. Incomplete candidate or hypothesis searches report the limits that were reached.
+
+Use **Scan All Cover Pairs** to visit every compatible cover pair when the pair and candidate counts fit within the existing limits. This produces two cover-level hypotheses per pair and omits physical-port matching. The view reports visited, total and unassessed pairs. **Return to Port Candidate Scan** restores the normal network search.
+
+The direct gravity-span solver permits unmatched ports and disconnected hypotheses. It reports local eligibility separately from participation in completed exact matches. Reviewed endpoint connectivity is shared by both directed views with the original inspection order preserved. Hydraulic direction remains unresolved until separately documented by a dated flow observation. [TASK 01 mathematical report](docs/TASK_01_MATHEMATICAL_RECONSTRUCTION.md)
 
 ## NCSF retrospective demo
 
@@ -35,12 +43,14 @@ Historical Pipe 56 comparison is available for the original unedited final secto
 ```bash
 node --check v2-integrity.js
 node --check v2-survey.js
+node --check v2-network.js
 node --check v2-engine.js
 node --check v2-app.js
 node tests/test-v2.js
 node tests/test-ncsf-ui.js
 node tests/test-task-00a.js
 node tests/test-task-00b.js
+node tests/test-task-01.js
 ```
 
 CI uses Node.js 22. See the [master execution plan](docs/MASTER_EXECUTION_PLAN.md), [engineering decisions](docs/ENGINEERING_DECISIONS.md), and [defect register](docs/DEFECT_REGISTER.md).

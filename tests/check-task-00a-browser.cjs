@@ -1,4 +1,4 @@
-/* Real-browser regression for the TASK 00A and TASK 00B workflows. */
+/* Real-browser regression for TASK 00A, TASK 00B and TASK 01. */
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const http=require('node:http');
@@ -32,6 +32,20 @@ async function run(){
   await demo.goto(base+'?demo=ncsf&v=2.1');
   await demo.locator('.sim-banner').waitFor();
   assert.equal((await assess(demo)).simulationFlag,true);
+  const beforeCoverScan=await stored(demo);
+  await button(demo,'5 · Network').click();
+  await demo.getByText(/256 of 3,741 compatible asset pairs/).waitFor();
+  await demo.getByText(/3,485 unvisited pairs remain unassessed/).waitFor();
+  await button(demo,'Scan All Cover Pairs').click();
+  await demo.getByText('7,482 directed candidates',{exact:true}).waitFor();
+  await demo.getByText(/3,741 of 3,741 compatible asset pairs/).waitFor();
+  await demo.getByText(/cover-only scan · physical-port matching omitted/).waitFor();
+  assert.deepEqual(await stored(demo),beforeCoverScan);
+  assert.ok(!requests.some(url=>/HOLDOUT|GIS_Pipes|validation-reference/.test(url)));
+  console.log('PASS AT-01-33 browser — explicit complete scan visits 3,741 pairs, emits 7,482 candidates, and makes no historical pipe request');
+  await button(demo,'Return to Port Candidate Scan').click();
+  await demo.getByText(/256 of 3,741 compatible asset pairs/).waitFor();
+  await button(demo,'1 · Total Station').click();
   for(const [stage,score] of [[1,49],[2,66],[3,66]]){
    await demo.getByRole('button',{name:/Run Next Simulated Survey Round/}).click();
    await demo.waitForFunction(([key,stage])=>JSON.parse(localStorage.getItem(key))?.demo.stage===stage,[key,stage]);
@@ -140,6 +154,70 @@ async function run(){
   assert.deepEqual(errors,[]);
   console.log('PASS real browser: linked trace, reconciliation, review and revocation, saved round, JSON download and import.');
   console.log('PASS AT-00B-19 — real browser preserves compatible capture and incompatible-frame warnings through export/import');
+  await button(page,'Start Another Project').click();
+  await fill('create',{name:'Synthetic network workflow',...frameFields});
+  await button(page,'Create Field Survey Project').click();
+  await declareCsv();
+  const networkCsv='id,x,y,z,sourceClass\nA,0,0,13,FIELD_OBSERVED\nB,3,4,12,FIELD_OBSERVED\nC,20,0,11,FIELD_OBSERVED';
+  await page.locator('#importStation').setInputFiles({name:'network.csv',mimeType:'text/csv',buffer:Buffer.from(networkCsv)});
+  await button(page,'Confirm All Visible Manholes Surveyed').click();
+  await button(page,'Assess Network Candidates').click();
+  await page.getByText('6 directed candidates',{exact:true}).waitFor();
+  assert.equal(await page.locator('.plan-svg polyline').count(),0);
+  const initialId=JSON.stringify(['ASSET_HYPOTHESIS','A','B']);
+  await fill('candidate',{candidateId:initialId});
+  await button(page,'Inspect Candidate').click();
+  await page.getByText('A → B',{exact:true}).waitFor();
+  await page.getByText(/Physical continuity is unverified/).waitFor();
+  assert.equal(await page.locator('.plan-svg polyline[stroke-dasharray]').count(),1);
+  await button(page,'Reassess and Save Network').click();
+  const first=(await stored(page)).networkAssessments[0];
+  assert.equal(first.result.search.candidateSearchComplete,true);
+  assert.equal(first.result.candidates.length,6);
+  await button(page,'Open This Sector for Field Verification').click();
+  for(const [manholeId,role] of [['A','OUTLET'],['B','INLET']]){
+   await fill('opening',{manholeId,id:'P',role,condition:'OPEN',sourceClass:'FIELD_OBSERVED'});
+   await button(page,'Register Visible Opening').click();
+   const scope=page.locator('.opening-group').filter({has:page.getByText(manholeId,{exact:true})});
+   await scope.getByRole('button',{name:'Mark All Visible Openings Recorded',exact:true}).click();
+  }
+  await fill('evidence',{type:'CCTV_CONTINUITY',ref:'TEST-CCTV',sourceClass:'FIELD_OBSERVED',originatorId:'TEST-AUTHOR',
+   fromOpeningId:'P',toOpeningId:'P',inspectionObservedAt:'2026-11-21T12:00:00Z'});
+  await button(page,'Attach Evidence Record').click();
+  const continuitySource=(await stored(page)).evidence.at(-1).id;
+  await fill('review',{evidenceSourceId:continuitySource,action:'REVIEW',reviewerId:'TEST-REVIEWER',reviewRef:'TEST-CCTV-REVIEW'});
+  await button(page,'Record Evidence Decision').click();
+  await button(page,'5 · Network').click();
+  const portCandidate=JSON.stringify(['PORT_HYPOTHESIS',JSON.stringify(['PORT','A','P']),JSON.stringify(['PORT','B','P'])]);
+  await fill('candidate',{candidateId:portCandidate});
+  await button(page,'Inspect Candidate').click();
+  await page.getByText('A / P → B / P',{exact:true}).waitFor();
+  await page.getByText(/hydraulic flow unresolved/).waitFor();
+  await page.getByText(/DOCUMENTED_ENDPOINT_CONTINUITY/).waitFor();
+  const reverseId=JSON.stringify(['PORT_HYPOTHESIS',JSON.stringify(['PORT','B','P']),JSON.stringify(['PORT','A','P'])]);
+  await fill('candidate',{candidateId:reverseId});
+  await button(page,'Inspect Candidate').click();
+  await page.getByText('B / P → A / P',{exact:true}).waitFor();
+  await page.getByText(/hydraulic flow unresolved/).waitFor();
+  await page.getByText(/DOCUMENTED_ENDPOINT_CONTINUITY/).waitFor();
+  await page.getByText('Original inspection records',{exact:true}).click();
+  await page.getByText(/TEST-CCTV · A \/ P → B \/ P · observed 2026-11-21T12:00:00Z/).waitFor();
+  console.log('PASS browser connectivity — both directed views share CCTV evidence and preserve inspection order with unresolved hydraulic flow');
+  await button(page,'Reassess and Save Network').click();
+  const after=(await stored(page)).networkAssessments;
+  assert.equal(after.length,2);
+  assert.deepEqual(after[0],first);
+  assert.ok(after[1].result.changes.some(change=>change.id===initialId&&change.change==='NOT_ENUMERATED'));
+  assert.ok(after[1].result.changes.some(change=>change.id===portCandidate&&change.change==='ADDED'));
+  const readyNetwork=page.waitForEvent('download');
+  await button(page,'Export JSON').click();
+  const netBody=await fs.readFile(await (await readyNetwork).path());
+  await page.locator('#importProject').setInputFiles({name:'network.json',mimeType:'application/json',buffer:netBody});
+  await page.getByText('SUBTERRA v2 project imported',{exact:true}).waitFor();
+  assert.deepEqual((await stored(page)).networkAssessments,after);
+  assert.deepEqual(errors,[]);
+  console.log('PASS AT-01-26 — browser network generation, ambiguity inspection, progressive reassessment and snapshot round-trip');
+
  }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));

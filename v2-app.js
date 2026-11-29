@@ -1,14 +1,14 @@
 /* SUBTERRA v2 browser survey workspace. */
 (() => {
   "use strict";
-  const E=window.SubterraV2,I=window.SubterraIntegrity,S=window.SubterraSurvey,STORE="subterra_v2_survey_first";
+  const E=window.SubterraV2,I=window.SubterraIntegrity,S=window.SubterraSurvey,N=window.SubterraNetwork,STORE="subterra_v2_survey_first";
   const NCSF={
     projectId:"NCSF-87-MH-PIPE56-SIM-V21",pair:["NCSF-MH-42","NCSF-MH-45"],stage:3,
     bundleHash:"eb5dbdccd7f5ed6947c8b38f9ed8832e6d3df8b21622ad9b817b78e4596470fc",
     holdoutHash:"0b126d0b6c6e9c024e4ced7f7ae24c9d1391995a7acfaf17228450f4fcf306ab"
   };
   const el=document.getElementById("app");
-  const state={p:null,catalog:[],tab:"survey",filter:"",section:"ALL",lastError:null,mapScope:"sector",demoBundle:null,historicalComparison:null};
+  const state={p:null,catalog:[],tab:"survey",filter:"",section:"ALL",lastError:null,mapScope:"sector",demoBundle:null,historicalComparison:null,network:null,candidateId:null,networkLimits:{}};
   const safe=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const n=(v,d=2)=>Number.isFinite(v)?Number(v).toFixed(d):"—";
   const color=score=>{
@@ -23,16 +23,22 @@
   const select=(name,opts,extra="")=>'<select name="'+name+'" '+extra+'>'+opts.map(([v,l])=>'<option value="'+safe(v)+'">'+safe(l)+'</option>').join("")+'</select>';
   const sourceField=()=>field("Evidence source class",select("sourceClass",[["","Choose classification"],...I.SOURCE_CLASSES.map(c=>[c,c.replaceAll("_"," ")])],"required"));
   const demoStage=p=>Number.isInteger(p.demo?.stage)&&p.demo.stage>=0&&p.demo.stage<=3?p.demo.stage:null;
+  const PROJECT_FILE_LIMIT=64*1024*1024;
   const stored=()=>{try{const v=localStorage.getItem(STORE);return v?JSON.parse(v):null;}catch{return null;}};
-  const persist=()=>{try{if(state.p)localStorage.setItem(STORE,JSON.stringify(state.p));}catch{notify("Browser storage is unavailable; export JSON frequently");}};
+  const persist=()=>{try{if(state.p)localStorage.setItem(STORE,JSON.stringify(state.p));return true;}catch{return false;}};
   function notify(message){
     state.lastError=String(message||"");const p=document.getElementById("notification");
     if(p){p.textContent=state.lastError;p.hidden=false;}
   }
   function update(p,message){
+    if(state.p?.id!==p.id){state.networkLimits={};state.candidateId=null;}
     state.p=p;
+    state.network=null;
     state.historicalComparison=null;
-    persist();render();if(message)notify(message);
+    const persisted=persist();
+    render();
+    if(!persisted)notify("Browser storage could not retain this update. Export the project before leaving this session.");
+    else if(message)notify(message);
   }
   const allVisible=p=>p?.manholes?.length||0;
   function sections(){
@@ -175,16 +181,17 @@
       '<div class="demo-cta"><div class="demo-label">READY COMPETITION PROJECT · SIMULATED</div><h2>NC State Fairgrounds · 87 manholes · Pipe 56</h2><p>Four preserved synthetic survey rounds with a live evaluation under the current rubric. Historical manhole records anchor a <strong>fictional</strong> Total Station survey. All pen, CCTV and sonde measurements are generated; no field visit occurred.</p><button type="button" class="btn btn-primary" data-action="load-ncsf-demo">Open NCSF Project & Start Simulation</button></div>'+
       '<div class="start-foot">Old application data are not imported. This is a new survey-first product. No AI is used for geometry or scoring.</div></section>';
   }
-  function mapSvg(p,r){
+  function mapSvg(p,r,candidate=null,networkMode=false){
     const all=p.manholes.filter(m=>m.cover.normalized).map(m=>({id:m.id,...m.cover.normalized}));
     if(!all.length)return '<div class="map-empty">Survey visible manholes with Total Station XYZ to see the plan.</div>';
-    const focus=p.demo?.synthetic===true&&state.mapScope!=="site"&&r.route&&p.pair?.length===2;
+    const route=networkMode?(candidate?{geometry:candidate.geometry.vertices,lengthM:candidate.features.planLength.value,bearingDeg:candidate.features.bearing.value}:null):r.route;
+    const focus=p.demo?.synthetic===true&&state.mapScope!=="site"&&route&&p.pair?.length===2;
     const a=all.find(m=>m.id===p.pair?.[0]),b=all.find(m=>m.id===p.pair?.[1]);
     const mid=focus&&a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null;
     const radius=focus&&a&&b?Math.max(145,Math.hypot(b.x-a.x,b.y-a.y)*1.4):Infinity;
     const shown=mid?all.filter(m=>p.pair.includes(m.id)||Math.hypot(m.x-mid.x,m.y-mid.y)<radius):all;
     const xs=shown.map(m=>m.x),ys=shown.map(m=>m.y);
-    if(r.route)for(const q of r.route.geometry){xs.push(q.x);ys.push(q.y);}
+    if(route)for(const q of route.geometry){xs.push(q.x);ys.push(q.y);}
     const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
     const sx=Math.max(maxX-minX,18),sy=Math.max(maxY-minY,18);
     const scale=Math.min(750/sx,300/sy);
@@ -192,14 +199,16 @@
     const mx=minX/2+maxX/2,my=minY/2+maxY/2;
     const xy=q=>[(450+(q.x-mx)*scale),(210-(q.y-my)*scale)];
     const grid='<path d="M0 105H900 M0 210H900 M0 315H900 M225 0V420 M450 0V420 M675 0V420" fill="none" stroke="#e5edf2" stroke-width="1"/>';
-    const line=r.route&&r.route.geometry.length>1?
-      '<polyline points="'+r.route.geometry.map(q=>xy(q).map(v=>v.toFixed(1)).join(",")).join(" ")+'" fill="none" stroke="'+color(r.score)+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" '+(r.route.hiddenAlignmentUnquantified?'stroke-dasharray="10 7"':'')+'/>' : "";
+    const line=route&&route.geometry.length>1?
+      '<polyline points="'+route.geometry.map(q=>xy(q).map(v=>v.toFixed(1)).join(",")).join(" ")+'" fill="none" stroke="'+(networkMode?'#456578':color(r.score))+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" '+(networkMode||r.route.hiddenAlignmentUnquantified?'stroke-dasharray="10 7"':'')+'/>' : "";
     const markers=shown.map(m=>{
       const c=xy(m),selected=p.pair?.includes(m.id);
       return '<g><circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(selected?9:4)+'" fill="'+(selected?'#fff':'#aec6d2')+'" stroke="#173d59" stroke-width="'+(selected?3:1)+'"/>'+
       (selected?'<text x="'+(c[0]+14)+'" y="'+(c[1]-12)+'" fill="#183d57" font-size="15" font-weight="700">'+safe(m.id)+'</text>':'')+'</g>';
     }).join("");
-    const stamp=r.route?'<text x="18" y="392" font-size="12" fill="#667b89">'+safe(r.status.replaceAll("_"," "))+' · '+n(r.route.lengthM,2)+' m plan · Bearing '+n(r.route.bearingDeg,1)+(r.route.bearingDeg==null?'':'°')+' · Buried endpoint Z '+(r.route.geometry.some(v=>v.z===null)?"UNKNOWN":"Invert observations")+'</text>':
+    const stamp=networkMode?'<text x="18" y="392" font-size="12" fill="#667b89">'+
+      (candidate?'Nominal connector · '+n(route.lengthM,2)+' m plan · Hidden alignment and depth unknown':'Select a candidate to inspect its nominal connector')+'</text>':
+      route?'<text x="18" y="392" font-size="12" fill="#667b89">'+safe(r.status.replaceAll("_"," "))+' · '+n(route.lengthM,2)+' m plan · Bearing '+n(route.bearingDeg,1)+(route.bearingDeg==null?'':'°')+' · Buried endpoint Z '+(route.geometry.some(v=>v.z===null)?"UNKNOWN":"Invert observations")+'</text>':
       '<text x="18" y="392" font-size="13" fill="#687e91">Add at least two manholes and select a pair</text>';
     return '<svg class="plan-svg" viewBox="0 0 900 420" role="img" aria-label="Surveyed manholes and one active hypothetical confidence-colored route"><rect width="900" height="420" fill="#f7fafb"/>'+grid+line+markers+stamp+'</svg>';
   }
@@ -245,7 +254,8 @@
       '<h3>Initial sector hypothesis</h3><p class="muted">Select at least two manholes. The line is provisional and starts with low verification coverage. Its buried Z and alignment are unknown until field evidence is added.</p>'+pairForm+
       '<div class="step-note">'+(ready?(complete?'Total Station visible-manhole inventory confirmed. Select one sector and proceed.':'Before a provisional route can be generated, explicitly confirm ALL visible manholes have been surveyed.'):'At least two total-station manholes required before route reconstruction.')+'</div>'+
       (ready&&!complete?'<button class="btn btn-primary" data-action="surface-complete">Confirm All Visible Manholes Surveyed</button>':'')+
-      (r.route?'<button class="btn btn-primary" data-tab="verify">Continue to Field Checklist →</button>':'')+'</div>';
+      (complete?'<button class="btn btn-primary" data-tab="network">Assess Network Candidates</button>':'')+
+      (r.route?'<button class="btn secondary" data-tab="verify">Continue to Field Checklist →</button>':'')+'</div>';
   }
   const mhOptions=p=>p.manholes.map(m=>[m.id,m.id]);
   function verifyTab(p,r){
@@ -253,6 +263,7 @@
     const openingForm=dataForm("opening",'<div class="form-grid">'+field("Manhole",mhSelect)+field("Opening ID",txt("id","OUT-01"))+
       field("Observed role",select("role",[["UNKNOWN","Unknown"],["OUTLET","Outlet"],["INLET","Inlet"],["LATERAL","Lateral"],["BRANCH","Branch"],["DROP","Drop"],["CAPPED","Capped"]]))+
       field("Condition",select("condition",[["UNKNOWN","Unknown"],["OPEN","Open"],["CAPPED","Capped"],["BLOCKED","Blocked"]]))+
+      field("Declared flow regime",select("flowRegime",[["UNKNOWN","Unknown"],["GRAVITY","Gravity"],["NON_GRAVITY","Non-gravity"]]))+
       field("Diameter (mm)",number("diameterMm","If known",false))+field("Material",txt("material","If observed",false))+sourceField()+field("Source reference",txt("evidenceRef","Field record ID",false))+'</div>','Register Visible Opening');
     const list=p.manholes.map(m=>'<div class="opening-group"><div class="opening-group-head"><strong>'+safe(m.id)+'</strong><small>'+m.openings.length+' documented openings</small></div>'+
       '<div class="opening-pills">'+(m.openings.map(o=>'<span>'+safe(o.id)+' · '+safe(o.role)+'</span>').join("")||'<small>No openings captured</small>')+'</div>'+
@@ -261,7 +272,7 @@
     const sourceOptions=p.evidence.filter(source=>source.sectorId===E.activeSector(p)).map(source=>[source.id,source.type+" · "+source.ref]);
     const pointForm=dataForm("point",'<div class="form-grid">'+
       field("Point type",select("kind",[
-        ["OPENING_CENTER","Pipe opening center XYZ"],["PIPE_INVERT","Pipe invert XYZ"],["PIPE_CROWN","Pipe crown XYZ"],["GROUND_SURFACE_POINT","Ground surface XYZ"],["CHAMBER_CENTER","Chamber center XYZ"],["CHANNEL_POINT","Channel XYZ"],["BENCH_POINT","Bench XYZ"],["STEP_POINT","Step / ladder XYZ"],["PIPE_TRACE_POINT","Intermediate pipe trace XYZ"],["OTHER_POINT","Other visible feature XYZ"]]))+
+        ["OPENING_CENTER","Pipe opening center XYZ"],["PIPE_INVERT","Pipe invert XYZ"],["PIPE_CROWN","Pipe crown XYZ"],["PIPE_AXIS_POINT","Outward pipe-axis reference XYZ"],["GROUND_SURFACE_POINT","Ground surface XYZ"],["CHAMBER_CENTER","Chamber center XYZ"],["CHANNEL_POINT","Channel XYZ"],["BENCH_POINT","Bench XYZ"],["STEP_POINT","Step / ladder XYZ"],["PIPE_TRACE_POINT","Intermediate pipe trace XYZ"],["OTHER_POINT","Other visible feature XYZ"]]))+
       field("Manhole",select("manholeId",mhOptions(p)))+
       field("Associated opening",select("openingRef",[["","Not applicable / choose if opening point"],...openingRefs]))+
       field("Measurement method",select("method",[["TOTAL_STATION","Total Station"],["SURVEY_PEN_SIMULATED","Simulated Pen Click (DEMO)"],["PEN_CALIBRATED","Calibrated Pen"],["LASER_SCAN","Laser Scan"],["SONDE","Sonde / trace"],["EM","EM trace"],["CCTV","CCTV trace"],["GPR","GPR trace"],["DIRECT_EXPOSURE","Direct exposure"],["OTHER","Other"]]))+
@@ -271,12 +282,20 @@
       field("Trace sequence",number("sequence","Sequence or chainage",false,"1"))+
       field("Trace chainage (m)",number("chainageM","Optional if sequence supplied",false))+'</div>' ,'Record XYZ Observation');
     const ev=dataForm("evidence",'<div class="form-grid">'+
-      field("Evidence type",select("type",[["CCTV_CONTINUITY","Endpoint-to-endpoint CCTV"],["DIRECT_EXPOSURE","Local point exposure"],["SONDE_TRACE","Sonde trace"],["CCTV_TRACE","Georeferenced CCTV trace"],["EM_TRACE","EM trace"],["GPR_TRACE","GPR trace"],["SPATIAL_CONSTRAINTS","Spatial constraints"],["TECHNICAL_QA","Technical QA"],["AS_BUILT_LATER_ROUND","Historical as-built"]]))+
+      field("Evidence type",select("type",[["CCTV_CONTINUITY","Endpoint-to-endpoint CCTV"],["OBSERVED_HYDRAULIC_FLOW","Observed hydraulic flow"],["PERMANENT_PORT_SEAL","Permanent port seal"],["DIRECT_SPAN_CONTRADICTION","Contradictory direct-span evidence"],["DIRECT_EXPOSURE","Local point exposure"],["SONDE_TRACE","Sonde trace"],["CCTV_TRACE","Georeferenced CCTV trace"],["EM_TRACE","EM trace"],["GPR_TRACE","GPR trace"],["SPATIAL_CONSTRAINTS","Spatial constraints"],["TECHNICAL_QA","Technical QA"],["AS_BUILT_LATER_ROUND","Historical as-built"]]))+
       field("Document / evidence ID",txt("ref","Attributable record"))+sourceField()+
       field("Source originator ID",txt("originatorId","Required for technical review",false))+
       field("Predicted chord half-width (m)",number("halfWidthM","Optional comparison tolerance",false))+
-      field("CCTV from opening ID",txt("fromOpeningId","Selected upstream opening",false))+
-      field("CCTV to opening ID",txt("toOpeningId","Selected downstream opening",false))+'</div>','Attach Evidence Record');
+      field("First inspection opening ID",txt("fromOpeningId","Opening on first asset in inspection order",false))+
+      field("Second inspection opening ID",txt("toOpeningId","Opening on second asset in inspection order",false))+
+      field("Inspection observed at UTC",txt("inspectionObservedAt","ISO UTC time, if known",false))+
+      field("Observed flow origin",select("flowFrom",[["","Unspecified"],["FIRST_PORT","First opening"],["SECOND_PORT","Second opening"]]))+
+      field("Flow observation method",select("flowMethod",[["","Select for observed hydraulic flow"],...N.FLOW_METHODS.map(method=>[method,human(method)])]))+
+      field("Hydraulic flow observed at UTC",txt("flowObservedAt","ISO UTC time for observed hydraulic flow",false))+
+      field("Documented scope",select("directSpan",[["","Continuity only or other evidence"],["yes","Single direct span without intermediate junction"]]))+
+      field("Permanently sealed opening",select("portRef",[["","Select for permanent seal only"],...openingRefs]))+
+      field("Spatial document finding",select("spatialConflict",[["","No conflict asserted"],["yes","Conflict recorded in supporting document"]]))+
+      '</div>','Attach Evidence Record');
     const reviews=p.evidenceReviews.filter(review=>review.sectorId===E.activeSector(p));
     const reviewLog=reviews.length?'<ul>'+reviews.map(review=>'<li>'+safe(review.action)+' · '+safe(review.reviewerId)+
       ' (declared) · '+safe(review.reviewRef)+'</li>').join("")+'</ul>':"";
@@ -373,7 +392,74 @@
       '<button class="btn secondary" data-action="accept">Accept current confidence & stop</button>'+
       '<div class="footnote">User acceptance is not verification of concealed pipe position.</div></section>';
   }
+  const human=value=>String(value??"unknown").replaceAll("_"," ").toLowerCase();
+  const reportNetwork=p=>state.network??(state.network=E.assessNetwork(p,state.networkLimits));
+  function networkTab(p,result,candidate){
+    const portLabels=new Map(result.ports.map(port=>[port.id,port.assetId+" / "+port.openingId]));
+    const endpoint=end=>end.portId?portLabels.get(end.portId):end.assetId;
+    const options=[["","Choose a candidate"],...result.candidates.map(c=>[c.id,endpoint(c.from)+" → "+endpoint(c.to)+" · "+human(c.status)])];
+    const supported=result.candidates.filter(c=>c.status==="DOCUMENTARILY_SUPPORTED").length;
+    const unresolved=result.candidates.filter(c=>c.status==="UNRESOLVED").length;
+    const excluded=result.candidates.filter(c=>c.status==="DIRECT_MODEL_EXCLUDED").length;
+    const conflicted=result.candidates.filter(c=>c.status==="DOCUMENTARY_CONFLICT").length;
+    const search=result.search,coverOnly=search.limits.mode==="COVER_PAIRS_ONLY";
+    const count=value=>Number(value).toLocaleString("en-US");
+    const scanControls=(result.calculationStatus==="AWAITING_SURVEY"?"":'<button type="button" class="btn btn-primary" data-action="full-cover-scan">Scan All Cover Pairs</button>')+
+      (coverOnly?'<button type="button" class="btn secondary" data-action="port-candidate-scan">Return to Port Candidate Scan</button>':"");
+    const control=dataForm("network",'<div class="form-grid">'+
+      field("Asset pair budget",number("assetPairs","",true,"1",search.limits.assetPairs))+
+      field("Directed candidate budget",number("candidates","",true,"1",search.limits.candidates))+
+      field("Physical edges for exact search",number("physicalEdges","",true,"1",search.limits.physicalEdges))+
+      field("Matching search node budget",number("searchNodes","",true,"1",search.limits.searchNodes))+
+      '</div>',"Reassess and Save Network");
+    const selectCandidate=dataForm("candidate",field("Candidate for inspection",select("candidateId",options)),"Inspect Candidate");
+    const edge=candidate?.edgeId?result.physicalEdges.find(e=>e.id===candidate.edgeId):null;
+    const incident=edge?new Set(result.unresolvedPorts.filter(port=>edge.portIds.includes(port.id))
+      .flatMap(port=>port.locallyEligibleEdgeIds).filter(id=>id!==edge.id)).size:null;
+    const inspections=edge?[...new Map([...edge.connectivity.documents,...(edge.connectivity.conflictDocuments??[]),...edge.hydraulicFlow.documents]
+      .filter(doc=>doc.inspection).map(doc=>[doc.id,doc])).values()]:[];
+    const inspectionDetails=inspections.length?'<details><summary>Original inspection records</summary><ul>'+
+      inspections.map(doc=>'<li>'+safe(doc.ref)+' · '+safe(doc.inspection.portIds.map(id=>portLabels.get(id)).join(" → "))+
+        ' · observed '+safe(doc.inspection.observedAt??doc.observedAt??"time unknown")+
+        ' · recorded '+safe(doc.inspection.recordedAt??"time unknown")+'</li>').join("")+'</ul></details>':"";
+    const details=candidate?'<h3>'+safe(endpoint(candidate.from))+' → '+safe(endpoint(candidate.to))+'</h3>'+
+      (incident===null?'':'<p>'+incident+' other locally eligible edges share a physical port with this candidate.</p>')+
+      (edge?'<p>Local eligibility '+(edge.feasibility.locallyEligible?'eligible':'excluded')+' · modeled feasibility '+
+        safe(human(edge.feasibility.status))+' · hydraulic flow '+safe(human(edge.hydraulicFlow.status))+'</p>'+
+        '<p>Global participation '+(edge.feasibility.feasibleMatchingCount==null?'unresolved':count(edge.feasibility.feasibleMatchingCount)+' of '+count(search.hypothesisCount)+' exact matchings')+'</p>':'')+inspectionDetails+
+      '<p>Physical continuity is unverified. Intermediate alignment, junction coordinates and depth are unknown.</p><ul>'+
+      candidate.reasons.map(reason=>'<li>'+safe(human(reason))+'</li>').join("")+'</ul>'+
+      '<div class="table-scroll"><table><thead><tr><th>Feature</th><th>Value</th><th>Evidence and assumptions</th></tr></thead><tbody>'+
+      Object.entries(candidate.features).map(([name,feature])=>'<tr><td>'+safe(name.replace(/([A-Z])/g," $1"))+'</td><td>'+
+       (feature.value==null?"Unknown":safe(typeof feature.value==="object"?JSON.stringify(feature.value):feature.value))+' '+safe(feature.units)+
+       '</td><td>'+safe(human(feature.conflictStatus))+
+       '<small>'+safe([...feature.observationIds,...feature.evidenceRefs,...feature.assumptions].join(" · "))+'</small></td></tr>').join("")+
+      '</tbody></table></div>'+(candidate.features.trace.conflictStatus==="UNRESOLVED_CONFLICT"?'<p class="caution">Trace reconciliation required. Measurements remain separate from the connector.</p>':'')+
+      '<button type="button" class="btn secondary" data-action="inspect-network-sector">Open This Sector for Field Verification</button>':"";
+    const archived=p.networkAssessments??[];
+    const history=archived.length?'<h3>Frozen network assessments</h3><ul>'+archived.map(snapshot=>'<li>'+safe(snapshot.id)+' · '+
+      snapshot.result.candidates.length+' candidates · '+safe(human(snapshot.result.search.status))+' · '+snapshot.result.changes.length+' candidate changes'+
+      (E.networkSnapshotStatus(snapshot)==="ARCHIVED_VERSION"?' · archived v1 result':'')+'</li>').join("")+'</ul>':"";
+    return '<div class="block"><div class="step">NETWORK RECONSTRUCTION</div><h2>Connection hypotheses</h2>'+
+      '<p>Candidate connectors are provisional. Multiple plausible or incomparable alternatives remain unresolved.</p>'+
+      '<p><strong>'+count(result.candidates.length)+' directed candidates</strong> across '+count(search.visitedAssetPairs)+' of '+count(result.assetPairCount)+
+      ' compatible asset pairs. Inventory universe '+count(result.inventoryPairCount)+' pairs.</p>'+
+      (search.unassessedAssetPairs?'<p>'+count(search.unassessedAssetPairs)+' unvisited pairs remain unassessed. Scan order follows canonical identifiers.</p>':'')+
+      (search.partiallyAssessedAssetPairs?'<p>'+count(search.partiallyAssessedAssetPairs)+' visited pair is only partially assessed.</p>':'')+
+      '<p>'+count(supported)+' documentarily supported · '+count(unresolved)+' unresolved · '+count(excluded)+' outside the direct model · '+
+      count(conflicted)+' directed documentary conflicts · '+count(result.conflicts.length)+' constraint conflicts.</p>'+
+      '<p>Candidate search '+(search.candidateSearchComplete?"complete":"incomplete")+' · '+
+      (coverOnly?'cover-only scan · physical-port matching omitted':'physical-port hypotheses '+safe(human(search.status))+
+       (search.hypothesisCount==null?"":' · '+count(search.hypothesisCount)+' feasible')+' · '+count(search.evaluatedHypotheses)+' evaluated.')+'</p>'+
+      scanControls+
+      (search.reasons.length?'<ul>'+search.reasons.map(reason=>'<li>'+safe(human(reason))+'</li>').join("")+'</ul>':"")+
+      (result.conflicts.length?'<ul>'+result.conflicts.map(c=>'<li>'+safe(human(c.code))+'</li>').join("")+'</ul>':"")+
+      control+(result.candidates.length?selectCandidate:"")+details+history+'</div>';
+  }
   function main(p,r){
+    const networkMode=state.tab==="network",network=networkMode?reportNetwork(p):null;
+    const candidate=network?.candidates.find(c=>c.id===state.candidateId)??null;
+    const mapProject=candidate?{...p,pair:[candidate.from.assetId,candidate.to.assetId]}:p;
     const status=r.score===null?"Awaiting ≥ 2 surveyed manholes":
       r.route?.hiddenAlignmentUnquantified?"Hidden alignment unresolved — hypothesis":"Trace evidence recorded — check provenance";
     const sim=p.simulationFlag;
@@ -390,19 +476,23 @@
       '<button class="btn secondary" data-action="export">Export JSON</button>'+
       '<label class="file-control">Import v2 JSON<input type="file" id="importProject" accept=".json,application/json"/></label></div></header>'+
       simBanner+
-      '<div class="workspace"><div class="confidence-wrapper">'+dashboard(p,r)+'</div>'+
-      '<main class="workspace-main"><div class="map-panel"><div class="map-title"><strong>RECONSTRUCTED ROUTE</strong>'+
-      '<span>'+safe(status)+'</span>'+mapToggle+'</div>'+mapSvg(p,r)+
-      '<div class="map-legend"><span><i style="background:'+color(r.score)+'"></i>One active route · score '+
-      (r.score===null?"—":n(r.score,1))+'</span><span>'+safe(r.status.replaceAll("_"," "))+'</span></div></div>'+
+      '<div class="workspace"><div class="confidence-wrapper">'+(networkMode?
+        '<aside class="confidence-col"><div class="panel-head">NETWORK INVENTORY</div><p>'+network.assets.length+
+        ' surveyed assets · '+network.ports.length+' recorded ports</p><p class="technical-note">Initial candidates remain provisional until supported by attributable evidence.</p></aside>':
+        dashboard(p,r))+'</div>'+
+      '<main class="workspace-main"><div class="map-panel"><div class="map-title"><strong>'+(networkMode?'NETWORK CANDIDATE':'RECONSTRUCTED ROUTE')+'</strong>'+
+      '<span>'+safe(networkMode?"Provisional inspection":status)+'</span>'+mapToggle+'</div>'+mapSvg(mapProject,r,candidate,networkMode)+
+      (networkMode?'':'<div class="map-legend"><span><i style="background:'+color(r.score)+'"></i>One active route · score '+
+      (r.score===null?"—":n(r.score,1))+'</span><span>'+safe(r.status.replaceAll("_"," "))+'</span></div>')+'</div>'+
       '<div class="tabs"><button data-tab="survey" class="'+(state.tab==="survey"?"active":"")+'">1 · Total Station</button>'+
       '<button data-tab="verify" class="'+(state.tab==="verify"?"active":"")+'">2 · Field Verification</button>'+
       '<button data-tab="catalog" class="'+(state.tab==="catalog"?"active":"")+'">3 · 430-Field Checklist</button>'+
-      '<button data-tab="rounds" class="'+(state.tab==="rounds"?"active":"")+'">4 · Rounds</button></div>'+
-      (state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
+      '<button data-tab="rounds" class="'+(state.tab==="rounds"?"active":"")+'">4 · Rounds</button>'+
+      '<button data-tab="network" class="'+(networkMode?"active":"")+'">5 · Network</button></div>'+
+      (networkMode?networkTab(p,network,candidate):state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
       state.tab==="catalog"?catalogTab(p):state.tab==="rounds"?roundsTab(p,r):surveyTab(p,r))+
-      '<footer class="application-footer">SUBTERRA v2.3 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
-      '<aside class="tasks-wrapper">'+tasks(p,r)+'</aside></div>';
+      '<footer class="application-footer">SUBTERRA v2.4.1 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
+      '<aside class="tasks-wrapper">'+(networkMode?'':tasks(p,r))+'</aside></div>';
   }
   function render(){
     if(!state.p){el.innerHTML=projectView()+'<div class="notification" id="notification" hidden></div>';return;}
@@ -433,7 +523,20 @@
       if(raw.openingRef){const [m,o]=JSON.parse(raw.openingRef);raw.manholeId=m;raw.openingId=o;}
       update(E.addPoint(p,raw),"XYZ measurement recorded with method and precision.");return;
     }
-    if(name==="evidence"){update(E.evidence(p,data),"Evidence source registered and awaiting documented review.");return;}
+    if(name==="evidence"){
+      const [assetId,openingId]=data.portRef?JSON.parse(data.portRef):[];
+      update(E.evidence(p,{...data,directSpan:data.directSpan==="yes",spatialConflict:data.spatialConflict==="yes",port:{assetId,openingId}}),
+        "Evidence source registered and awaiting documented review.");return;
+    }
+    if(name==="network"){
+      const applied=N.limits({...parseNums(data,Object.keys(N.LIMITS)),mode:reportNetwork(p).search.limits.mode});
+      const next=E.saveNetworkAssessment(p,applied);
+      if(new Blob([JSON.stringify(next)]).size>PROJECT_FILE_LIMIT)
+       throw Error("This snapshot would exceed the project export/import limit. Reduce network search limits before freezing.");
+      state.networkLimits=applied;
+      update(next,"Network assessment frozen with its search limits and change record.");return;
+    }
+    if(name==="candidate"){state.candidateId=data.candidateId||null;render();return;}
     if(name==="review"){update(E.reviewEvidence(p,data),"Evidence decision recorded.");return;}
     if(name==="filter"){state.filter=String(data.query||"");state.section=String(data.section||"ALL");render();return;}
     if(name==="catalog"){update(E.field(p,data.scope,data.fieldId,data.value,data),"Checklist observation recorded.");return;}
@@ -459,6 +562,21 @@
       }
       if(action==="historic-compare"){void compareHistoricalPipe56().catch(err=>notify(err.message||String(err)));return;}
       if(action==="map-scope"){state.mapScope=state.mapScope==="sector"?"site":"sector";render();return;}
+      if(action==="full-cover-scan"){
+        const applied=N.completeCoverScanOptions(reportNetwork(p).assetPairCount);
+        state.network=E.assessNetwork(p,applied);
+        state.networkLimits=applied;state.candidateId=null;render();
+        notify("Complete cover-pair scan prepared for inspection.");return;
+      }
+      if(action==="port-candidate-scan"){
+        state.networkLimits={};state.network=null;state.candidateId=null;render();return;
+      }
+      if(action==="inspect-network-sector"){
+        const candidate=reportNetwork(p).candidates.find(c=>c.id===state.candidateId);
+        if(!candidate)throw Error("Select a current network candidate");
+        state.tab="verify";
+        update(E.setPair(p,candidate.from.assetId,candidate.to.assetId),"Sector opened for field verification.");return;
+      }
       if(action==="surface-complete"){
         if(window.confirm("Confirm the visible manhole inventory for this assessment. For field work, use Total Station XYZ for every visible manhole.")){const next=E.setSurfaceSurveyComplete(p,true);
           if(E.assess(next).route)update(E.nextRound(next),"Assessment round saved as a provisional hypothesis.");
@@ -478,12 +596,12 @@
       if(action==="resume"){update({...p,accepted:null},"Verification rounds resumed.");return;}
       if(action==="reset"){
         if(window.confirm("Replace this local v2 project? Export a JSON copy first if required.")){
-          localStorage.removeItem(STORE);state.p=null;state.tab="survey";render();
+          localStorage.removeItem(STORE);state.p=null;state.network=null;state.networkLimits={};state.candidateId=null;state.tab="survey";render();
         }return;
       }
       if(action==="export"){
         if(!p)return;
-        const a=document.createElement("a"),blob=new Blob([JSON.stringify(p,null,2)],{type:"application/json"});
+        const a=document.createElement("a"),blob=new Blob([JSON.stringify(p)],{type:"application/json"});
         a.href=URL.createObjectURL(blob);a.download="SUBTERRA_v2_"+p.name.replace(/[^a-z0-9_-]+/gi,"_").slice(0,32)+".json";
         a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return;
       }
@@ -517,7 +635,7 @@
     if(e.target.id!=="importProject")return;
     const file=e.target.files?.[0];if(!file)return;
     try{
-      if(file.size>10*1024*1024)throw Error("Project JSON file larger than 10 MB");
+      if(file.size>PROJECT_FILE_LIMIT)throw Error("Project JSON file larger than 64 MiB");
       const p=E.importProject(JSON.parse(await file.text()));
       state.tab="survey";update(p,"SUBTERRA v2 project imported");
     }catch(err){notify(err.message||String(err));}
