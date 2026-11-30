@@ -1,0 +1,300 @@
+{
+  "evaluationVersion": "TASK07-MUNICIPAL-GIS-v1",
+  "softwareValidation": "PASS",
+  "isolation": {
+    "referenceReadAttemptsDenied": 1,
+    "denied": [
+      true
+    ]
+  },
+  "protocolHash": "7eaa9d2e9e1df4917aa73e38827fc938717a5d95b58a70a902a6ed7859b09efd",
+  "engineeringHash": "40847a0c143c8128b6d5983b674212fca1180a08c6931bb94e27ec1eb256196c",
+  "inputAudit": {
+    "sourceSha256": "d9d2ab7634a03392fc16626ac6044d906f87bfd105922b743de093002c99d517",
+    "derivedSha256": "151ae613ffa037306024190505d90abbcb39f67e3139a9c2338dc92d9e359976",
+    "sourceRecords": 2557,
+    "eligible": 2361,
+    "selected": 100,
+    "excludedBySampleLimit": 2261,
+    "exclusions": {
+      "notSanitaryCodeS": 185,
+      "blankStructureId": 11
+    }
+  },
+  "referenceAudit": {
+    "sourcePageSha256": [
+      "75cca24de80e861316166772371c975135c75d64d88be0e6aa8cd4f8bbf5f4a1",
+      "e785b53c82541888118987bae8d868a4bd75591077012926bdabdbbe9c71117a"
+    ],
+    "derivedSha256": "a87bd674cde138fe27c60bf7b1f5b41853755b26c5f789b8393037857fa61c6d",
+    "sourceRecords": 2565,
+    "scoredAssetEdges": 0,
+    "exclusions": {
+      "notSanitaryCodeS": 2327,
+      "blankEndpoint": 62,
+      "outsideSelectedScope": 176
+    }
+  },
+  "rounds": [
+    {
+      "round": "R0",
+      "sourceClasses": [
+        "HISTORICAL_RECORD"
+      ],
+      "observations": {
+        "available": 100,
+        "excludedCoordinates": 100
+      },
+      "directedCandidates": 0,
+      "search": {
+        "candidateSearchComplete": false,
+        "matchingStatus": "AWAITING_SURVEY",
+        "visitedAssetPairs": 0,
+        "unassessedAssetPairs": 0,
+        "visitedNodes": 0,
+        "hypothesisCount": null,
+        "candidateTruncationReason": null,
+        "reasons": [
+          "SURVEY_INVENTORY_REQUIRED"
+        ]
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "candidateHits": 0,
+          "candidateTruth": 0,
+          "candidateRecall": null,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "port": {
+          "tp": null,
+          "fp": null,
+          "fn": null,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "candidateRecall": null,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": null
+        },
+        "nearest": {
+          "tp": 0,
+          "fp": 68,
+          "fn": 0,
+          "precision": 0,
+          "recall": null,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": false
+        }
+      }
+    },
+    {
+      "round": "R1",
+      "sourceClasses": [
+        "HISTORICAL_RECORD"
+      ],
+      "observations": {
+        "available": 100,
+        "excludedCoordinates": 100
+      },
+      "directedCandidates": 0,
+      "search": {
+        "candidateSearchComplete": false,
+        "matchingStatus": "AWAITING_SURVEY",
+        "visitedAssetPairs": 0,
+        "unassessedAssetPairs": 0,
+        "visitedNodes": 0,
+        "hypothesisCount": null,
+        "candidateTruncationReason": null,
+        "reasons": [
+          "SURVEY_INVENTORY_REQUIRED"
+        ]
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "candidateHits": 0,
+          "candidateTruth": 0,
+          "candidateRecall": null,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "port": {
+          "tp": null,
+          "fp": null,
+          "fn": null,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "candidateRecall": null,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": null
+        },
+        "nearest": {
+          "tp": 0,
+          "fp": 68,
+          "fn": 0,
+          "precision": 0,
+          "recall": null,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": false
+        }
+      }
+    },
+    {
+      "round": "R2",
+      "sourceClasses": [
+        "HISTORICAL_RECORD"
+      ],
+      "observations": {
+        "available": 100,
+        "excludedCoordinates": 100
+      },
+      "directedCandidates": 0,
+      "search": {
+        "candidateSearchComplete": false,
+        "matchingStatus": "AWAITING_SURVEY",
+        "visitedAssetPairs": 0,
+        "unassessedAssetPairs": 0,
+        "visitedNodes": 0,
+        "hypothesisCount": null,
+        "candidateTruncationReason": null,
+        "reasons": [
+          "SURVEY_INVENTORY_REQUIRED"
+        ]
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "candidateHits": 0,
+          "candidateTruth": 0,
+          "candidateRecall": null,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "port": {
+          "tp": null,
+          "fp": null,
+          "fn": null,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "candidateRecall": null,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": null
+        },
+        "nearest": {
+          "tp": 0,
+          "fp": 68,
+          "fn": 0,
+          "precision": 0,
+          "recall": null,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": false
+        }
+      }
+    },
+    {
+      "round": "R3",
+      "sourceClasses": [
+        "HISTORICAL_RECORD"
+      ],
+      "observations": {
+        "available": 100,
+        "excludedCoordinates": 100
+      },
+      "directedCandidates": 0,
+      "search": {
+        "candidateSearchComplete": false,
+        "matchingStatus": "AWAITING_SURVEY",
+        "visitedAssetPairs": 0,
+        "unassessedAssetPairs": 0,
+        "visitedNodes": 0,
+        "hypothesisCount": null,
+        "candidateTruncationReason": null,
+        "reasons": [
+          "SURVEY_INVENTORY_REQUIRED"
+        ]
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "candidateHits": 0,
+          "candidateTruth": 0,
+          "candidateRecall": null,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "port": {
+          "tp": null,
+          "fp": null,
+          "fn": null,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "candidateRecall": null,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": null
+        },
+        "nearest": {
+          "tp": 0,
+          "fp": 68,
+          "fn": 0,
+          "precision": 0,
+          "recall": null,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": false
+        }
+      }
+    }
+  ]
+}

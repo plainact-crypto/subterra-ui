@@ -1,0 +1,86 @@
+{
+  "files": [
+    {
+      "name": "CODEX_TASK_07_CORRECTION.md",
+      "bytes": 7934,
+      "sha256": "751b31c329c93db89610dcabbd1d7e5491d3419def2dfd37c6b93d988621adf9"
+    },
+    {
+      "name": "MASTER_RULE_LIBRARY.json",
+      "bytes": 43302,
+      "sha256": "74ae604395489bfa44b3fde3a6c1ea4c04f85f4f62d71e5b024690251a1fdb46"
+    },
+    {
+      "name": "SOURCE_CROSSWALK.csv",
+      "bytes": 11469,
+      "sha256": "6bfe8e00041c5cf099ecc09d3b67b094ad34018da0d343686b7346ea439d3cbc"
+    },
+    {
+      "name": "MASTER_RULE_REGISTER.csv",
+      "bytes": 31927,
+      "sha256": "968f727a5eda1c7f0c33fd317069270f31a76b8f8f380adebed66f1dd1bb8ea6"
+    },
+    {
+      "name": "REFERENCE_CHECK_RESULTS.json",
+      "bytes": 3770,
+      "sha256": "07b32c6d99262cf1a150a3173f7973b3765771ea8b6ca07eeb2cdaf153e4cc36"
+    },
+    {
+      "name": "SUBTERRA_Field_Checklist (1).csv",
+      "bytes": 78508,
+      "sha256": "3b94d462f54b26a13a7d314eb37f3e9df8ff66bf1e76885461c72e07a8b28675"
+    },
+    {
+      "name": "reference_checks.py",
+      "bytes": 4365,
+      "sha256": "434cad3fdca5520e9b573d586e12502eb93eae1366ea31b8e0d2a366c6c71920"
+    },
+    {
+      "name": "REFERENCE_AND_CORRECTIONS.md",
+      "bytes": 5949,
+      "sha256": "e8d158c726e09d0e3d63f2827e038cf3a89797212c27bb701678829fbd72ab6e"
+    },
+    {
+      "name": "ENGINEERING_SPECIFICATION.md",
+      "bytes": 16972,
+      "sha256": "a296ef1ce560d8fbacc1aec70a65d855c176ba287844e3a4f468b7f719c7e8f6"
+    }
+  ],
+  "catalog": {
+    "path": "data/field-catalog-v2.json",
+    "sha256": "e9725f3c3fce7785a7a73a9b78ddec1754b0c0cd48c2aa3e1d89578cd7c83de6",
+    "rows": 430,
+    "comparedCells": 4300,
+    "requirementCounts": {
+      "R": 88,
+      "C": 324,
+      "O": 18
+    },
+    "columnMap": {
+      "Field ID": "id",
+      "Section": "section",
+      "Entity / repeat scope": "scope",
+      "Field name": "key",
+      "Definition / what to record": "description",
+      "Data type": "type",
+      "Unit": "unit",
+      "Requirement": "requirement",
+      "Validation rule": "validation",
+      "Provenance / uncertainty rule": "provenance"
+    },
+    "mismatches": []
+  },
+  "rulesByTier": {
+    "CORE": 20,
+    "CONDITIONAL": 6,
+    "DEFER": 1
+  },
+  "crosswalkRowsBySource": {
+    "Arena AI": 52,
+    "Research A": 24
+  },
+  "referenceChecks": {
+    "passed": 30,
+    "expectedOutputByteMatch": true
+  }
+}

@@ -146,3 +146,123 @@ td small{display:block;color:#8a9ba9;line-height:1.5;margin-top:3px}
 .historical-result p{color:#856d50;font-size:10px;line-height:1.5}
 @media(max-width:960px){.sim-banner{align-items:start;flex-direction:column;gap:5px;padding:12px 16px}}
 @media(max-width:500px){.demo-cta{padding:15px}.demo-round-buttons{flex-direction:column}.demo-round-buttons .btn{width:100%}}
+
+/* TASK 02 geometry views */
+.geometry-result figure{margin:18px 0;border:1px solid var(--stroke);border-radius:9px;overflow:hidden;background:#f6fafb}
+.geometry-result figcaption{padding:12px 16px;font-weight:700;color:#15384b;border-bottom:1px solid var(--stroke)}
+.geometry-svg{display:block;width:100%;background:linear-gradient(#f6fafb,#fff);min-height:180px}
+.geometry-svg text{font:12px system-ui,sans-serif;fill:#21475d}
+.geometry-svg line{stroke-width:2.4;vector-effect:non-scaling-stroke}
+.geo-hypothesis{stroke:#2764a2;stroke-dasharray:8 5}
+.geo-surface{stroke:#28784e;stroke-dasharray:3 4}
+.geo-observed{fill:#164b70;stroke:white;stroke-width:1.2}
+.geo-ground-point{fill:#28784e;stroke:white;stroke-width:1.2}
+.geo-trace{fill:#b36c24;stroke:white;stroke-width:1.2}
+.geo-simulated{fill:#7551a1;stroke:white;stroke-width:1.2}
+.geo-simulated-cover{fill:white;stroke:#7551a1;stroke-width:1.5}
+.geo-orientation{stroke:#687d8a;opacity:.8}
+.geo-derived{fill:white;stroke:#29587a;stroke-width:1.5}
+.geo-crown{stroke:#00787c}.geo-external{stroke:#913c23}.geo-axis{stroke:#775299}
+.geo-metrics,.geo-key,.geo-rotate{display:flex;gap:8px 18px;flex-wrap:wrap}
+.geo-metrics span{border:1px solid var(--stroke);border-radius:7px;padding:9px 12px;background:#f6fafb}
+.geo-metrics strong{display:block;color:#15384b}
+.geo-key,.geo-rotate{padding:10px 14px;color:#39576a;font-size:12px}
+.legend-simulated{color:#654295}.legend-trace{color:#8a5218}
+.legend-nominal{color:#2764a2}.legend-surface{color:#28784e}.legend-crown{color:#00787c}
+.legend-external{color:#913c23}.legend-axis{color:#775299}
+.geometry-result td small{display:block;color:#39576a;white-space:normal}
+
+/* TASK 03 focused field checklist */
+.workspace.workspace-checklist{grid-template-columns:minmax(0,1fr);max-width:1260px;margin-inline:auto}
+.workspace-checklist .confidence-wrapper,.workspace-checklist .tasks-wrapper{display:none}
+.checklist-toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.checklist-toolbar .form-panel{flex:1;min-width:250px;margin:0}
+.checklist-overview,.checklist-controls,.checklist-refs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.checklist-overview span{padding:5px 10px;border-radius:6px;border:1px solid var(--stroke);background:#f1f7fa;font-size:13px}
+.checklist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.checklist-card{background:#f8fbfc;border:1px solid var(--stroke);border-left:4px solid #809fb1;border-radius:9px;padding:14px;min-width:0}
+.checklist-card header{display:flex;align-items:start;justify-content:space-between;gap:8px}
+.checklist-card h4{margin:3px 0;color:#15384b;font-size:16px}
+.checklist-card header small{color:#3c657b}
+.checklist-card p,.checklist-card li{overflow-wrap:anywhere}
+.checklist-card[data-checklist-state=REQUIRED_NOW]{border-left-color:#175c97}
+.checklist-card[data-checklist-state=COMPLETED]{border-left-color:#34764e}
+.checklist-card[data-checklist-state=CONFLICTING]{border-left-color:#a05223;background:#fff8ee}
+.checklist-card[data-checklist-state=NOT_ACCESSIBLE]{border-left-color:#875b36}
+.checklist-state{border-radius:5px;padding:4px 7px;background:#e7f0f6;font-weight:700;color:#234c63;font-size:12px;white-space:nowrap}
+.checklist-card[data-checklist-state=COMPLETED] .checklist-state{background:#e3f1e7;color:#2b623f}
+.checklist-card[data-checklist-state=CONFLICTING] .checklist-state,.checklist-card[data-checklist-state=NOT_ACCESSIBLE] .checklist-state{background:#fae9d5;color:#6b401d}
+.checklist-ref{border:1px solid #c9dbe5;background:#fff;border-radius:4px;color:#194d71;font:12px ui-monospace,monospace;padding:3px 5px;cursor:pointer}
+.checklist-reason,.checklist-target{border-left:3px solid #8babbe;padding:6px 8px;background:#eef5fa}
+.checklist-methods fieldset{display:flex;flex-wrap:wrap;gap:7px 16px;border:1px solid var(--stroke);margin-bottom:10px}
+.checklist-card:has(form){grid-column:1/-1}
+
+/* TASK 04 candidate evidence and uncertainty */
+.task04-card{margin-top:24px;padding:16px;border:1px solid var(--stroke);border-radius:10px;background:#fbfdfe}
+.task04-card h3{margin:0 0 12px;padding:0;border:0}
+.task04-card h4{margin:15px 0 4px;color:#21485e}
+.task04-card details,.task04-history{margin:10px 0}
+.task04-card td small{display:block;color:#49667a;white-space:normal}
+.task04-dimensions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px}
+.task04-dimensions>div{padding:12px;border:1px solid #cadde9;border-radius:7px;background:#f0f7fb}
+.task04-dimensions small{display:block;color:#39596c;font-weight:600}
+.task04-dimensions strong{display:block;margin-top:6px;color:#153b53;font-size:16px}
+.task04-dimensions p,.task04-limit{margin:8px 0 0;font-size:13px}
+.task04-limit{padding:9px 11px;border-left:3px solid #759aad;background:#eff6f9}
+.task04-ellipse{display:block;width:132px;height:86px}
+.task04-ellipse ellipse{fill:#c5deef;fill-opacity:.65;stroke:#225d88;stroke-width:1.5}
+.task04-ellipse text{font:12px ui-sans-serif,system-ui;fill:#214759}
+.task04-card textarea{width:100%;min-height:100px;padding:8px;border:1px solid var(--stroke);border-radius:6px;font:12px ui-monospace,monospace}
+
+/* TASK 05 recommended measurement panel */
+.measurement-panel{margin:18px 0;padding:16px;border:1px solid #c7dbe8;border-radius:10px;background:#f9fcfd}
+.measurement-panel h3{margin:0 0 8px;padding:0;border:0;font-size:17px}
+.measurement-panel p,.measurement-panel li{overflow-wrap:anywhere}
+.measurement-history{margin:10px 0}
+.measurement-summary{display:flex;flex-wrap:wrap;gap:8px 14px;margin:13px 0;padding:12px;border-radius:7px;background:#eef6fa;color:#193c50}
+.measurement-summary p{width:100%;margin:0}
+.measurement-group{margin:10px 0;border:1px solid #cbdce5;border-radius:7px;background:white}
+.measurement-group>summary{padding:10px 12px;color:#214b63}
+.measurement-group>summary span{float:right;border-radius:4px;padding:2px 6px;background:#e4f0f7;font-weight:700}
+.measurement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:9px;padding:0 10px 10px}
+.measurement-row{border:1px solid #d6e4eb;border-left:4px solid #6e98af;border-radius:6px;padding:12px;background:#f8fbfc;min-width:0}
+.measurement-row[data-measurement-status=RESTRICTED]{border-left-color:#905b3e;background:#fffaf3}
+.measurement-row header{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.measurement-row header h4{margin:0;font-size:15px;color:#153b53}
+.measurement-row header span{padding:3px 5px;border-radius:4px;font-size:12px;font-weight:700;background:#e5eff5;white-space:nowrap}
+.measurement-row p,.measurement-row details{margin:8px 0}
+.measurement-row small{display:block;color:#486779}
+.measurement-row .btn{margin:9px 0 0}
+.measurement-target,.measurement-effort{color:#35576b}
+.measurement-target{font-weight:700}
+.measurement-effort{padding:6px 7px;background:#eaf3f7;border-radius:5px}
+.measurement-calculation,.measurement-changes{margin:10px 0;padding:9px 10px;background:#edf6f4;border-left:3px solid #5e9389}
+
+/* Engineering declaration editor uses the same form and table styles as the network workspace. */
+[data-engineering-panel] textarea{width:100%;min-height:180px;padding:8px;border:1px solid var(--stroke);border-radius:6px;font:12px ui-monospace,monospace}
+[data-engineering-panel] details{margin:10px 0}
+[data-engineering-panel] [data-engineering-scope]{margin-top:18px;padding-top:12px;border-top:1px solid var(--stroke)}
+
+#field-status {
+  padding: .45rem 1rem;
+  background: #e8eef4;
+  color: #142f42;
+  font-size: .85rem;
+}
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body:has(.engineering-sheet) { background: #fff; }
+  body:has(.engineering-sheet) > :not(#engineering-print) { display: none !important; }
+  #engineering-print { display: block !important; }
+  .engineering-sheet { color: #122a37; font-size: 10pt; print-color-adjust: exact; }
+  .engineering-sheet h1 { font-size: 18pt; margin: 0; }
+  .engineering-sheet p { margin: 3px 0; }
+  .engineering-sheet figure { margin: 6px 0; break-inside: avoid; }
+  .engineering-sheet figcaption { font-weight: 700; }
+  .engineering-sheet svg { display: block; height: 53mm; width: 100%; background: #fff; }
+}

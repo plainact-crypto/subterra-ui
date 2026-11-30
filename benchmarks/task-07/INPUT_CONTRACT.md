@@ -1,0 +1,10 @@
+# Published-data adapter rules
+
+These rules extend the archived [TASK 06 input contract](../task-06/DATA_FORMAT.md) for TASK 07. Analytical protocol files and results retain their original behavior and fixture defaults.
+
+- Use `kind: "published"` for outside sources and an explicit source class. Supply a traceable `evidenceRef` for every record. Actual field records, historical GIS, unknown records and simulations keep distinct provenance.
+- For cover captures explicitly set `metadata.physicalReference: "COVER_CENTER"` only when supported. Point tuples use their declared physical kind. Unknown or contradictory kinds are quarantined. A manhole-plan coordinate or nominal elevation cannot be supplied as invert XYZ. XYZ values can be null, and a missing coordinate blocks normalization.
+- `sourceFrame` and units must accompany compatible coordinates. A configured computation frame does not supply a missing source frame or map unknown datums. An absent or unusable frame keeps the survey gate closed. Source timestamps and method are optional. Date-only strings remain as received and are quarantined for engine use when the engine requires an ISO UTC instant. Missing dates stay null.
+- Leave missing numerical precision unset or null. When supplied, provide its original uncertainty unit and definition. Incompatible declarations are quarantined. Engine bookkeeping timestamps and generated transaction IDs do not represent the source acquisition date.
+- Retain metadata and the original bytes in the input custody record. Opening roles and nominal properties do not supply opening locations or directions. Optional `documents` require a real attributable reference and originator. The adapter creates a review event only when a published review identifies its reviewer and reference.
+- `gisPlan` is a separate EPSG:2272 plan-only envelope for the municipal retrospective. It provides native-foot coordinates to the comparison baseline. It never populates covers, openings, inverts, evidence, or a survey frame. A published asset-only positive list leaves opening and negative-link scores null.

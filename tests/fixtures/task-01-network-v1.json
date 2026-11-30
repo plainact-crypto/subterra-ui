@@ -1,0 +1,839 @@
+{
+  "schema": "subterra-network-snapshot/1",
+  "engineVersion": "subterra-network/1",
+  "id": "NETWORK-1",
+  "at": "2026-11-21T12:30:00.000Z",
+  "data": {
+    "schema": "subterra-v2",
+    "provenanceSchemaVersion": "subterra-evidence/1",
+    "id": "TEST-NETWORK-ARCHIVE-V1",
+    "network": "sanitary",
+    "simulationDeclared": false,
+    "simulationFlag": true,
+    "control": {
+      "method": "TOTAL_STATION",
+      "instrumentId": "",
+      "surveyor": "",
+      "targetXY": 0.03,
+      "targetZ": 0.025
+    },
+    "survey": {
+      "schema": "subterra-survey/1",
+      "primaryFrameId": "TEST-FRAME",
+      "frames": [
+        {
+          "registry": "subterra-metric-crs/1",
+          "id": "TEST-FRAME",
+          "version": "1",
+          "horizontalCrs": "LOCAL_METRIC",
+          "horizontalDatum": "TEST-ORIGIN",
+          "horizontalUnit": "m",
+          "verticalKind": "LOCAL_BENCHMARK",
+          "verticalReference": "TEST-BM",
+          "verticalUnit": "m",
+          "axes": "EAST_NORTH_UP",
+          "northReference": "LOCAL_NORTH",
+          "surveyControlId": "TEST-CONTROL",
+          "simulation": false
+        }
+      ],
+      "benchmarks": [
+        {
+          "id": "TEST-BM",
+          "frameId": "TEST-FRAME",
+          "documentationRef": null,
+          "status": "DECLARED",
+          "independentCheck": "NOT_ESTABLISHED"
+        }
+      ],
+      "controls": [],
+      "historicalVerticalDatum": null
+    },
+    "manholes": [
+      {
+        "id": "A",
+        "cover": {
+          "id": "TEST-ARCHIVE-A",
+          "observationId": "TEST-ARCHIVE-A",
+          "projectId": "TEST-NETWORK-ARCHIVE-V1",
+          "assetId": "A",
+          "componentId": "COVER_CENTER",
+          "openingId": null,
+          "pointDefinition": "COVER_CENTER",
+          "raw": {
+            "x": 0,
+            "y": 0,
+            "z": 100,
+            "horizontalUnit": "m",
+            "verticalUnit": "m"
+          },
+          "sourceFrame": {
+            "id": "TEST-FRAME",
+            "version": "1"
+          },
+          "method": "TOTAL_STATION",
+          "evidenceRef": null,
+          "uncertainty": {
+            "horizontal": null,
+            "vertical": null,
+            "covariance": null,
+            "groupId": null
+          },
+          "observedAt": "2026-11-21T12:00:00Z",
+          "recordedAt": "2026-11-21T12:30:00.000Z",
+          "sourceClass": "SIMULATED",
+          "verificationStatus": "UNREVIEWED",
+          "identityAuthentication": "UNAUTHENTICATED",
+          "normalized": {
+            "x": 0,
+            "y": 0,
+            "z": 100,
+            "horizontalUnit": "m",
+            "verticalUnit": "m",
+            "frame": {
+              "id": "TEST-FRAME",
+              "version": "1"
+            }
+          },
+          "calculationStatus": "METRIC_COMPATIBLE",
+          "calculationIssues": []
+        },
+        "sourceClass": "SIMULATED",
+        "openings": [],
+        "inventoryComplete": false,
+        "verificationStatus": "UNREVIEWED"
+      },
+      {
+        "id": "B",
+        "cover": {
+          "id": "TEST-ARCHIVE-B",
+          "observationId": "TEST-ARCHIVE-B",
+          "projectId": "TEST-NETWORK-ARCHIVE-V1",
+          "assetId": "B",
+          "componentId": "COVER_CENTER",
+          "openingId": null,
+          "pointDefinition": "COVER_CENTER",
+          "raw": {
+            "x": 3,
+            "y": 4,
+            "z": 100,
+            "horizontalUnit": "m",
+            "verticalUnit": "m"
+          },
+          "sourceFrame": {
+            "id": "TEST-FRAME",
+            "version": "1"
+          },
+          "method": "TOTAL_STATION",
+          "evidenceRef": null,
+          "uncertainty": {
+            "horizontal": null,
+            "vertical": null,
+            "covariance": null,
+            "groupId": null
+          },
+          "observedAt": "2026-11-21T12:00:00Z",
+          "recordedAt": "2026-11-21T12:30:00.000Z",
+          "sourceClass": "SIMULATED",
+          "verificationStatus": "UNREVIEWED",
+          "identityAuthentication": "UNAUTHENTICATED",
+          "normalized": {
+            "x": 3,
+            "y": 4,
+            "z": 100,
+            "horizontalUnit": "m",
+            "verticalUnit": "m",
+            "frame": {
+              "id": "TEST-FRAME",
+              "version": "1"
+            }
+          },
+          "calculationStatus": "METRIC_COMPATIBLE",
+          "calculationIssues": []
+        },
+        "sourceClass": "SIMULATED",
+        "openings": [],
+        "inventoryComplete": false,
+        "verificationStatus": "UNREVIEWED"
+      }
+    ],
+    "points": [],
+    "fieldValues": [],
+    "evidence": [],
+    "evidenceReviews": [],
+    "surfaceSurveyComplete": true
+  },
+  "search": {
+    "assetPairs": 256,
+    "candidates": 512,
+    "physicalEdges": 24,
+    "searchNodes": 20000
+  },
+  "previous": [],
+  "previousOutputHash": null,
+  "result": {
+    "schema": "subterra-network/1",
+    "projectId": "TEST-NETWORK-ARCHIVE-V1",
+    "simulationFlag": true,
+    "scope": "DIRECT_GRAVITY_SPAN_AND_UNRESOLVED_ALTERNATIVES",
+    "calculationStatus": "PROVISIONAL_NETWORK_ASSESSMENT",
+    "reviewStatus": "UNAUTHENTICATED_DOCUMENTARY_EVIDENCE",
+    "frame": {
+      "registry": "subterra-metric-crs/1",
+      "id": "TEST-FRAME",
+      "version": "1",
+      "horizontalCrs": "LOCAL_METRIC",
+      "horizontalDatum": "TEST-ORIGIN",
+      "horizontalUnit": "m",
+      "verticalKind": "LOCAL_BENCHMARK",
+      "verticalReference": "TEST-BM",
+      "verticalUnit": "m",
+      "axes": "EAST_NORTH_UP",
+      "northReference": "LOCAL_NORTH",
+      "surveyControlId": "TEST-CONTROL",
+      "simulation": false
+    },
+    "assets": [
+      {
+        "id": "A",
+        "coverObservationId": "TEST-ARCHIVE-A",
+        "metricCompatible": true,
+        "inventoryComplete": false,
+        "portIds": []
+      },
+      {
+        "id": "B",
+        "coverObservationId": "TEST-ARCHIVE-B",
+        "metricCompatible": true,
+        "inventoryComplete": false,
+        "portIds": []
+      }
+    ],
+    "observations": [
+      {
+        "id": "TEST-ARCHIVE-A",
+        "observationId": "TEST-ARCHIVE-A",
+        "projectId": "TEST-NETWORK-ARCHIVE-V1",
+        "assetId": "A",
+        "componentId": "COVER_CENTER",
+        "openingId": null,
+        "pointDefinition": "COVER_CENTER",
+        "raw": {
+          "x": 0,
+          "y": 0,
+          "z": 100,
+          "horizontalUnit": "m",
+          "verticalUnit": "m"
+        },
+        "sourceFrame": {
+          "id": "TEST-FRAME",
+          "version": "1"
+        },
+        "method": "TOTAL_STATION",
+        "evidenceRef": null,
+        "uncertainty": {
+          "horizontal": null,
+          "vertical": null,
+          "covariance": null,
+          "groupId": null
+        },
+        "observedAt": "2026-11-21T12:00:00Z",
+        "recordedAt": "2026-11-21T12:30:00.000Z",
+        "sourceClass": "SIMULATED",
+        "verificationStatus": "UNREVIEWED",
+        "identityAuthentication": "UNAUTHENTICATED",
+        "normalized": {
+          "x": 0,
+          "y": 0,
+          "z": 100,
+          "horizontalUnit": "m",
+          "verticalUnit": "m",
+          "frame": {
+            "id": "TEST-FRAME",
+            "version": "1"
+          }
+        },
+        "calculationStatus": "METRIC_COMPATIBLE",
+        "calculationIssues": []
+      },
+      {
+        "id": "TEST-ARCHIVE-B",
+        "observationId": "TEST-ARCHIVE-B",
+        "projectId": "TEST-NETWORK-ARCHIVE-V1",
+        "assetId": "B",
+        "componentId": "COVER_CENTER",
+        "openingId": null,
+        "pointDefinition": "COVER_CENTER",
+        "raw": {
+          "x": 3,
+          "y": 4,
+          "z": 100,
+          "horizontalUnit": "m",
+          "verticalUnit": "m"
+        },
+        "sourceFrame": {
+          "id": "TEST-FRAME",
+          "version": "1"
+        },
+        "method": "TOTAL_STATION",
+        "evidenceRef": null,
+        "uncertainty": {
+          "horizontal": null,
+          "vertical": null,
+          "covariance": null,
+          "groupId": null
+        },
+        "observedAt": "2026-11-21T12:00:00Z",
+        "recordedAt": "2026-11-21T12:30:00.000Z",
+        "sourceClass": "SIMULATED",
+        "verificationStatus": "UNREVIEWED",
+        "identityAuthentication": "UNAUTHENTICATED",
+        "normalized": {
+          "x": 3,
+          "y": 4,
+          "z": 100,
+          "horizontalUnit": "m",
+          "verticalUnit": "m",
+          "frame": {
+            "id": "TEST-FRAME",
+            "version": "1"
+          }
+        },
+        "calculationStatus": "METRIC_COMPATIBLE",
+        "calculationIssues": []
+      }
+    ],
+    "excludedObservations": [],
+    "ports": [],
+    "inventoryPairCount": 1,
+    "assetPairCount": 1,
+    "pairs": [
+      {
+        "id": "[\"ASSET_PAIR\",\"A\",\"B\"]",
+        "assetIds": [
+          "A",
+          "B"
+        ],
+        "complete": true
+      }
+    ],
+    "candidates": [
+      {
+        "id": "[\"ASSET_HYPOTHESIS\",\"A\",\"B\"]",
+        "assetPairId": "[\"ASSET_PAIR\",\"A\",\"B\"]",
+        "edgeId": null,
+        "from": {
+          "assetId": "A",
+          "portId": null
+        },
+        "to": {
+          "assetId": "B",
+          "portId": null
+        },
+        "status": "UNRESOLVED",
+        "reviewStatus": "UNREVIEWED",
+        "physicalContinuity": "UNVERIFIED",
+        "calculationStatus": "PROVISIONAL_CANDIDATE",
+        "reasons": [
+          "PORT_INVENTORY_INCOMPLETE_ASSET_HYPOTHESIS",
+          "CONTINUITY_UNRESOLVED"
+        ],
+        "features": {
+          "planLength": {
+            "value": 5,
+            "units": "m",
+            "observationIds": [
+              "TEST-ARCHIVE-A",
+              "TEST-ARCHIVE-B"
+            ],
+            "sourceClasses": [
+              "SIMULATED"
+            ],
+            "evidenceRefs": [],
+            "calculationStatus": "CALCULATED",
+            "assumptions": [
+              "Nominal XY chord in the declared frame."
+            ],
+            "conflictStatus": "NO_CONFLICT_IDENTIFIED"
+          },
+          "bearing": {
+            "value": 36.9,
+            "units": "deg",
+            "observationIds": [
+              "TEST-ARCHIVE-A",
+              "TEST-ARCHIVE-B"
+            ],
+            "sourceClasses": [
+              "SIMULATED"
+            ],
+            "evidenceRefs": [],
+            "calculationStatus": "CALCULATED",
+            "assumptions": [
+              "Clockwise from declared LOCAL_NORTH."
+            ],
+            "conflictStatus": "NO_CONFLICT_IDENTIFIED"
+          },
+          "invertDifference": {
+            "value": null,
+            "units": "m",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [
+              "Source invert elevation minus destination invert elevation."
+            ],
+            "conflictStatus": "UNASSESSED"
+          },
+          "chordGrade": {
+            "value": null,
+            "units": "%",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [
+              "Signed fall divided by horizontal invert chord length. Flow and connectivity remain unresolved."
+            ],
+            "conflictStatus": "UNASSESSED"
+          },
+          "openingDirectionFrom": {
+            "value": null,
+            "units": "deg",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "openingDirectionTo": {
+            "value": null,
+            "units": "deg",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "material": {
+            "value": null,
+            "units": "relation",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "diameter": {
+            "value": null,
+            "units": "relation",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "openingRoles": {
+            "value": null,
+            "units": "role",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "openingConditions": {
+            "value": null,
+            "units": "condition",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "continuity": {
+            "value": null,
+            "units": "review status",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [
+              "Documentary claims and review references are unauthenticated."
+            ],
+            "conflictStatus": "UNASSESSED"
+          },
+          "trace": {
+            "value": null,
+            "units": "observations",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [
+              "Retain source-linked points. A trace does not construct continuous pipe geometry."
+            ],
+            "conflictStatus": "UNASSESSED"
+          },
+          "spatialConflict": {
+            "value": null,
+            "units": "document references",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "uncertaintyInputs": {
+            "value": null,
+            "units": "reported input",
+            "observationIds": [
+              "TEST-ARCHIVE-A",
+              "TEST-ARCHIVE-B"
+            ],
+            "sourceClasses": [
+              "SIMULATED"
+            ],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [
+              "Input uncertainty and covariance only. Propagation is deferred."
+            ],
+            "conflictStatus": "UNASSESSED"
+          }
+        },
+        "geometry": {
+          "status": "NOMINAL_PROVISIONAL_CONNECTOR",
+          "vertices": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": null,
+              "frame": {
+                "id": "TEST-FRAME",
+                "version": "1"
+              },
+              "formula": "PLAN_XY_WITH_UNKNOWN_BURIED_Z",
+              "observationId": "TEST-ARCHIVE-A"
+            },
+            {
+              "x": 3,
+              "y": 4,
+              "z": null,
+              "frame": {
+                "id": "TEST-FRAME",
+                "version": "1"
+              },
+              "formula": "PLAN_XY_WITH_UNKNOWN_BURIED_Z",
+              "observationId": "TEST-ARCHIVE-B"
+            }
+          ],
+          "intermediateAlignment": null,
+          "depth": null,
+          "intermediateJunction": "POSSIBLE_UNOBSERVED"
+        }
+      },
+      {
+        "id": "[\"ASSET_HYPOTHESIS\",\"B\",\"A\"]",
+        "assetPairId": "[\"ASSET_PAIR\",\"A\",\"B\"]",
+        "edgeId": null,
+        "from": {
+          "assetId": "B",
+          "portId": null
+        },
+        "to": {
+          "assetId": "A",
+          "portId": null
+        },
+        "status": "UNRESOLVED",
+        "reviewStatus": "UNREVIEWED",
+        "physicalContinuity": "UNVERIFIED",
+        "calculationStatus": "PROVISIONAL_CANDIDATE",
+        "reasons": [
+          "PORT_INVENTORY_INCOMPLETE_ASSET_HYPOTHESIS",
+          "CONTINUITY_UNRESOLVED"
+        ],
+        "features": {
+          "planLength": {
+            "value": 5,
+            "units": "m",
+            "observationIds": [
+              "TEST-ARCHIVE-A",
+              "TEST-ARCHIVE-B"
+            ],
+            "sourceClasses": [
+              "SIMULATED"
+            ],
+            "evidenceRefs": [],
+            "calculationStatus": "CALCULATED",
+            "assumptions": [
+              "Nominal XY chord in the declared frame."
+            ],
+            "conflictStatus": "NO_CONFLICT_IDENTIFIED"
+          },
+          "bearing": {
+            "value": 216.9,
+            "units": "deg",
+            "observationIds": [
+              "TEST-ARCHIVE-A",
+              "TEST-ARCHIVE-B"
+            ],
+            "sourceClasses": [
+              "SIMULATED"
+            ],
+            "evidenceRefs": [],
+            "calculationStatus": "CALCULATED",
+            "assumptions": [
+              "Clockwise from declared LOCAL_NORTH."
+            ],
+            "conflictStatus": "NO_CONFLICT_IDENTIFIED"
+          },
+          "invertDifference": {
+            "value": null,
+            "units": "m",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [
+              "Source invert elevation minus destination invert elevation."
+            ],
+            "conflictStatus": "UNASSESSED"
+          },
+          "chordGrade": {
+            "value": null,
+            "units": "%",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [
+              "Signed fall divided by horizontal invert chord length. Flow and connectivity remain unresolved."
+            ],
+            "conflictStatus": "UNASSESSED"
+          },
+          "openingDirectionFrom": {
+            "value": null,
+            "units": "deg",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "openingDirectionTo": {
+            "value": null,
+            "units": "deg",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "material": {
+            "value": null,
+            "units": "relation",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "diameter": {
+            "value": null,
+            "units": "relation",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "openingRoles": {
+            "value": null,
+            "units": "role",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "openingConditions": {
+            "value": null,
+            "units": "condition",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "continuity": {
+            "value": null,
+            "units": "review status",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [
+              "Documentary claims and review references are unauthenticated."
+            ],
+            "conflictStatus": "UNASSESSED"
+          },
+          "trace": {
+            "value": null,
+            "units": "observations",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [
+              "Retain source-linked points. A trace does not construct continuous pipe geometry."
+            ],
+            "conflictStatus": "UNASSESSED"
+          },
+          "spatialConflict": {
+            "value": null,
+            "units": "document references",
+            "observationIds": [],
+            "sourceClasses": [],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [],
+            "conflictStatus": "UNASSESSED"
+          },
+          "uncertaintyInputs": {
+            "value": null,
+            "units": "reported input",
+            "observationIds": [
+              "TEST-ARCHIVE-A",
+              "TEST-ARCHIVE-B"
+            ],
+            "sourceClasses": [
+              "SIMULATED"
+            ],
+            "evidenceRefs": [],
+            "calculationStatus": "UNKNOWN",
+            "assumptions": [
+              "Input uncertainty and covariance only. Propagation is deferred."
+            ],
+            "conflictStatus": "UNASSESSED"
+          }
+        },
+        "geometry": {
+          "status": "NOMINAL_PROVISIONAL_CONNECTOR",
+          "vertices": [
+            {
+              "x": 3,
+              "y": 4,
+              "z": null,
+              "frame": {
+                "id": "TEST-FRAME",
+                "version": "1"
+              },
+              "formula": "PLAN_XY_WITH_UNKNOWN_BURIED_Z",
+              "observationId": "TEST-ARCHIVE-B"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "z": null,
+              "frame": {
+                "id": "TEST-FRAME",
+                "version": "1"
+              },
+              "formula": "PLAN_XY_WITH_UNKNOWN_BURIED_Z",
+              "observationId": "TEST-ARCHIVE-A"
+            }
+          ],
+          "intermediateAlignment": null,
+          "depth": null,
+          "intermediateJunction": "POSSIBLE_UNOBSERVED"
+        }
+      }
+    ],
+    "physicalEdges": [],
+    "unresolvedPorts": [],
+    "knownConnections": [],
+    "unknownIntermediateAssets": {
+      "possibility": "UNOBSERVED_JUNCTIONS_OR_ASSETS_POSSIBLE",
+      "coordinates": null
+    },
+    "compatibility": {
+      "physicalPortCapacity": 1,
+      "mutualExclusion": "EDGES_SHARING_ANY_PORT",
+      "groups": "unresolvedPorts[].eligibleEdgeIds",
+      "assetPlaceholders": "OUTSIDE_PHYSICAL_PORT_MATCHING"
+    },
+    "comparison": {
+      "method": "SEPARATE_ENGINEERING_DIMENSIONS",
+      "selection": null,
+      "assumptions": [
+        "Compare recorded features and their provenance individually.",
+        "Competing and incomparable hypotheses remain unresolved. No proximity, edge-count or composite optimization is applied."
+      ]
+    },
+    "search": {
+      "hypothesisScope": "ENUMERATED_VISIBLE_PHYSICAL_PORTS",
+      "limits": {
+        "assetPairs": 256,
+        "candidates": 512,
+        "physicalEdges": 24,
+        "searchNodes": 20000
+      },
+      "candidateSearchComplete": true,
+      "candidateTruncationReason": null,
+      "visitedAssetPairs": 1,
+      "status": "COMPLETE",
+      "hypotheses": [
+        {
+          "edgeIds": []
+        }
+      ],
+      "hypothesisCount": 1,
+      "evaluatedHypotheses": 1,
+      "visitedNodes": 1,
+      "conflicts": [],
+      "reasons": [],
+      "truncated": false
+    },
+    "conflicts": [],
+    "changes": [
+      {
+        "id": "[\"ASSET_HYPOTHESIS\",\"A\",\"B\"]",
+        "change": "ADDED",
+        "reasons": [
+          "PORT_INVENTORY_INCOMPLETE_ASSET_HYPOTHESIS",
+          "CONTINUITY_UNRESOLVED"
+        ],
+        "changedFeatures": [],
+        "previousStatus": null,
+        "status": "UNRESOLVED"
+      },
+      {
+        "id": "[\"ASSET_HYPOTHESIS\",\"B\",\"A\"]",
+        "change": "ADDED",
+        "reasons": [
+          "PORT_INVENTORY_INCOMPLETE_ASSET_HYPOTHESIS",
+          "CONTINUITY_UNRESOLVED"
+        ],
+        "changedFeatures": [],
+        "previousStatus": null,
+        "status": "UNRESOLVED"
+      }
+    ]
+  },
+  "inputHash": "4a81f0e88bd78f88f81979576d9a6b1ab92a9908117a38a3d02741cc828e4b72",
+  "outputHash": "f0ac8c56c813b953cd8effbb10f1d7ab4816f3baa5dce57b15c8399b85cb0bfd"
+}

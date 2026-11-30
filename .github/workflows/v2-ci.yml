@@ -4,8 +4,27 @@ on:
   push:
     branches: [main]
     paths:
+      - 'v2-integrity.js'
       - 'v2-engine.js'
+      - 'v2-network.js'
+      - 'v2-geometry.js'
+      - 'v2-geometry-view.js'
+      - 'v2-survey.js'
       - 'v2-app.js'
+      - 'v2-deliverables.js'
+      - 'v2-project-storage.js'
+      - 'v2-field-worker.js'
+      - 'tests/*task-08*'
+      - 'tests/check-task-11-release.cjs'
+      - 'tests/check-task-11-formats.py'
+      - 'docs/evidence/task-09-10/**'
+      - 'v2-inference*.js'
+      - 'v2-checklist.js'
+      - 'v2-checklist-view.js'
+      - 'v2-uncertainty.js'
+      - 'v2-uncertainty-view.js'
+      - 'v2-measurements.js'
+      - 'v2-measurements-view.js'
       - 'index.html'
       - 'data/field-catalog-v2.json'
       - 'data/demo/NCSF_87_MH_Pipe56_Four_Rounds.json'
@@ -14,20 +33,174 @@ on:
       - 'v2.css'
       - 'tests/test-v2.js'
       - 'tests/test-ncsf-ui.js'
+      - 'tests/test-task-00a.js'
+      - 'tests/test-task-00b.js'
+      - 'tests/test-task-01.js'
+      - 'tests/test-task-02.js'
+      - 'tests/test-task-03.js'
+      - 'tests/test-task-04.js'
+      - 'tests/test-task-05.js'
+      - 'tests/survey-fixtures.cjs'
+      - 'tests/check-task-00a-browser.cjs'
+      - 'benchmarks/task-06/**'
+      - 'benchmarks/task-07/**'
+      - 'benchmarks/task-07-correction/**'
+      - 'benchmarks/task-07-integration/**'
+      - 'benchmarks/pinned-engine.cjs'
+      - 'tests/*task-07-integration*.cjs'
+      - 'tests/*task-07-correction*.cjs'
       - '.github/workflows/v2-ci.yml'
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify TASK 11 release pins and planning evidence
+        if: github.head_ref == 'task-11-release-candidate'
+        run: |
+          git diff --exit-code 0a0f427e7cd3db0bc2b5cefabdf83c1c707faaa3 HEAD -- 'v2-*' index.html data/ benchmarks/
+          (cd docs/evidence/task-09-10 && sha256sum -c SHA256SUMS.txt)
+          node --check tests/check-task-11-release.cjs
       - name: Check syntax
         run: |
+          node --check v2-integrity.js
+          node --check v2-survey.js
+          node --check v2-network.js
+          node --check v2-geometry.js
+          node --check v2-geometry-view.js
           node --check v2-engine.js
           node --check v2-app.js
+          for file in v2-deliverables.js v2-project-storage.js v2-field-worker.js tests/*task-08*.cjs; do node --check "$file" || exit; done
+          node --check v2-checklist.js
+          node --check v2-checklist-view.js
+          node --check v2-uncertainty.js
+          node --check v2-uncertainty-view.js
+          node --check v2-measurements.js
+          node --check v2-measurements-view.js
+          for file in v2-inference*.js tests/*task-07-correction*.cjs tests/*task-07-integration*.cjs benchmarks/pinned-engine.cjs benchmarks/task-07-integration/*.cjs; do node --check "$file" || exit; done
       - name: Run deterministic engineering tests
         run: |
           node tests/test-v2.js
           node tests/test-ncsf-ui.js
+          node tests/test-task-00a.js
+          node tests/test-task-00b.js
+          node tests/test-task-01.js
+          node tests/test-task-02.js
+          node tests/test-task-03.js
+          node tests/test-task-04.js
+          node tests/test-task-05.js
+      - name: Run the independent TASK 06 benchmark
+        run: |
+          for file in benchmarks/task-06/*.cjs; do node --check "$file" || exit; done
+          node benchmarks/task-06/run.cjs --out "$RUNNER_TEMP/subterra-task-06" --freeze
+          node benchmarks/task-06/run.cjs --out "$RUNNER_TEMP/subterra-task-06" --score
+      - name: Verify TASK 07 adapter and outward-angle controls
+        run: |
+          node benchmarks/task-07/test-adapter.cjs
+          node benchmarks/task-07/check-task06-replay.cjs "$RUNNER_TEMP/subterra-task-06/results.json"
+          node benchmarks/task-06/run.cjs --protocol benchmarks/task-07/protocol-angle-v2.json --out "$RUNNER_TEMP/subterra-task-07-angle"
+      - name: Verify TASK 07 corrective analytical checks and guarded benchmark
+        run: |
+          reference_dir="$(mktemp -d)"
+          cp benchmarks/task-07-correction/source/reference_checks.py "$reference_dir/"
+          python3 "$reference_dir/reference_checks.py"
+          cmp "$reference_dir/REFERENCE_CHECK_RESULTS.json" benchmarks/task-07-correction/source/REFERENCE_CHECK_RESULTS.json
+          node tests/test-task-07-correction.cjs --archived
+          node tests/test-task-07-correction.cjs
+          node benchmarks/task-07-correction/run.cjs --out "$RUNNER_TEMP/task-07-corrective" --freeze
+          node benchmarks/task-07-correction/run.cjs --out "$RUNNER_TEMP/task-07-corrective" --score
+          cmp "$RUNNER_TEMP/task-07-corrective/summary.csv" benchmarks/task-07-correction/results/summary.csv
+          node -e 'require("node:assert/strict").equal(require(process.argv[1]).engineeringHash, require(process.argv[2]).engineeringHash)' "$RUNNER_TEMP/task-07-corrective/results.json" ./benchmarks/task-07-correction/results/results.json
+      - name: Verify final TASK 07 integration and isolate the comparative benchmark
+        run: |
+          node tests/test-task-07-integration.cjs
+          node benchmarks/task-07-integration/run.cjs --out "$RUNNER_TEMP/task-07-integration" --freeze
+          node benchmarks/task-07-integration/run.cjs --out "$RUNNER_TEMP/task-07-integration" --score
+          cmp "$RUNNER_TEMP/task-07-integration/summary.csv" benchmarks/task-07-integration/summary.csv
+      - name: Validate TASK 08 export formats and project integrity
+        run: |
+          node tests/test-task-08.cjs "$RUNNER_TEMP/subterra-task08-samples"
+          python3 -m venv "$RUNNER_TEMP/subterra-export-parsers"
+          "$RUNNER_TEMP/subterra-export-parsers/bin/pip" install --disable-pip-version-check ezdxf==1.4.5 pyproj==3.7.2
+          "$RUNNER_TEMP/subterra-export-parsers/bin/python" tests/check-task-08-formats.py "$RUNNER_TEMP/subterra-task08-samples"
+      - name: Retain TASK 08 engineering files and independent parser results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-08-export-samples
+          path: ${{ runner.temp }}/subterra-task08-samples/
+      - name: Retain final TASK 07 benchmark and held-out score
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-07-final-integration
+          path: ${{ runner.temp }}/task-07-integration/
+      - name: Retain TASK 07 corrective benchmark
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-07-corrective-benchmark
+          path: ${{ runner.temp }}/task-07-corrective/
+      - name: Retain TASK 07 synthetic validation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-07-angle-controls
+          path: ${{ runner.temp }}/subterra-task-07-angle/
+      - name: Retain TASK 06 benchmark artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-06-validation
+          path: ${{ runner.temp }}/subterra-task-06/
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run existing browser regression
+        run: |
+          npm install --prefix "$RUNNER_TEMP/subterra-browser" --no-package-lock --no-audit --no-fund playwright@1.62.0
+          SUBTERRA_CHROMIUM_PATH="$(command -v google-chrome)"
+          export SUBTERRA_CHROMIUM_PATH
+          export NODE_PATH="$RUNNER_TEMP/subterra-browser/node_modules"
+          node tests/check-task-00a-browser.cjs
+          SUBTERRA_CORRECTIVE_SCREENSHOTS="$RUNNER_TEMP/task-07-corrective-screens" node tests/check-task-07-correction-browser.cjs
+      - name: Verify TASK 08 field operation without network and after restart
+        run: |
+          export SUBTERRA_CHROMIUM_PATH="$(command -v google-chrome)"
+          export NODE_PATH="$RUNNER_TEMP/subterra-browser/node_modules"
+          SUBTERRA_TASK08_ARTIFACTS="$RUNNER_TEMP/subterra-task08-browser" node tests/check-task-08-browser.cjs
+      - name: Verify TASK 11 clean-start release demonstration
+        run: |
+          export SUBTERRA_CHROMIUM_PATH="$(command -v google-chrome)"
+          export NODE_PATH="$RUNNER_TEMP/subterra-browser/node_modules"
+          SUBTERRA_TASK11_ARTIFACTS="$RUNNER_TEMP/subterra-task11-browser" node tests/check-task-11-release.cjs
+          python3 -m venv "$RUNNER_TEMP/subterra-demo-parsers"
+          "$RUNNER_TEMP/subterra-demo-parsers/bin/pip" install --disable-pip-version-check ezdxf==1.4.5 pyproj==3.7.2
+          "$RUNNER_TEMP/subterra-demo-parsers/bin/python" tests/check-task-11-formats.py "$RUNNER_TEMP/subterra-task11-browser" | tee "$RUNNER_TEMP/subterra-task11-browser/independent-sample-validation.json"
+      - name: Retain TASK 11 synthetic exports and Chromium evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-11-synthetic-release-evidence
+          path: ${{ runner.temp }}/subterra-task11-browser/
+      - name: Retain TASK 08 print PDF and offline Chromium evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-08-offline-chromium
+          path: ${{ runner.temp }}/subterra-task08-browser/
+      - name: Retain corrective Chromium screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-07-corrective-chromium
+          path: ${{ runner.temp }}/task-07-corrective-screens/

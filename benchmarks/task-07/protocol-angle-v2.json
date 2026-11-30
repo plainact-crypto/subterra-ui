@@ -1,0 +1,91 @@
+{
+  "schema": "subterra-benchmark/1",
+  "evaluationVersion": "TASK07-LOCAL-OUTWARD-ANGLE-v2",
+  "engine": {
+    "commit": "0483605b925cc817f139612bf975d7916390f5b1",
+    "version": "2.3.0",
+    "files": [
+      {
+        "path": "v2-integrity.js",
+        "sha256": "4d34254ab1f4a852d4f0c07322c6fa31d55dbc3f57c408555cb0eb2d6867c72f"
+      },
+      {
+        "path": "v2-survey.js",
+        "sha256": "f4a29f6919e2f15c95e518b6e90dc1b407879d367de9ba2d248a2d3cb40b5262"
+      },
+      {
+        "path": "v2-network.js",
+        "sha256": "55220c80fa9e6d1830c9b035176538395cc1f3e92d8f67b049f5e69dd8a50fd4"
+      },
+      {
+        "path": "v2-geometry.js",
+        "sha256": "7b9b6b35b17f33b6c3925959aff31e143baf79b844009d92df7a6949e907a9ee"
+      },
+      {
+        "path": "v2-engine.js",
+        "sha256": "3fdf4a9ab6229d5bc1b133c0fb7889b54a11e6109e21d015257a232faa2f988b"
+      },
+      {
+        "path": "v2-checklist.js",
+        "sha256": "f75059113474f89bcef75997483da210a5cd94956b97d322416d72a1e0f156bd"
+      },
+      {
+        "path": "v2-uncertainty.js",
+        "sha256": "6843e2226ac989ba053309793a95d81a38f03bd541f923529b380df75340123b"
+      },
+      {
+        "path": "v2-measurements.js",
+        "sha256": "680300f4871cf8b61b819158572241cec87291b7d86fffd1130f59ff4e6b8e1e"
+      }
+    ]
+  },
+  "rounds": [
+    "R0",
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "analyticalFrame": {
+    "id": "TASK06-LOCAL",
+    "version": "1",
+    "horizontalCrs": "LOCAL_METRIC",
+    "horizontalDatum": "TASK06-ANALYTICAL-ORIGIN",
+    "horizontalUnit": "m",
+    "verticalKind": "LOCAL_BENCHMARK",
+    "verticalReference": "TASK06-ANALYTICAL-BENCHMARK",
+    "verticalUnit": "m",
+    "axes": "EAST_NORTH_UP",
+    "northReference": "LOCAL_NORTH",
+    "surveyControlId": "TASK06-CONTROL"
+  },
+  "tolerance": 1e-09,
+  "search": {
+    "assetPairs": 5000,
+    "candidates": 10000,
+    "physicalEdges": 24,
+    "searchNodes": 20000
+  },
+  "targets": {
+    "horizontalP95M": 1,
+    "depthP95M": 1,
+    "precision": 0.9,
+    "recall": 0.9,
+    "observationReduction": 0.25,
+    "deterministic": true
+  },
+  "datasets": [
+    {
+      "id": "synthetic-angle-controls",
+      "kind": "analytical",
+      "rankOpeningDirections": true,
+      "input": {
+        "path": "benchmarks/task-07/fixtures/angle-observations-v2.json",
+        "sha256": "7f2c371a55fd920b918adcdc781e390a40cb915499f8e57484e8863c5df5a57d"
+      },
+      "reference": {
+        "path": "benchmarks/task-07/fixtures/angle-reference.json",
+        "sha256": "936c8b68698a96452d5bd7576b56d358c0b99762c55fb153dca60282f1c71d6d"
+      }
+    }
+  ]
+}

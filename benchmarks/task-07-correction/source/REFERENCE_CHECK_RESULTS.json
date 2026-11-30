@@ -1,0 +1,199 @@
+{
+  "type": "ANALYTICAL_PRIMITIVES_ONLY",
+  "count": 30,
+  "passed": 30,
+  "results": [
+    {
+      "id": "01 reverse fall",
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "pass": true
+    },
+    {
+      "id": "02 uncertain fall",
+      "actual": "OVERLAP",
+      "expected": "OVERLAP",
+      "pass": true
+    },
+    {
+      "id": "03 low slope",
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "pass": true
+    },
+    {
+      "id": "04 viable slope",
+      "actual": "PASS",
+      "expected": "PASS",
+      "pass": true
+    },
+    {
+      "id": "05 boundary overlap",
+      "actual": "OVERLAP",
+      "expected": "OVERLAP",
+      "pass": true
+    },
+    {
+      "id": "06 variable horizontal length",
+      "actual": "OVERLAP",
+      "expected": "OVERLAP",
+      "pass": true
+    },
+    {
+      "id": "07 negative fall corners",
+      "actual": [
+        -0.2,
+        -0.05
+      ],
+      "expected": [
+        -0.2,
+        -0.05
+      ],
+      "pass": true
+    },
+    {
+      "id": "08 source axis east",
+      "actual": 0.0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "09 receiving outward west",
+      "actual": 0.0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "10 reversed receiver",
+      "actual": 180.0,
+      "expected": 180,
+      "pass": true
+    },
+    {
+      "id": "11 cylinder side roots",
+      "actual": [
+        9.0,
+        11.0
+      ],
+      "expected": [
+        9,
+        11
+      ],
+      "pass": true
+    },
+    {
+      "id": "12 finite wall z miss",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "13 normal aperture fail",
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "pass": true
+    },
+    {
+      "id": "14 oblique 30 degree pass",
+      "actual": "PASS",
+      "expected": "PASS",
+      "pass": true
+    },
+    {
+      "id": "15 oblique 65 degree fail",
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "pass": true
+    },
+    {
+      "id": "16 oblique ambiguous sufficient bounds",
+      "actual": "UNKNOWN",
+      "expected": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "id": "17 cover",
+      "actual": 2.700000000000003,
+      "expected": 2.7,
+      "pass": true
+    },
+    {
+      "id": "18 curvature radius rounded to .01 m",
+      "actual": 137.52,
+      "expected": 137.52,
+      "pass": true
+    },
+    {
+      "id": "19 open scope matching",
+      "actual": 2,
+      "expected": 2,
+      "pass": true
+    },
+    {
+      "id": "20 closure matching",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "id": "21 two incompatible edges",
+      "actual": 2,
+      "expected": 2,
+      "pass": true
+    },
+    {
+      "id": "22 common edge despite unrelated ambiguity",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "23 conclusive reduction",
+      "actual": 2,
+      "expected": 2,
+      "pass": true
+    },
+    {
+      "id": "24 overall reduction",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "25 guaranteed volume reduction",
+      "actual": 2,
+      "expected": 2,
+      "pass": true
+    },
+    {
+      "id": "26 shared covariance cancellation",
+      "actual": 0.0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "27 Manning velocity rounded",
+      "actual": 1.189,
+      "expected": 1.189,
+      "pass": true
+    },
+    {
+      "id": "28 shear rounded",
+      "actual": 6.362,
+      "expected": 6.362,
+      "pass": true
+    },
+    {
+      "id": "29 candidate score lower",
+      "actual": 60.0,
+      "expected": 60,
+      "pass": true
+    },
+    {
+      "id": "30 candidate score upper",
+      "actual": 100.0,
+      "expected": 100,
+      "pass": true
+    }
+  ]
+}

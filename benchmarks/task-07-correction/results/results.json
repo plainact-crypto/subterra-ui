@@ -1,0 +1,6946 @@
+{
+  "schema": "subterra-corrective-results/1",
+  "version": "TASK07-CORRECTIVE-v1",
+  "inputHash": "71e8fb48342e1832f351f82a8e3b259949c9865008a18199c4f58105cfc5e925",
+  "referenceHash": "035f390cbe4e45ede8ab01c8401e078f32b77a90a8096d32e5e4c804b3f8ea55",
+  "referenceAccessDenied": true,
+  "engineeringHash": "dca803030d0e6caacc5f7f1917d6b3d2669e4cc98536ce3343257ec0bc8750f6",
+  "replayHash": "dca803030d0e6caacc5f7f1917d6b3d2669e4cc98536ce3343257ec0bc8750f6",
+  "sources": [
+    {
+      "path": "v2-integrity.js",
+      "sha256": "4d34254ab1f4a852d4f0c07322c6fa31d55dbc3f57c408555cb0eb2d6867c72f"
+    },
+    {
+      "path": "v2-survey.js",
+      "sha256": "f4a29f6919e2f15c95e518b6e90dc1b407879d367de9ba2d248a2d3cb40b5262"
+    },
+    {
+      "path": "v2-network.js",
+      "sha256": "55220c80fa9e6d1830c9b035176538395cc1f3e92d8f67b049f5e69dd8a50fd4"
+    },
+    {
+      "path": "v2-geometry.js",
+      "sha256": "7b9b6b35b17f33b6c3925959aff31e143baf79b844009d92df7a6949e907a9ee"
+    },
+    {
+      "path": "v2-engine.js",
+      "sha256": "3fdf4a9ab6229d5bc1b133c0fb7889b54a11e6109e21d015257a232faa2f988b"
+    },
+    {
+      "path": "v2-checklist.js",
+      "sha256": "f75059113474f89bcef75997483da210a5cd94956b97d322416d72a1e0f156bd"
+    },
+    {
+      "path": "v2-uncertainty.js",
+      "sha256": "6843e2226ac989ba053309793a95d81a38f03bd541f923529b380df75340123b"
+    },
+    {
+      "path": "v2-measurements.js",
+      "sha256": "680300f4871cf8b61b819158572241cec87291b7d86fffd1130f59ff4e6b8e1e"
+    },
+    {
+      "path": "v2-inference-math.js",
+      "sha256": "797d26d71e3700425be537f60866d413c38835d483a6bd861d2823c64b541a57"
+    },
+    {
+      "path": "v2-inference.js",
+      "sha256": "446338817b7f719ec76a217ad64988d2423dc7ea53b71d8748b703e137fcea4d"
+    }
+  ],
+  "runtime": {
+    "node": "v22.23.5",
+    "arch": "x64",
+    "platform": "linux",
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "logicalCpus": 4
+  },
+  "cases": [
+    {
+      "id": "closed-grade",
+      "stage": "R0",
+      "observations": {
+        "visible": 4,
+        "inventory": 0,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [],
+        "predictions": [],
+        "excluded": [],
+        "status": "NOT_APPLICABLE_COVER_SCAN",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [],
+        "retained": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "NOT_APPLICABLE_COVER_SCAN",
+          "status": "INCOMPLETE",
+          "count": null,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "COVER_PAIRS_ONLY"
+          },
+          "reasons": [
+            "COVER_SCAN_OMITS_PHYSICAL_PORT_MATCHING"
+          ],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 0,
+          "originalAssignments": null
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "closed-grade",
+      "stage": "R1",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 6,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "[\"subterra-measurement-priorities/1\",\"PIPE_INVERT\",\"[\\\"A\\\",\\\"P\\\"]\"]",
+          "status": "READY",
+          "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]",
+          "capture": {
+            "type": "CHECKLIST",
+            "taskId": "[\"PIPE_INVERT\",\"A\",\"P\",null]",
+            "selection": {
+              "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]"
+            },
+            "mode": "capture",
+            "observationId": null
+          },
+          "title": "Measure internal invert XYZ",
+          "kind": "PIPE_INVERT",
+          "rule": "G03",
+          "reason": "OBTAIN_BOUNDED_OBSERVATION_FOR_NAMED_COMPETITOR",
+          "guaranteedReduction": 0,
+          "conclusiveOnlyMinimumReduction": 0,
+          "outcomes": [
+            {
+              "id": "BOUNDED_MODEL_FAIL",
+              "reduction": 2,
+              "remaining": 4
+            },
+            {
+              "id": "COMPATIBLE_OR_NO_ELIMINATION",
+              "reduction": 0,
+              "remaining": 6
+            },
+            {
+              "id": "INCONCLUSIVE_OR_UNOBSERVABLE",
+              "reduction": 0,
+              "remaining": 6
+            }
+          ],
+          "measureSource": [
+            {
+              "assetId": "A",
+              "openingId": "P"
+            }
+          ],
+          "effort": {
+            "personMinutes": null,
+            "crewSize": null,
+            "crewRequirements": null,
+            "cost": null,
+            "reference": null
+          },
+          "advancedEscalation": "ONLY_AFTER_EXISTING_METHOD_AND_ACCESS_REVIEW"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "closed-grade",
+      "stage": "R2",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 6
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ]
+        ],
+        "excluded": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ]
+        ],
+        "status": "INFERRED_UNIQUE_WITHIN_MODEL",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 0,
+              "z": 97
+            },
+            "crownCoverM": 2.700000000000003
+          },
+          {
+            "port": [
+              "C",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 60,
+              "z": 96.4
+            },
+            "crownCoverM": null
+          }
+        ],
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 2,
+          "commonEdges": [
+            "[\"DIRECT_PORT_PAIR\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"C\\\",\\\"P\\\"]\"]"
+          ],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": null,
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": false,
+          "unresolved": false
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": 0,
+        "error": {
+          "h": [
+            0,
+            0
+          ],
+          "z": [
+            0,
+            0
+          ],
+          "d": [
+            2.6645352591003757e-15
+          ]
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 0,
+              "z": 97
+            },
+            "crownCoverM": 2.700000000000003
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": {
+              "x": 60,
+              "y": 0,
+              "z": 97.1
+            },
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "open-grade",
+      "stage": "R0",
+      "observations": {
+        "visible": 4,
+        "inventory": 0,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [],
+        "predictions": [],
+        "excluded": [],
+        "status": "NOT_APPLICABLE_COVER_SCAN",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [],
+        "retained": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "NOT_APPLICABLE_COVER_SCAN",
+          "status": "INCOMPLETE",
+          "count": null,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "COVER_PAIRS_ONLY"
+          },
+          "reasons": [
+            "COVER_SCAN_OMITS_PHYSICAL_PORT_MATCHING"
+          ],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 0,
+          "originalAssignments": null
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "open-grade",
+      "stage": "R1",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 10,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "[\"subterra-measurement-priorities/1\",\"PIPE_INVERT\",\"[\\\"A\\\",\\\"P\\\"]\"]",
+          "status": "READY",
+          "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]",
+          "capture": {
+            "type": "CHECKLIST",
+            "taskId": "[\"PIPE_INVERT\",\"A\",\"P\",null]",
+            "selection": {
+              "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]"
+            },
+            "mode": "capture",
+            "observationId": null
+          },
+          "title": "Measure internal invert XYZ",
+          "kind": "PIPE_INVERT",
+          "rule": "G03",
+          "reason": "OBTAIN_BOUNDED_OBSERVATION_FOR_NAMED_COMPETITOR",
+          "guaranteedReduction": 0,
+          "conclusiveOnlyMinimumReduction": 0,
+          "outcomes": [
+            {
+              "id": "BOUNDED_MODEL_FAIL",
+              "reduction": 2,
+              "remaining": 8
+            },
+            {
+              "id": "COMPATIBLE_OR_NO_ELIMINATION",
+              "reduction": 0,
+              "remaining": 10
+            },
+            {
+              "id": "INCONCLUSIVE_OR_UNOBSERVABLE",
+              "reduction": 0,
+              "remaining": 10
+            }
+          ],
+          "measureSource": [
+            {
+              "assetId": "A",
+              "openingId": "P"
+            }
+          ],
+          "effort": {
+            "personMinutes": null,
+            "crewSize": null,
+            "crewRequirements": null,
+            "cost": null,
+            "reference": null
+          },
+          "advancedEscalation": "ONLY_AFTER_EXISTING_METHOD_AND_ACCESS_REVIEW"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "open-grade",
+      "stage": "R2",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 4
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ]
+        ],
+        "excluded": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "status": "SINGLE_NAMED_CANDIDATE",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 6,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": 0,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 0,
+              "z": 97
+            },
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": {
+              "x": 60,
+              "y": 0,
+              "z": 97.1
+            },
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "boundary",
+      "stage": "R0",
+      "observations": {
+        "visible": 4,
+        "inventory": 0,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [],
+        "predictions": [],
+        "excluded": [],
+        "status": "NOT_APPLICABLE_COVER_SCAN",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [],
+        "retained": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "NOT_APPLICABLE_COVER_SCAN",
+          "status": "INCOMPLETE",
+          "count": null,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "COVER_PAIRS_ONLY"
+          },
+          "reasons": [
+            "COVER_SCAN_OMITS_PHYSICAL_PORT_MATCHING"
+          ],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 0,
+          "originalAssignments": null
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "boundary",
+      "stage": "R1",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 6,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "[\"subterra-measurement-priorities/1\",\"PIPE_INVERT\",\"[\\\"A\\\",\\\"P\\\"]\"]",
+          "status": "READY",
+          "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]",
+          "capture": {
+            "type": "CHECKLIST",
+            "taskId": "[\"PIPE_INVERT\",\"A\",\"P\",null]",
+            "selection": {
+              "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]"
+            },
+            "mode": "capture",
+            "observationId": null
+          },
+          "title": "Measure internal invert XYZ",
+          "kind": "PIPE_INVERT",
+          "rule": "G03",
+          "reason": "OBTAIN_BOUNDED_OBSERVATION_FOR_NAMED_COMPETITOR",
+          "guaranteedReduction": 0,
+          "conclusiveOnlyMinimumReduction": 0,
+          "outcomes": [
+            {
+              "id": "BOUNDED_MODEL_FAIL",
+              "reduction": 2,
+              "remaining": 4
+            },
+            {
+              "id": "COMPATIBLE_OR_NO_ELIMINATION",
+              "reduction": 0,
+              "remaining": 6
+            },
+            {
+              "id": "INCONCLUSIVE_OR_UNOBSERVABLE",
+              "reduction": 0,
+              "remaining": 6
+            }
+          ],
+          "measureSource": [
+            {
+              "assetId": "A",
+              "openingId": "P"
+            }
+          ],
+          "effort": {
+            "personMinutes": null,
+            "crewSize": null,
+            "crewRequirements": null,
+            "cost": null,
+            "reference": null
+          },
+          "advancedEscalation": "ONLY_AFTER_EXISTING_METHOD_AND_ACCESS_REVIEW"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "boundary",
+      "stage": "R2",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 4
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 4,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": 0,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 0,
+              "z": 97
+            },
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": {
+              "x": 60,
+              "y": 0,
+              "z": 97.1
+            },
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "curved-unknown",
+      "stage": "R0",
+      "observations": {
+        "visible": 4,
+        "inventory": 0,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "D",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [],
+        "predictions": [],
+        "excluded": [],
+        "status": "NOT_APPLICABLE_COVER_SCAN",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [],
+        "retained": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "NOT_APPLICABLE_COVER_SCAN",
+          "status": "INCOMPLETE",
+          "count": null,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "COVER_PAIRS_ONLY"
+          },
+          "reasons": [
+            "COVER_SCAN_OMITS_PHYSICAL_PORT_MATCHING"
+          ],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 0,
+          "originalAssignments": null
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "curved-unknown",
+      "stage": "R1",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "D",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 6,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "[\"subterra-measurement-priorities/1\",\"PIPE_INVERT\",\"[\\\"A\\\",\\\"P\\\"]\"]",
+          "status": "READY",
+          "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]",
+          "capture": {
+            "type": "CHECKLIST",
+            "taskId": "[\"PIPE_INVERT\",\"A\",\"P\",null]",
+            "selection": {
+              "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]"
+            },
+            "mode": "capture",
+            "observationId": null
+          },
+          "title": "Measure internal invert XYZ",
+          "kind": "PIPE_INVERT",
+          "rule": "G03",
+          "reason": "OBTAIN_BOUNDED_OBSERVATION_FOR_NAMED_COMPETITOR",
+          "guaranteedReduction": 0,
+          "conclusiveOnlyMinimumReduction": 0,
+          "outcomes": [
+            {
+              "id": "BOUNDED_MODEL_FAIL",
+              "reduction": null,
+              "remaining": null
+            },
+            {
+              "id": "COMPATIBLE_OR_NO_ELIMINATION",
+              "reduction": 0,
+              "remaining": 6
+            },
+            {
+              "id": "INCONCLUSIVE_OR_UNOBSERVABLE",
+              "reduction": 0,
+              "remaining": 6
+            }
+          ],
+          "measureSource": [
+            {
+              "assetId": "A",
+              "openingId": "P"
+            }
+          ],
+          "effort": {
+            "personMinutes": null,
+            "crewSize": null,
+            "crewRequirements": null,
+            "cost": null,
+            "reference": null
+          },
+          "advancedEscalation": "ONLY_AFTER_EXISTING_METHOD_AND_ACCESS_REVIEW"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "curved-unknown",
+      "stage": "R2",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 4
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "D",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 4,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": 0,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 0,
+              "z": 97
+            },
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": {
+              "x": 60,
+              "y": 0,
+              "z": 97.1
+            },
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "legacy-advisory",
+      "stage": "R0",
+      "observations": {
+        "visible": 4,
+        "inventory": 0,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "D",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [],
+        "predictions": [],
+        "excluded": [],
+        "status": "NOT_APPLICABLE_COVER_SCAN",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [],
+        "retained": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "NOT_APPLICABLE_COVER_SCAN",
+          "status": "INCOMPLETE",
+          "count": null,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "COVER_PAIRS_ONLY"
+          },
+          "reasons": [
+            "COVER_SCAN_OMITS_PHYSICAL_PORT_MATCHING"
+          ],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 0,
+          "originalAssignments": null
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "legacy-advisory",
+      "stage": "R1",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "D",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 6,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "legacy-advisory",
+      "stage": "R2",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 4
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "D",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 4,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": 0,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 0,
+              "z": 97
+            },
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": {
+              "x": 60,
+              "y": 0,
+              "z": 97.1
+            },
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "pressure-exception",
+      "stage": "R0",
+      "observations": {
+        "visible": 4,
+        "inventory": 0,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "B",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [],
+        "predictions": [],
+        "excluded": [],
+        "status": "NOT_APPLICABLE_COVER_SCAN",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [],
+        "retained": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "NOT_APPLICABLE_COVER_SCAN",
+          "status": "INCOMPLETE",
+          "count": null,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "COVER_PAIRS_ONLY"
+          },
+          "reasons": [
+            "COVER_SCAN_OMITS_PHYSICAL_PORT_MATCHING"
+          ],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 0,
+          "originalAssignments": null
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "pressure-exception",
+      "stage": "R1",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "B",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 6,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": false
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "pressure-exception",
+      "stage": "R2",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 4
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "B",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 6,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 0,
+              "z": 97
+            },
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": {
+              "x": 60,
+              "y": 0,
+              "z": 97.1
+            },
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": false
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "conflicting",
+      "stage": "R0",
+      "observations": {
+        "visible": 4,
+        "inventory": 0,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [],
+        "predictions": [],
+        "excluded": [],
+        "status": "NOT_APPLICABLE_COVER_SCAN",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [],
+        "retained": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "NOT_APPLICABLE_COVER_SCAN",
+          "status": "INCOMPLETE",
+          "count": null,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "COVER_PAIRS_ONLY"
+          },
+          "reasons": [
+            "COVER_SCAN_OMITS_PHYSICAL_PORT_MATCHING"
+          ],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 0,
+          "originalAssignments": null
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "conflicting",
+      "stage": "R1",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 6,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "[\"subterra-measurement-priorities/1\",\"PIPE_INVERT\",\"[\\\"A\\\",\\\"P\\\"]\"]",
+          "status": "READY",
+          "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]",
+          "capture": {
+            "type": "CHECKLIST",
+            "taskId": "[\"PIPE_INVERT\",\"A\",\"P\",null]",
+            "selection": {
+              "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]"
+            },
+            "mode": "capture",
+            "observationId": null
+          },
+          "title": "Measure internal invert XYZ",
+          "kind": "PIPE_INVERT",
+          "rule": "G03",
+          "reason": "OBTAIN_BOUNDED_OBSERVATION_FOR_NAMED_COMPETITOR",
+          "guaranteedReduction": 0,
+          "conclusiveOnlyMinimumReduction": 0,
+          "outcomes": [
+            {
+              "id": "BOUNDED_MODEL_FAIL",
+              "reduction": 2,
+              "remaining": 4
+            },
+            {
+              "id": "COMPATIBLE_OR_NO_ELIMINATION",
+              "reduction": 0,
+              "remaining": 6
+            },
+            {
+              "id": "INCONCLUSIVE_OR_UNOBSERVABLE",
+              "reduction": 0,
+              "remaining": 6
+            }
+          ],
+          "measureSource": [
+            {
+              "assetId": "A",
+              "openingId": "P"
+            }
+          ],
+          "effort": {
+            "personMinutes": null,
+            "crewSize": null,
+            "crewRequirements": null,
+            "cost": null,
+            "reference": null
+          },
+          "advancedEscalation": "ONLY_AFTER_EXISTING_METHOD_AND_ACCESS_REVIEW"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "conflicting",
+      "stage": "R2",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 5
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 6,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 0,
+              "z": 97.3
+            },
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": {
+              "x": 60,
+              "y": 0,
+              "z": 97.1
+            },
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "bounded-limit",
+      "stage": "R0",
+      "observations": {
+        "visible": 4,
+        "inventory": 0,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [],
+        "predictions": [],
+        "excluded": [],
+        "status": "NOT_APPLICABLE_COVER_SCAN",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [],
+        "retained": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": false,
+          "legacyStatus": "NOT_APPLICABLE_COVER_SCAN",
+          "status": "INCOMPLETE",
+          "count": null,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 1,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "COVER_PAIRS_ONLY"
+          },
+          "reasons": [
+            "COVER_SCAN_OMITS_PHYSICAL_PORT_MATCHING"
+          ],
+          "originalNamedCandidates": 2,
+          "originalPhysicalEdges": 0,
+          "originalAssignments": null
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "bounded-limit",
+      "stage": "R1",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "INCOMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 1,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": false,
+          "legacyStatus": "INCOMPLETE",
+          "status": "INCOMPLETE",
+          "count": null,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 1,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [
+            "CANDIDATE_SEARCH_INCOMPLETE"
+          ],
+          "originalNamedCandidates": 2,
+          "originalPhysicalEdges": 1,
+          "originalAssignments": null
+        },
+        "measurement": {
+          "id": "[\"subterra-measurement-priorities/1\",\"PIPE_INVERT\",\"[\\\"A\\\",\\\"P\\\"]\"]",
+          "status": "READY",
+          "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]",
+          "capture": {
+            "type": "CHECKLIST",
+            "taskId": "[\"PIPE_INVERT\",\"A\",\"P\",null]",
+            "selection": {
+              "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]"
+            },
+            "mode": "capture",
+            "observationId": null
+          },
+          "title": "Measure internal invert XYZ",
+          "kind": "PIPE_INVERT",
+          "rule": "G03",
+          "reason": "OBTAIN_BOUNDED_OBSERVATION_FOR_NAMED_COMPETITOR",
+          "guaranteedReduction": null,
+          "conclusiveOnlyMinimumReduction": null,
+          "outcomes": [
+            {
+              "id": "BOUNDED_MODEL_FAIL",
+              "reduction": null,
+              "remaining": null
+            },
+            {
+              "id": "COMPATIBLE_OR_NO_ELIMINATION",
+              "reduction": null,
+              "remaining": null
+            },
+            {
+              "id": "INCONCLUSIVE_OR_UNOBSERVABLE",
+              "reduction": null,
+              "remaining": null
+            }
+          ],
+          "measureSource": [
+            {
+              "assetId": "A",
+              "openingId": "P"
+            }
+          ],
+          "effort": {
+            "personMinutes": null,
+            "crewSize": null,
+            "crewRequirements": null,
+            "cost": null,
+            "reference": null
+          },
+          "advancedEscalation": "ONLY_AFTER_EXISTING_METHOD_AND_ACCESS_REVIEW"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 1,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "bounded-limit",
+      "stage": "R2",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 4
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "INCOMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 1,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "retained": [],
+        "excluded": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": false,
+          "legacyStatus": "INCOMPLETE",
+          "status": "INCOMPLETE",
+          "count": null,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 1,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [
+            "CANDIDATE_SEARCH_INCOMPLETE"
+          ],
+          "originalNamedCandidates": 2,
+          "originalPhysicalEdges": 1,
+          "originalAssignments": null
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 1,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": 0,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 0,
+              "z": 97
+            },
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": {
+              "x": 60,
+              "y": 0,
+              "z": 97.1
+            },
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "wrong-required-model",
+      "stage": "R0",
+      "observations": {
+        "visible": 4,
+        "inventory": 0,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "D",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [],
+        "predictions": [],
+        "excluded": [],
+        "status": "NOT_APPLICABLE_COVER_SCAN",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [],
+        "retained": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "NOT_APPLICABLE_COVER_SCAN",
+          "status": "INCOMPLETE",
+          "count": null,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "COVER_PAIRS_ONLY"
+          },
+          "reasons": [
+            "COVER_SCAN_OMITS_PHYSICAL_PORT_MATCHING"
+          ],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 0,
+          "originalAssignments": null
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "wrong-required-model",
+      "stage": "R1",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "D",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 6,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "[\"subterra-measurement-priorities/1\",\"PIPE_INVERT\",\"[\\\"A\\\",\\\"P\\\"]\"]",
+          "status": "READY",
+          "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]",
+          "capture": {
+            "type": "CHECKLIST",
+            "taskId": "[\"PIPE_INVERT\",\"A\",\"P\",null]",
+            "selection": {
+              "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]"
+            },
+            "mode": "capture",
+            "observationId": null
+          },
+          "title": "Measure internal invert XYZ",
+          "kind": "PIPE_INVERT",
+          "rule": "G03",
+          "reason": "OBTAIN_BOUNDED_OBSERVATION_FOR_NAMED_COMPETITOR",
+          "guaranteedReduction": 0,
+          "conclusiveOnlyMinimumReduction": 0,
+          "outcomes": [
+            {
+              "id": "BOUNDED_MODEL_FAIL",
+              "reduction": 2,
+              "remaining": 4
+            },
+            {
+              "id": "COMPATIBLE_OR_NO_ELIMINATION",
+              "reduction": 0,
+              "remaining": 6
+            },
+            {
+              "id": "INCONCLUSIVE_OR_UNOBSERVABLE",
+              "reduction": 0,
+              "remaining": 6
+            }
+          ],
+          "measureSource": [
+            {
+              "assetId": "A",
+              "openingId": "P"
+            }
+          ],
+          "effort": {
+            "personMinutes": null,
+            "crewSize": null,
+            "crewRequirements": null,
+            "cost": null,
+            "reference": null
+          },
+          "advancedEscalation": "ONLY_AFTER_EXISTING_METHOD_AND_ACCESS_REVIEW"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "wrong-required-model",
+      "stage": "R2",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 4
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "D",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ]
+        ],
+        "excluded": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ]
+        ],
+        "status": "INFERRED_UNIQUE_WITHIN_MODEL",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 0,
+              "z": 97
+            },
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "C",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 60,
+              "z": 96.4
+            },
+            "crownCoverM": null
+          }
+        ],
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 2,
+          "commonEdges": [
+            "[\"DIRECT_PORT_PAIR\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"C\\\",\\\"P\\\"]\"]"
+          ],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": null,
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 1,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 1,
+        "falseExclusionPerExcluded": 0.5,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 0,
+              "z": 97
+            },
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": {
+              "x": 60,
+              "y": 0,
+              "z": 97.1
+            },
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "acquisition",
+      "stage": "R0",
+      "observations": {
+        "visible": 4,
+        "inventory": 0,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [],
+        "predictions": [],
+        "excluded": [],
+        "status": "NOT_APPLICABLE_COVER_SCAN",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [],
+        "retained": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "NOT_APPLICABLE_COVER_SCAN",
+          "status": "INCOMPLETE",
+          "count": null,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "COVER_PAIRS_ONLY"
+          },
+          "reasons": [
+            "COVER_SCAN_OMITS_PHYSICAL_PORT_MATCHING"
+          ],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 0,
+          "originalAssignments": null
+        },
+        "measurement": {
+          "id": "ENGINEERING-REVIEW/main",
+          "status": "REVIEW_ONLY",
+          "candidateId": null,
+          "capture": null,
+          "title": "Reconcile declarations or available bounded observations",
+          "reason": "NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
+          "guaranteedReduction": null,
+          "advancedEscalation": "REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 0,
+          "candidateTruth": 1,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "acquisition",
+      "stage": "R1",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 0
+      },
+      "replay": null,
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "excluded": [],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 6,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "[\"subterra-measurement-priorities/1\",\"PIPE_INVERT\",\"[\\\"A\\\",\\\"P\\\"]\"]",
+          "status": "READY",
+          "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]",
+          "capture": {
+            "type": "CHECKLIST",
+            "taskId": "[\"PIPE_INVERT\",\"A\",\"P\",null]",
+            "selection": {
+              "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]"
+            },
+            "mode": "capture",
+            "observationId": null
+          },
+          "title": "Measure internal invert XYZ",
+          "kind": "PIPE_INVERT",
+          "rule": "G03",
+          "reason": "OBTAIN_BOUNDED_OBSERVATION_FOR_NAMED_COMPETITOR",
+          "guaranteedReduction": 0,
+          "conclusiveOnlyMinimumReduction": 0,
+          "outcomes": [
+            {
+              "id": "BOUNDED_MODEL_FAIL",
+              "reduction": 2,
+              "remaining": 4
+            },
+            {
+              "id": "COMPATIBLE_OR_NO_ELIMINATION",
+              "reduction": 0,
+              "remaining": 6
+            },
+            {
+              "id": "INCONCLUSIVE_OR_UNOBSERVABLE",
+              "reduction": 0,
+              "remaining": 6
+            }
+          ],
+          "measureSource": [
+            {
+              "assetId": "A",
+              "openingId": "P"
+            }
+          ],
+          "effort": {
+            "personMinutes": null,
+            "crewSize": null,
+            "crewRequirements": null,
+            "cost": null,
+            "reference": null
+          },
+          "advancedEscalation": "ONLY_AFTER_EXISTING_METHOD_AND_ACCESS_REVIEW"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    },
+    {
+      "id": "acquisition",
+      "stage": "R2",
+      "observations": {
+        "visible": 4,
+        "inventory": 4,
+        "xyz": 3
+      },
+      "replay": {
+        "adaptive": {
+          "requested": [
+            "[\"PIPE_INVERT\",\"B\",\"P\",null]"
+          ],
+          "acquired": [
+            "I-B"
+          ],
+          "required": 1,
+          "outcome": {
+            "status": "INFERRED_UNIQUE_WITHIN_MODEL",
+            "edgeId": "[\"DIRECT_PORT_PAIR\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"C\\\",\\\"P\\\"]\"]",
+            "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"C\\\",\\\"P\\\"]\"]",
+            "physicalVerification": "UNESTABLISHED"
+          }
+        },
+        "fixed": {
+          "requested": [
+            "RECHECK-A",
+            "I-B"
+          ],
+          "acquired": [
+            "RECHECK-A",
+            "I-B"
+          ],
+          "required": 2,
+          "outcome": {
+            "status": "INFERRED_UNIQUE_WITHIN_MODEL",
+            "edgeId": "[\"DIRECT_PORT_PAIR\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"C\\\",\\\"P\\\"]\"]",
+            "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"C\\\",\\\"P\\\"]\"]",
+            "physicalVerification": "UNESTABLISHED"
+          }
+        },
+        "guaranteedReduction": 0,
+        "outcomes": [
+          {
+            "id": "BOUNDED_MODEL_FAIL",
+            "reduction": 2,
+            "remaining": 2
+          },
+          {
+            "id": "COMPATIBLE_OR_NO_ELIMINATION",
+            "reduction": 0,
+            "remaining": 4
+          },
+          {
+            "id": "INCONCLUSIVE_OR_UNOBSERVABLE",
+            "reduction": 0,
+            "remaining": 4
+          }
+        ],
+        "reduction": 0.5
+      },
+      "truth": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "base": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "excluded": [],
+        "status": "COMPLETE",
+        "geometry": null,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "corrective": {
+        "candidates": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "retained": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ],
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ]
+        ],
+        "excluded": [
+          [
+            "A",
+            "P",
+            "D",
+            "P"
+          ]
+        ],
+        "predictions": [],
+        "status": "UNRESOLVED",
+        "geometry": null,
+        "search": {
+          "candidateComplete": true,
+          "legacyStatus": "COMPLETE",
+          "status": "COMPLETE",
+          "count": 4,
+          "commonEdges": [],
+          "limits": {
+            "assetPairs": 256,
+            "candidates": 512,
+            "physicalEdges": 24,
+            "searchNodes": 20000,
+            "mode": "NETWORK"
+          },
+          "reasons": [],
+          "originalNamedCandidates": 12,
+          "originalPhysicalEdges": 6,
+          "originalAssignments": 10
+        },
+        "measurement": {
+          "id": "[\"subterra-measurement-priorities/1\",\"PIPE_INVERT\",\"[\\\"B\\\",\\\"P\\\"]\"]",
+          "status": "READY",
+          "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]",
+          "capture": {
+            "type": "CHECKLIST",
+            "taskId": "[\"PIPE_INVERT\",\"B\",\"P\",null]",
+            "selection": {
+              "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"B\\\",\\\"P\\\"]\"]"
+            },
+            "mode": "capture",
+            "observationId": null
+          },
+          "title": "Measure internal invert XYZ",
+          "kind": "PIPE_INVERT",
+          "rule": "G03",
+          "reason": "OBTAIN_BOUNDED_OBSERVATION_FOR_NAMED_COMPETITOR",
+          "guaranteedReduction": 0,
+          "conclusiveOnlyMinimumReduction": 0,
+          "outcomes": [
+            {
+              "id": "BOUNDED_MODEL_FAIL",
+              "reduction": 2,
+              "remaining": 2
+            },
+            {
+              "id": "COMPATIBLE_OR_NO_ELIMINATION",
+              "reduction": 0,
+              "remaining": 4
+            },
+            {
+              "id": "INCONCLUSIVE_OR_UNOBSERVABLE",
+              "reduction": 0,
+              "remaining": 4
+            }
+          ],
+          "measureSource": [
+            {
+              "assetId": "B",
+              "openingId": "P"
+            }
+          ],
+          "effort": {
+            "personMinutes": null,
+            "crewSize": null,
+            "crewRequirements": null,
+            "cost": null,
+            "reference": null
+          },
+          "advancedEscalation": "ONLY_AFTER_EXISTING_METHOD_AND_ACCESS_REVIEW"
+        },
+        "originalAlignedRouteUnknown": true,
+        "metrics": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": 1,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": 0,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      },
+      "nearest": {
+        "candidates": [],
+        "excluded": [],
+        "predictions": [
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ],
+        "status": "NEAREST_VISIBLE_COVER_ASSUMPTION",
+        "geometry": [
+          {
+            "port": [
+              "A",
+              "P"
+            ],
+            "invert": {
+              "x": 0,
+              "y": 0,
+              "z": 97
+            },
+            "crownCoverM": null
+          },
+          {
+            "port": [
+              "B",
+              "P"
+            ],
+            "invert": null,
+            "crownCoverM": null
+          }
+        ],
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        },
+        "falseExclusions": 0,
+        "survivingRecall": null,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "h": [],
+          "z": [],
+          "d": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "R0": {
+      "base": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "coverage": 0,
+        "abstentions": 10,
+        "candidateRecall": 0,
+        "survivingRecall": 0,
+        "enumerated": 0,
+        "truth": 10,
+        "excluded": 0,
+        "falseExclusions": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "horizontalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "verticalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "depthM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          }
+        }
+      },
+      "corrective": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "coverage": 0,
+        "abstentions": 10,
+        "candidateRecall": 0,
+        "survivingRecall": 0,
+        "enumerated": 0,
+        "truth": 10,
+        "excluded": 0,
+        "falseExclusions": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "horizontalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "verticalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "depthM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          }
+        }
+      },
+      "nearest": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "coverage": 0,
+        "abstentions": 10,
+        "candidateRecall": null,
+        "survivingRecall": null,
+        "enumerated": null,
+        "truth": 10,
+        "excluded": 0,
+        "falseExclusions": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "horizontalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "verticalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "depthM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          }
+        }
+      }
+    },
+    "R1": {
+      "base": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "coverage": 0,
+        "abstentions": 10,
+        "candidateRecall": 0.9,
+        "survivingRecall": 0.9,
+        "enumerated": 28,
+        "truth": 10,
+        "excluded": 0,
+        "falseExclusions": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "horizontalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "verticalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "depthM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          }
+        }
+      },
+      "corrective": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "coverage": 0,
+        "abstentions": 10,
+        "candidateRecall": 0.9,
+        "survivingRecall": 0.9,
+        "enumerated": 28,
+        "truth": 10,
+        "excluded": 0,
+        "falseExclusions": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "horizontalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "verticalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "depthM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          }
+        }
+      },
+      "nearest": {
+        "tp": 1,
+        "fp": 9,
+        "fn": 9,
+        "precision": 0.1,
+        "recall": 0.1,
+        "f1": 0.1,
+        "coverage": 1,
+        "abstentions": 0,
+        "candidateRecall": null,
+        "survivingRecall": null,
+        "enumerated": null,
+        "truth": 10,
+        "excluded": 0,
+        "falseExclusions": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "horizontalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "verticalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "depthM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          }
+        }
+      }
+    },
+    "R2": {
+      "base": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "coverage": 0,
+        "abstentions": 10,
+        "candidateRecall": 0.9,
+        "survivingRecall": 0.9,
+        "enumerated": 28,
+        "truth": 10,
+        "excluded": 0,
+        "falseExclusions": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "horizontalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "verticalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "depthM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          }
+        }
+      },
+      "corrective": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 9,
+        "precision": 0.5,
+        "recall": 0.1,
+        "f1": 0.16666666666666666,
+        "coverage": 0.2,
+        "abstentions": 8,
+        "candidateRecall": 0.9,
+        "survivingRecall": 0.8,
+        "enumerated": 28,
+        "truth": 10,
+        "excluded": 11,
+        "falseExclusions": 1,
+        "falseExclusionPerTrue": 0.1,
+        "falseExclusionPerExcluded": 0.09090909090909091,
+        "error": {
+          "horizontalM": {
+            "n": 2,
+            "meanSigned": 0,
+            "mae": 0,
+            "rmse": 0,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "verticalM": {
+            "n": 2,
+            "meanSigned": 0,
+            "mae": 0,
+            "rmse": 0,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "depthM": {
+            "n": 1,
+            "meanSigned": 2.6645352591003757e-15,
+            "mae": 2.6645352591003757e-15,
+            "rmse": 2.6645352591003757e-15,
+            "median": 2.6645352591003757e-15,
+            "p95": 2.6645352591003757e-15,
+            "max": 2.6645352591003757e-15
+          }
+        }
+      },
+      "nearest": {
+        "tp": 1,
+        "fp": 9,
+        "fn": 9,
+        "precision": 0.1,
+        "recall": 0.1,
+        "f1": 0.1,
+        "coverage": 1,
+        "abstentions": 0,
+        "candidateRecall": null,
+        "survivingRecall": null,
+        "enumerated": null,
+        "truth": 10,
+        "excluded": 0,
+        "falseExclusions": 0,
+        "falseExclusionPerTrue": 0,
+        "falseExclusionPerExcluded": null,
+        "error": {
+          "horizontalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "verticalM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          },
+          "depthM": {
+            "n": 0,
+            "meanSigned": null,
+            "mae": null,
+            "rmse": null,
+            "median": null,
+            "p95": null,
+            "max": null
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "R0": {
+      "base": {
+        "n": 10,
+        "meanSigned": 1.6102632000000086,
+        "mae": 1.6102632000000086,
+        "rmse": 2.064690825956132,
+        "median": 1.2263164999999958,
+        "p95": 3.6830691999999945,
+        "max": 5.427594999999997
+      },
+      "corrective": {
+        "n": 10,
+        "meanSigned": 1.6144871000000045,
+        "mae": 1.6144871000000045,
+        "rmse": 1.8429922255980131,
+        "median": 1.267280999999997,
+        "p95": 3.155017450000007,
+        "max": 3.924247000000001
+      },
+      "nearest": {
+        "n": 10,
+        "meanSigned": 0.0014738000000029672,
+        "mae": 0.0014738000000029672,
+        "rmse": 0.003417068714556427,
+        "median": 0.0004504999999710435,
+        "p95": 0.0061691500000005456,
+        "max": 0.010719999999999175
+      }
+    },
+    "R1": {
+      "base": {
+        "n": 10,
+        "meanSigned": 2.0779623000000056,
+        "mae": 2.0779623000000056,
+        "rmse": 2.3341198122561564,
+        "median": 1.8419779999999975,
+        "p95": 3.991655199999997,
+        "max": 4.7114409999999936
+      },
+      "corrective": {
+        "n": 10,
+        "meanSigned": 22.762444399999993,
+        "mae": 22.762444399999993,
+        "rmse": 27.783229884908273,
+        "median": 22.763581499999972,
+        "p95": 48.37477419999998,
+        "max": 52.917652000000004
+      },
+      "nearest": {
+        "n": 10,
+        "meanSigned": 0.028419299999994506,
+        "mae": 0.028419299999994506,
+        "rmse": 0.046797895060565066,
+        "median": 0.016186000000004697,
+        "p95": 0.08921029999998839,
+        "max": 0.13891099999999312
+      }
+    },
+    "R2": {
+      "base": {
+        "n": 10,
+        "meanSigned": 2.3339232000000023,
+        "mae": 2.3339232000000023,
+        "rmse": 2.3938469790373857,
+        "median": 2.332066000000026,
+        "p95": 3.102723099999992,
+        "max": 3.2735979999999927
+      },
+      "corrective": {
+        "n": 10,
+        "meanSigned": 8.006646100000008,
+        "mae": 8.006646100000008,
+        "rmse": 11.63119287390621,
+        "median": 3.8472930000000076,
+        "p95": 22.755882899999985,
+        "max": 31.167723000000024
+      },
+      "nearest": {
+        "n": 10,
+        "meanSigned": 0.014865299999991066,
+        "mae": 0.014865299999991066,
+        "rmse": 0.016696327988507682,
+        "median": 0.011005999999994742,
+        "p95": 0.02855089999999762,
+        "max": 0.030844999999999345
+      }
+    }
+  },
+  "replays": [
+    {
+      "id": "acquisition",
+      "adaptive": {
+        "requested": [
+          "[\"PIPE_INVERT\",\"B\",\"P\",null]"
+        ],
+        "acquired": [
+          "I-B"
+        ],
+        "required": 1,
+        "outcome": {
+          "status": "INFERRED_UNIQUE_WITHIN_MODEL",
+          "edgeId": "[\"DIRECT_PORT_PAIR\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"C\\\",\\\"P\\\"]\"]",
+          "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"C\\\",\\\"P\\\"]\"]",
+          "physicalVerification": "UNESTABLISHED"
+        }
+      },
+      "fixed": {
+        "requested": [
+          "RECHECK-A",
+          "I-B"
+        ],
+        "acquired": [
+          "RECHECK-A",
+          "I-B"
+        ],
+        "required": 2,
+        "outcome": {
+          "status": "INFERRED_UNIQUE_WITHIN_MODEL",
+          "edgeId": "[\"DIRECT_PORT_PAIR\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"C\\\",\\\"P\\\"]\"]",
+          "candidateId": "[\"PORT_HYPOTHESIS\",\"[\\\"PORT\\\",\\\"A\\\",\\\"P\\\"]\",\"[\\\"PORT\\\",\\\"C\\\",\\\"P\\\"]\"]",
+          "physicalVerification": "UNESTABLISHED"
+        }
+      },
+      "guaranteedReduction": 0,
+      "outcomes": [
+        {
+          "id": "BOUNDED_MODEL_FAIL",
+          "reduction": 2,
+          "remaining": 2
+        },
+        {
+          "id": "COMPATIBLE_OR_NO_ELIMINATION",
+          "reduction": 0,
+          "remaining": 4
+        },
+        {
+          "id": "INCONCLUSIVE_OR_UNOBSERVABLE",
+          "reduction": 0,
+          "remaining": 4
+        }
+      ],
+      "reduction": 0.5
+    }
+  ],
+  "targets": {
+    "precision": {
+      "value": 0.5,
+      "threshold": 0.9,
+      "status": "MISSED"
+    },
+    "recall": {
+      "value": 0.1,
+      "threshold": 0.9,
+      "status": "MISSED"
+    },
+    "coverage": 0.2,
+    "horizontalP95M": {
+      "value": 0,
+      "threshold": 1,
+      "status": "MET"
+    },
+    "depthP95M": {
+      "value": 2.6645352591003757e-15,
+      "threshold": 1,
+      "status": "MET"
+    },
+    "observationReduction": {
+      "value": 0.5,
+      "threshold": 0.25,
+      "status": "MET"
+    }
+  },
+  "failures": [
+    {
+      "id": "wrong-required-model",
+      "stage": "R2",
+      "method": "corrective",
+      "kind": "TRUE_EDGE_EXCLUDED_BY_DECLARED_MODEL"
+    }
+  ]
+}

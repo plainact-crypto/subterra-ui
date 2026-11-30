@@ -1,0 +1,16 @@
+{
+  "rows": {
+    "assets": 5,
+    "openings": 5,
+    "observations": 13,
+    "connections": 20
+  },
+  "geographicPositionsChecked": 13,
+  "maximumHorizontalAngularDifferenceDegrees": 1.2789769243681803e-13,
+  "kmlPlacemarks": 47,
+  "dxfEntities": {
+    "plan": 52,
+    "profile": 16
+  },
+  "dxfAuditErrorsOrFixes": 0
+}

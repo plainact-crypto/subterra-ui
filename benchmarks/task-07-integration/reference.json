@@ -1,0 +1,191 @@
+{
+  "schema": "subterra-integrated-reference/1",
+  "cases": {
+    "interacting-ports": {
+      "description": "Two obligated source ports compete for B/P. A/P side and section evidence resolves the global assignment.",
+      "cohort": "IDENTIFIABLE",
+      "edges": [
+        [
+          "A",
+          "P",
+          "B",
+          "P"
+        ],
+        [
+          "C",
+          "P",
+          "E",
+          "P"
+        ]
+      ],
+      "positions": [
+        {
+          "port": [
+            "A",
+            "P"
+          ],
+          "reference": "INTERNAL_INVERT",
+          "xyz": [
+            0,
+            0,
+            97
+          ]
+        },
+        {
+          "port": [
+            "B",
+            "P"
+          ],
+          "reference": "INTERNAL_INVERT",
+          "xyz": [
+            60,
+            0,
+            96.4
+          ]
+        },
+        {
+          "port": [
+            "C",
+            "P"
+          ],
+          "reference": "INTERNAL_INVERT",
+          "xyz": [
+            60,
+            8,
+            96.4
+          ]
+        },
+        {
+          "port": [
+            "E",
+            "P"
+          ],
+          "reference": "INTERNAL_INVERT",
+          "xyz": [
+            0,
+            8,
+            97
+          ]
+        }
+      ],
+      "depths": [
+        {
+          "port": [
+            "A",
+            "P"
+          ],
+          "reference": "EXTERNAL_CROWN_COVER",
+          "depthM": 2.7
+        }
+      ]
+    },
+    "oblique-apertures": {
+      "description": "A/P has aligned candidate axes at both possible receivers. The two surveyed face normals yield 30\u00b0 passage and 65\u00b0 failure.",
+      "cohort": "IDENTIFIABLE",
+      "edges": [
+        [
+          "A",
+          "P",
+          "B",
+          "P"
+        ]
+      ]
+    },
+    "curve-upper-bound": {
+      "description": "The favorable grade ceiling of C/P cannot reach the required minimum even under an unsearched curved route.",
+      "cohort": "IDENTIFIABLE",
+      "edges": [
+        [
+          "A",
+          "P",
+          "B",
+          "P"
+        ]
+      ]
+    },
+    "identical-evidence-a": {
+      "description": "Two separately retained physical answers under identical observations and declared scopes.",
+      "cohort": "AMBIGUOUS",
+      "edges": [
+        [
+          "A",
+          "P",
+          "B",
+          "P"
+        ]
+      ]
+    },
+    "identical-evidence-b": {
+      "description": "Two separately retained physical answers under identical observations and declared scopes.",
+      "cohort": "AMBIGUOUS",
+      "edges": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ]
+    },
+    "noncompliant-advisory": {
+      "description": "The legacy installed connection is below the declared advisory grade. Both named receivers remain possible.",
+      "cohort": "AMBIGUOUS",
+      "edges": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ]
+    },
+    "noncompliant-required": {
+      "description": "Same field record and installed span. The deliberately misspecified required design rule excludes the installed edge.",
+      "cohort": "MISSPECIFIED",
+      "edges": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ]
+    },
+    "missing-invert": {
+      "description": "The competing receiver lacks a compatible invert.",
+      "cohort": "AMBIGUOUS",
+      "edges": [
+        [
+          "A",
+          "P",
+          "B",
+          "P"
+        ]
+      ]
+    },
+    "conflicting-invert": {
+      "description": "Concurrent, exact and incompatible source invert observations.",
+      "cohort": "AMBIGUOUS",
+      "edges": [
+        [
+          "A",
+          "P",
+          "B",
+          "P"
+        ]
+      ]
+    },
+    "matching-budget": {
+      "description": "The fixed matcher node budget leaves the assignment search incomplete.",
+      "cohort": "RESOURCE_LIMITED",
+      "edges": [
+        [
+          "A",
+          "P",
+          "B",
+          "P"
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "schema": "subterra-corrective-reference/1",
+  "cases": {
+    "closed-grade": {
+      "edges": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ],
+      "positions": [
+        {
+          "port": [
+            "A",
+            "P"
+          ],
+          "reference": "INTERNAL_INVERT",
+          "xyz": [
+            0,
+            0,
+            97
+          ]
+        },
+        {
+          "port": [
+            "C",
+            "P"
+          ],
+          "reference": "INTERNAL_INVERT",
+          "xyz": [
+            0,
+            60,
+            96.4
+          ]
+        }
+      ],
+      "depths": [
+        {
+          "port": [
+            "A",
+            "P"
+          ],
+          "reference": "EXTERNAL_CROWN_COVER",
+          "depthM": 2.7
+        }
+      ]
+    },
+    "open-grade": {
+      "edges": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ]
+    },
+    "boundary": {
+      "edges": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ]
+    },
+    "curved-unknown": {
+      "edges": [
+        [
+          "A",
+          "P",
+          "D",
+          "P"
+        ]
+      ]
+    },
+    "legacy-advisory": {
+      "edges": [
+        [
+          "A",
+          "P",
+          "D",
+          "P"
+        ]
+      ]
+    },
+    "pressure-exception": {
+      "edges": [
+        [
+          "A",
+          "P",
+          "B",
+          "P"
+        ]
+      ]
+    },
+    "conflicting": {
+      "edges": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ]
+    },
+    "bounded-limit": {
+      "edges": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ]
+    },
+    "wrong-required-model": {
+      "edges": [
+        [
+          "A",
+          "P",
+          "D",
+          "P"
+        ]
+      ]
+    },
+    "acquisition": {
+      "edges": [
+        [
+          "A",
+          "P",
+          "C",
+          "P"
+        ]
+      ]
+    }
+  }
+}
