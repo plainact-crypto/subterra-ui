@@ -31,7 +31,7 @@ function render(project,result,archive,candidateId,network,T){
  const scopePanel=scope=>{
   const chosen=scope.candidates.find(c=>c.id===candidateId)??scope.candidates.find(c=>c.id===scope.inference.candidateId);
   const numbers=scope.candidates.map(c=>'<tr><td>'+safe(c.to.join(" / "))+'</td><td>'+safe(human(c.status))+'</td><td>'+
-   safe(c.reasons.map(human).join(" · ")||"Evidence remains visible")+'</td></tr>').join("");
+   safe(c.reasons.map(human).join(" · "))+'</td></tr>').join("");
   const rules=chosen?'<details open><summary>Selected route rules · '+safe(chosen.to.join(" / "))+'</summary>'+
    chosen.models.map(model=>'<h4>'+safe(human(model.family))+' · '+safe(human(model.status))+'</h4>'+
     (model.satisfaction.percent?'<p>Group satisfaction '+model.satisfaction.percent.map(n=>n.toFixed(1)).join("–")+'%.</p>':"")+
@@ -44,15 +44,20 @@ function render(project,result,archive,candidateId,network,T){
    '</details>':"";
   const conclusions=scope.conclusions;
   const findPort=id=>scope.candidates.find(c=>c.id===id)?.to.join(" / ");
+  const conditional=conclusions?.conditionalInference,conditions=conditional?.conditions;
+  const assumptions=conditions?'<p>Conditional connection · '+safe(findPort(conditional.candidateId))+'</p>'+
+   '<p>'+safe(human(conditions.regime))+' · closed receiving inventory · required occupancy · '+
+   'witness '+safe(conditions.witnessFamilies.map(human).join(", "))+' · dependent scopes '+
+   safe(conditions.involvedScopes.join(", "))+'</p>':"";
   const detail=conclusions?'<details><summary>Model assumptions, alternatives and verification</summary>'+
-   (conclusions.provisionalPriority?'<p>Bounded angular priority · '+safe(findPort(conclusions.provisionalPriority.candidateId))+'</p>':"")+
+   assumptions+(conclusions.provisionalPriority?'<p>Bounded angular priority · '+safe(findPort(conclusions.provisionalPriority.candidateId))+'</p>':"")+
    (conclusions.designNoncompliance.length?'<ul>'+conclusions.designNoncompliance.map(item=>
     '<li>Design noncompliance · '+safe(findPort(item.candidateId))+' · '+safe(item.family)+' · '+safe(item.rule)+'</li>').join("")+'</ul>':"")+
-   (conclusions.conditionalInference?'<p>Conditional connection · '+safe(findPort(conclusions.conditionalInference.candidateId))+
-    '</p><pre>'+safe(JSON.stringify(conclusions.conditionalInference.conditions,null,2))+'</pre>':"")+
    '<p>Unknown intermediate assets, buried alignment and installed alternatives outside the declared model remain possible.</p>'+
    '<p>Physical verification '+safe(human(conclusions.physicalVerification.status))+'. '+
-   safe(conclusions.physicalVerification.recommendation??"")+'</p></details>':"";
+   safe(conclusions.physicalVerification.recommendation??"")+'</p>'+
+   (conditions?'<details><summary>Exact criteria and declaration provenance</summary><pre>'+
+    safe(JSON.stringify(conditions,null,2))+'</pre></details>':"")+'</details>':"";
   const plan=scope.measurement;
   const action=plan?'<p>Next measurement · '+safe(plan.title)+' · '+safe(human(plan.status))+
    (plan.guaranteedReduction===0?' · guaranteed reduction 0 including inconclusive outcomes':"")+'</p>'+

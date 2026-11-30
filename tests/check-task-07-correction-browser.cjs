@@ -42,11 +42,12 @@ async function run(){
     const button=name=>page.getByRole('button',{name,exact:true});
     const panel=page.locator('[data-engineering-panel]');
     const current=panel.locator('[data-engineering-state]');
-    async function screen(name){
+    async function screen(name,wholePanel=false){
       if(!snapshotDirectory)return;
       await fs.mkdir(snapshotDirectory,{recursive:true});
       await panel.evaluate(el=>el.scrollIntoView({block:'start'}));
-      await page.screenshot({path:path.join(snapshotDirectory,name),animations:'disabled'});
+      const region=wholePanel?panel:page;
+      await region.screenshot({path:path.join(snapshotDirectory,name),animations:'disabled'});
     }
     await page.addInitScript(({key,serialized})=>localStorage.setItem(key,serialized),{key:projectKey,serialized:JSON.stringify(fixture)});
     await page.goto('http://127.0.0.1:'+server.address().port+'/');
@@ -135,7 +136,7 @@ async function run(){
     const secondScope=panel.locator('[data-engineering-scope="E"]');
     await secondScope.getByText('Model assumptions, alternatives and verification',{exact:true}).click();
     await secondScope.getByText('Conditional connection · C / P',{exact:true}).waitFor();
-    await screen('task-07-inference-round4.png');
+    await screen('task-07-inference-round4.png',true);
     assert.deepEqual(errors,[]);
     console.log('PASS Chromium integrated two-source exact matching, conditional assumptions and physical verification status');
   } finally {
