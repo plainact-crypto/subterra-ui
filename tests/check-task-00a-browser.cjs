@@ -81,6 +81,7 @@ async function run(){
   page.on('pageerror',error=>errors.push(error.message));
   page.on('dialog',dialog=>dialog.accept());
   await page.goto(base);
+  await button(page,'Start Real Project').click();
   const fill=async(form,values)=>{
    const container=page.locator('[data-form='+form+']');
    for(const [field,value] of Object.entries(values)){

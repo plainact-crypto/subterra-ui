@@ -266,3 +266,90 @@ td small{display:block;color:#8a9ba9;line-height:1.5;margin-top:3px}
   .engineering-sheet figcaption { font-weight: 700; }
   .engineering-sheet svg { display: block; height: 53mm; width: 100%; background: #fff; }
 }
+
+/* Competition overview. Engineering and field workspace styles remain available below it. */
+.demo-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.demo-controls .btn{white-space:nowrap}
+.demo-masthead{background:#f9fcfc;padding:24px clamp(16px,4.4vw,66px);border-bottom:1px solid #d8e7e9}
+.demo-hero-inner{max-width:1500px;margin:auto;display:flex;gap:26px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+.demo-masthead h1{font-size:clamp(30px,4vw,51px);letter-spacing:-.06em;line-height:1.03;margin:7px 0 6px;color:#132e3a}
+.demo-masthead p{max-width:530px;margin:0;color:#486373;font-size:14px;line-height:1.55}
+.demo-masthead .eyebrow{color:#146b62;font-size:10.5px;letter-spacing:.12em}
+.demo-masthead .demo-controls{margin:4px 0 1px}
+.demo-masthead .btn-primary,.demo-feature .btn-primary{background:#006b5d}
+.demo-hero-actions{display:grid;gap:9px;justify-items:end}
+.demo-supplement{display:flex;gap:9px;flex-wrap:wrap}
+.demo-supplement .btn,.demo-supplement .file-control{min-height:32px;font-size:11px;padding:7px 10px}
+.demo-overview-layout{max-width:1600px;margin:auto;padding:0 clamp(14px,4.4vw,66px) 28px}
+.demo-overview-layout .tabs{margin:12px 0 11px}
+.demo-overview-layout .tabs button.active{background:#daf0e9;color:#07594d}
+.demo-inset{display:flex;gap:12px;justify-content:space-between;align-items:center;margin:16px 0 11px;color:#365464;font-weight:680}
+.demo-inset strong{background:#e3f2ea;color:#225944;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:760}
+.demo-board{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(275px,1fr);gap:16px;align-items:start}
+.demo-plan,.demo-results,.demo-survey{background:#fff;border:1px solid #dce7ea;border-radius:13px;box-shadow:0 4px 18px #10263808;min-width:0;overflow:hidden}
+.demo-plan header{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:16px 18px}
+.demo-plan h2,.demo-results h2,.demo-survey h2{font-size:18px;letter-spacing:-.025em;line-height:1.16;margin:0;color:#163747}
+.demo-plan header p{margin:6px 0 0;color:#4b6573;line-height:1.5;font-size:12px}
+.demo-plan header>span{white-space:nowrap;color:#265459;background:#e8f2f1;border-radius:6px;padding:5px 8px;font-size:10px;font-weight:700}
+.demo-plan-svg{width:100%;height:auto;display:block;border-block:1px solid #e0eaee}
+.demo-node circle{stroke:#526c7b;stroke-width:1.75px;fill:#fff}
+.demo-node-active circle{stroke:#194956;fill:#fff;stroke-width:2.4px}
+.demo-node .demo-node-ring{fill:#d6eeea;stroke:#3b8e80;stroke-width:1}
+.demo-node text{font-size:13px;font-weight:650;fill:#294c60;paint-order:stroke;stroke:#f4f9fa;stroke-width:4px;stroke-linejoin:round}
+.demo-node-active text{font-size:15px;fill:#143b48}
+.demo-edge{fill:none;stroke-width:3.1;stroke-linecap:round}
+.demo-edge-inferred{stroke:#14766b;stroke-dasharray:7 4;marker-mid:url(#ridgeway-arrow)}
+.demo-edge-unresolved{stroke:#94631e;stroke-width:2.15;stroke-dasharray:3 6}
+.demo-map-meta text{font-size:13px;fill:#435d6b;font-weight:650}
+.demo-map-meta path{stroke:#526d79;stroke-width:1.5}
+.demo-legend{display:flex;gap:8px 20px;padding:11px 17px 5px;flex-wrap:wrap;color:#334e60;font-size:11px;font-weight:650}
+.demo-legend span{display:inline-flex;gap:6px;align-items:center}
+.demo-legend i{width:17px;height:0;display:inline-block}
+.demo-legend .demo-swatch-point{border-radius:50%;width:8px;height:8px;border:1.5px solid #526c7b;background:white}
+.demo-swatch-inferred{border-top:2px dashed #14766b}.demo-swatch-unresolved{border-top:2px dashed #94631e}
+.demo-plan-note{font-size:11px;line-height:1.55;color:#526d79;margin:6px 17px 13px}
+.demo-results{display:grid;gap:13px;padding:18px}
+.demo-metrics{display:grid;grid-template-columns:1fr 1fr;border:1px solid #e1ecee;border-radius:9px;background:#f7fbfb}
+.demo-metrics div{padding:10px;display:grid;gap:3px;color:#405e6c}
+.demo-metrics div:nth-child(odd){border-right:1px solid #e1ecee}
+.demo-metrics div:nth-child(-n+2){border-bottom:1px solid #e1ecee}
+.demo-metrics strong{font-size:27px;line-height:1;letter-spacing:-.05em;color:#105f55}
+.demo-metrics span{font-size:11px;font-weight:620}
+.demo-score{padding:0 2px}
+.demo-score strong{font-size:22px;letter-spacing:-.04em;color:#164250;line-height:1.05}
+.demo-score strong span{font-size:11px;color:#5e7480;margin-left:3px;letter-spacing:0}
+.demo-score p{margin:4px 0 0;color:#526b78;font-size:11px}
+.demo-score progress{display:block;width:100%;height:6px;accent-color:#247a70;margin-top:7px}
+.demo-feature{padding:12px;background:#edf7f4;border:1px solid #d7eae2;border-radius:8px}
+.demo-feature h3{margin:0;font-size:15px;color:#114c48}
+.demo-feature p{margin:4px 0 9px;color:#385b63;font-size:11px}
+.demo-feature .btn{width:100%}
+.demo-next-observation{display:grid;gap:4px;font-size:11px;color:#46616e}
+.demo-next-observation b{color:#284754}
+.demo-survey{margin-top:16px;padding:15px}
+.demo-survey h2{margin:0 0 10px}
+.demo-rounds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.demo-rounds button{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid #dbe7eb;background:#f7fafb;color:#234755;
+ border-radius:7px;text-align:left;padding:7px 9px;font-weight:650;font-size:11px}
+.demo-rounds button b{flex:none;color:#33636a;font-size:12px}
+.demo-rounds button[aria-pressed="true"]{background:#def0e9;border-color:#a6d1c4;color:#144940}
+@media(max-width:1080px){.demo-hero-actions{justify-items:start}}
+@media(max-width:700px){
+ .demo-board{grid-template-columns:minmax(0,1fr);gap:11px}
+ .demo-masthead{padding:15px 14px}
+ .demo-hero-inner{gap:13px}
+ .demo-masthead h1{font-size:32px}
+ .demo-masthead p{font-size:12px}
+ .demo-masthead .demo-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}
+ .demo-hero-actions{width:100%;gap:6px}
+ .demo-masthead .demo-controls .btn{font-size:11px;padding:7px 4px;white-space:normal}
+ .demo-plan header{padding:11px 12px}
+ .demo-plan header p{font-size:11px}
+ .demo-results{padding:13px;gap:11px}
+ .demo-rounds{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .demo-overview-layout .tabs{margin-top:8px}
+}
+@media(max-width:540px){
+ .demo-node text,.demo-map-meta text{font-size:20px}
+ .demo-node-active text{font-size:22px}
+}

@@ -11,6 +11,11 @@ on:
       - 'v2-geometry-view.js'
       - 'v2-survey.js'
       - 'v2-app.js'
+      - 'v2-competition-demo.js'
+      - 'scripts/build-competition-demo.cjs'
+      - 'tests/*competition*.cjs'
+      - 'tests/fixtures/competition-reference.json'
+      - 'data/demo/Ridgeway_Gravity_15.json'
       - 'v2-deliverables.js'
       - 'v2-project-storage.js'
       - 'v2-field-worker.js'
@@ -75,6 +80,7 @@ jobs:
           node --check v2-geometry-view.js
           node --check v2-engine.js
           node --check v2-app.js
+          for file in v2-competition-demo.js scripts/build-competition-demo.cjs tests/*competition*.cjs; do node --check "$file" || exit; done
           for file in v2-deliverables.js v2-project-storage.js v2-field-worker.js tests/*task-08*.cjs; do node --check "$file" || exit; done
           node --check v2-checklist.js
           node --check v2-checklist-view.js
@@ -87,6 +93,7 @@ jobs:
         run: |
           node tests/test-v2.js
           node tests/test-ncsf-ui.js
+          node tests/test-competition-demo.cjs
           node tests/test-task-00a.js
           node tests/test-task-00b.js
           node tests/test-task-01.js
@@ -192,6 +199,17 @@ jobs:
         with:
           name: task-11-synthetic-release-evidence
           path: ${{ runner.temp }}/subterra-task11-browser/
+      - name: Verify competition demo, protected projects and offline mobile restart
+        run: |
+          export SUBTERRA_CHROMIUM_PATH="$(command -v google-chrome)"
+          export NODE_PATH="$RUNNER_TEMP/subterra-browser/node_modules"
+          SUBTERRA_COMPETITION_ARTIFACTS="$RUNNER_TEMP/subterra-competition-browser" node tests/check-competition-browser.cjs
+      - name: Retain competition demo screenshots and printed profile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: competition-engineering-demo
+          path: ${{ runner.temp }}/subterra-competition-browser/
       - name: Retain TASK 08 print PDF and offline Chromium evidence
         if: always()
         uses: actions/upload-artifact@v4

@@ -1,0 +1,22 @@
+{
+  "schema": "subterra-competition-reference/1",
+  "scenario": "RIDGEWAY-GRAVITY-15",
+  "source": "Synthetic authored gravity topology. Evaluation reference only.",
+  "columns": ["from_asset", "to_asset", "outlet_rl_m", "receiving_invert_rl_m"],
+  "edges": [
+    ["MH-01", "MH-04", 106.40, 105.37],
+    ["MH-02", "MH-04", 109.42, 107.60],
+    ["MH-03", "MH-06", 107.80, 105.50],
+    ["MH-04", "MH-07", 104.96, 103.72],
+    ["MH-05", "MH-07", 108.20, 104.40],
+    ["MH-06", "MH-08", 105.10, 103.80],
+    ["MH-07", "MH-09", 103.28, 101.95],
+    ["MH-08", "MH-10", 103.30, 102.40],
+    ["MH-09", "MH-13", 101.40, 100.30],
+    ["MH-10", "MH-14", 101.90, 100.83],
+    ["MH-11", "MH-09", 105.62, 103.55],
+    ["MH-12", "MH-13", 102.70, 100.60],
+    ["MH-13", "MH-15", 99.80, 98.70],
+    ["MH-14", "MH-15", 100.50, 98.95]
+  ]
+}
