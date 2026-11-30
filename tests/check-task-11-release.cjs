@@ -86,7 +86,7 @@ async function main() {
       }
       const required = [...Array.from(document.querySelectorAll('script[src]'), el => el.src),
         document.querySelector('link[rel=stylesheet]').href, new URL('index.html', location.href).href,
-        ...['data/field-catalog-v2.json?v=2.0', 'data/demo/Ridgeway_Gravity_15.json?v=1',
+        ...['data/field-catalog-v2.json?v=2.0', 'demo/Ridgeway_Gravity_15.json?v=1',
           'data/demo/NCSF_87_MH_Pipe56_Four_Rounds.json?v=2.1'].map(file=>new URL(file,location.href).href)];
       return { entries, required };
     });

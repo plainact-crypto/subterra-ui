@@ -1,7 +1,7 @@
 /* Competition presentation over the existing network and inference results. */
 (function(root){
 "use strict";
-const id="RIDGEWAY-GRAVITY-15",url="data/demo/Ridgeway_Gravity_15.json?v=1";
+const id="RIDGEWAY-GRAVITY-15",url="demo/Ridgeway_Gravity_15.json?v=1";
 const digest="bfbd7eedded12038b9d46de326ce9abe1c26c28fa5f7c816e92e2a41eb66604f";
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let loaded;

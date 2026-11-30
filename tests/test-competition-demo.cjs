@@ -65,6 +65,6 @@ for(const {id} of p.manholes){
 assert.ok(view.inferred.every(c=>downstream.get(c.from.assetId)===c.to.assetId));
 const frozen = ['v2-integrity.js','v2-survey.js','v2-network.js','v2-engine.js','v2-geometry.js','v2-inference*.js',
   'v2-uncertainty.js','v2-measurements.js','v2-checklist.js','v2-deliverables.js','v2-project-storage.js','benchmarks',
-  'data',':(exclude)data/demo/Ridgeway_Gravity_15.json'];
+  'data'];
 execFileSync('git',['diff','--exit-code','65bf0e08fea11914fb2a8c6e808bfa85c02be9d8','--',...frozen],{cwd:root,stdio:'inherit'});
 console.log('PASS deterministic Ridgeway bundle, four archived rounds, 5 conditional matches, 5 exclusions and 1 unresolved scope; accepted sources and data unchanged');

@@ -1,6 +1,6 @@
 # Ridgeway Gravity Sewer competition demonstration
 
-The released application at `65bf0e08fea11914fb2a8c6e808bfa85c02be9d8` is the engineering baseline. Ridgeway is a synthetic survey of 15 manholes in a fictional metric UTM grid. Its generated coordinates, levels, materials, sections and measurement bounds are simulation evidence. The branch leaves the approved engines, scoring and frozen benchmarks intact.
+The released application at `65bf0e08fea11914fb2a8c6e808bfa85c02be9d8` is the engineering baseline. Ridgeway is a synthetic survey of 15 manholes in a fictional metric UTM grid. Its generated coordinates, levels, materials, sections and measurement bounds are simulation evidence. The branch leaves the approved engines, scoring and frozen benchmarks intact. The bundle lives outside the frozen `data/` tree. [Survey bundle](../demo/Ridgeway_Gravity_15.json)
 
 [Desktop screenshot](images/competition-demo-desktop.png) · [Mobile screenshot after an offline restart](images/competition-demo-mobile.png)
 

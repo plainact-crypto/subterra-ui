@@ -15,7 +15,7 @@ on:
       - 'scripts/build-competition-demo.cjs'
       - 'tests/*competition*.cjs'
       - 'tests/fixtures/competition-reference.json'
-      - 'data/demo/Ridgeway_Gravity_15.json'
+      - 'demo/Ridgeway_Gravity_15.json'
       - 'v2-deliverables.js'
       - 'v2-project-storage.js'
       - 'v2-field-worker.js'
