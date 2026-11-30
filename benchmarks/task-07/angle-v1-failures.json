@@ -1,0 +1,54 @@
+{
+  "evaluationVersion": "TASK07-LOCAL-OUTWARD-ANGLE-v1",
+  "protocolHash": "007378fe7a7548d6bf619320701668c0f87207115fe31f7f12742e9856814de6",
+  "engineeringHash": "27711e03b79eb105fb6665a4b64c59a76780059212970ec3a691ff7b537b4be5",
+  "softwareValidation": "FAIL",
+  "failures": [
+    {
+      "id": "missing-remote-anchor",
+      "round": "R2",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [
+        [
+          "A",
+          "P",
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ]
+      ],
+      "message": "Analytical expectation failed"
+    },
+    {
+      "id": "missing-remote-anchor",
+      "round": "R2",
+      "field": "localRankingAgreement",
+      "expected": 0,
+      "actual": 1,
+      "message": "Analytical expectation failed"
+    },
+    {
+      "id": "missing-remote-anchor",
+      "round": "R3",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [
+        [
+          "A",
+          "P",
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ]
+      ],
+      "message": "Analytical expectation failed"
+    }
+  ]
+}
