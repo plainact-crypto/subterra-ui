@@ -1,0 +1,52 @@
+{
+  "evaluationVersion": "TASK06-v1",
+  "protocolHash": "9652c8806c017c1d5c85e0169af33f7f7a4764e20fb178f82fff5b65f5670a8a",
+  "softwareValidation": "FAIL",
+  "runtime": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "release": "6.18.57",
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "logicalCpuAvailable": 4
+  },
+  "isolation": {
+    "referenceReadAttemptsDenied": 4,
+    "denied": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "engineCommit": "0483605b925cc817f139612bf975d7916390f5b1",
+  "engineeringHash": "6b5a74555504ff46d6bb6e626d59332ed64351b33b78d90865f287fd951cb973",
+  "analyticalAssertions": 53,
+  "assertionsPassed": 50,
+  "failures": [
+    {
+      "id": "shared-control",
+      "round": "R2",
+      "field": "fallStandardM",
+      "expected": 0.05,
+      "actual": null,
+      "message": "Analytical expectation failed"
+    },
+    {
+      "id": "shared-control",
+      "round": "R2",
+      "field": "fallSign",
+      "expected": "SIGN_UNRESOLVED_WITHIN_INTERVAL",
+      "actual": "INSUFFICIENT_UNCERTAINTY_INPUTS",
+      "message": "Analytical expectation failed"
+    },
+    {
+      "id": "wire-conflict",
+      "round": "R3",
+      "field": "hypotheses",
+      "expected": null,
+      "actual": 0,
+      "message": "Analytical expectation failed"
+    }
+  ]
+}

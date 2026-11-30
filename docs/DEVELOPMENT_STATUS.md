@@ -141,3 +141,7 @@ The Technical Director approved TASK 04 at `f8ca10a1e3257de024684d7a171ca7fedd1c
 ## TASK 05 — Deterministic Next Best Measurement Engine
 
 TASK 05 is on `task-05-next-best-measurement`, stacked on the approved TASK 04 branch. The scoped checklist panel links recommendations to acquisition, reassesses after evidence changes, and preserves frozen results. Engineering benefits, access, effort and costs are shown separately. TASK 06, operational engineering approval and TRL 4 remain subject to Technical Director authorization. [TASK 05 report](TASK_05_NEXT_BEST_MEASUREMENT.md)
+
+## TASK 06 — Independent mathematical validation and benchmarking
+
+The Technical Director approved TASK 05 at `0483605b925cc817f139612bf975d7916390f5b1` within its deterministic software scope after review of PR #22 and CI. Core engineering features are frozen. TASK 06 is limited to validation, benchmarking and evidence generation. The TASK06-v2 runner passed 53 analytical assertions, reference isolation, deterministic replay and the prior acceptance suite. Analytical and retrospective evidence remains insufficient for engineering performance acceptance. Technical Director review is pending. [TASK 06 report](TASK_06_INDEPENDENT_VALIDATION.md)
