@@ -2,7 +2,7 @@
 "use strict";
 const scope=new URL(self.registration.scope);
 const namespace="subterra-field-"+scope.pathname+"-";
-const release=namespace+"task08.1";
+const release=namespace+"task08.2";
 const paths=[
  "index.html","v2.css?v=2.10",
  ...["integrity","survey","network","geometry","engine","geometry-view","checklist","checklist-view","uncertainty","uncertainty-view",

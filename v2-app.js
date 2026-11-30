@@ -266,7 +266,7 @@
       '<div class="metric-line"><span>Key field survey progress</span><b>'+((r.completeness===null)?"—":n(r.completeness,0)+"%")+'</b></div>'+
       '<div class="metric-line"><span>Active route</span><b>'+safe(r.status.replaceAll("_"," "))+'</b></div>'+
       '<div class="metric-line"><span>Surveyed manholes</span><b>'+p.manholes.length+'</b></div>'+
-      '<div class="metric-line"><span>Checklist fields available</span><b>'+state.catalog.length+'</b></div>'+
+      '<div class="metric-line"><span>Checklist fields available</span><b>'+state.catalog.fields.length+'</b></div>'+
       '<div class="metric-line"><span>Checklist observations</span><b>'+p.fieldValues.length+'</b></div>'+
       '<hr/><div class="factors">'+bars+'</div>'+
       (p.simulationFlag?'<div class="sim-score-alert">This project contains simulated evidence. Its score cannot establish physical pipe geometry.</div>':'')+

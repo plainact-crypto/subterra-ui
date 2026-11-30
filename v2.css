@@ -256,6 +256,7 @@ td small{display:block;color:#8a9ba9;line-height:1.5;margin-top:3px}
 }
 @media print {
   @page { size: A4 landscape; margin: 12mm; }
+  body:has(.engineering-sheet) { background: #fff; }
   body:has(.engineering-sheet) > :not(#engineering-print) { display: none !important; }
   #engineering-print { display: block !important; }
   .engineering-sheet { color: #122a37; font-size: 10pt; print-color-adjust: exact; }
@@ -263,5 +264,5 @@ td small{display:block;color:#8a9ba9;line-height:1.5;margin-top:3px}
   .engineering-sheet p { margin: 3px 0; }
   .engineering-sheet figure { margin: 6px 0; break-inside: avoid; }
   .engineering-sheet figcaption { font-weight: 700; }
-  .engineering-sheet svg { display: block; height: 53mm; width: 100%; }
+  .engineering-sheet svg { display: block; height: 53mm; width: 100%; background: #fff; }
 }
