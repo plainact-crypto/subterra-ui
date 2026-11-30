@@ -28,31 +28,68 @@ function loadEngine(files, version) {
   return engine;
 }
 
-function benchmarkProject(E, C, input, id, frame, index, search) {
-  const source = input.wireContract ? 'FIELD_OBSERVED' : input.sourceClass ?? 'SIMULATED';
-  const metadata = {
+function benchmarkProject(engine, input, id, frame, index, search, published = false) {
+  const {SubterraV2: E, SubterraChecklist: C, SubterraSurvey: S} = engine;
+  const quarantined = [];
+  const source = !published && input.wireContract ? 'FIELD_OBSERVED' : input.sourceClass ?? 'SIMULATED';
+  const metadata = published ? {sourceClass: source} : {
     horizontalUnit: 'm', verticalUnit: 'm', sourceFrame: {id: frame.id, version: frame.version},
     horizontalUncertaintyDefinition: 'HORIZONTAL_RADIAL_STANDARD_UNCERTAINTY',
     verticalUncertaintyDefinition: 'VERTICAL_STANDARD_UNCERTAINTY', uncertaintyUnit: 'm',
     sigmaXY: .03, sigmaZ: .03, observedAt: clock, method: 'TOTAL_STATION', sourceClass: source,
     evidenceRef: 'BENCHMARK:' + id
   };
-  let p = E.project({
+  // Keep an unusable published frame as source metadata, separate from the engine registry.
+  let survey = null, frameIssue = null;
+  if (published) {
+    if (!frame) frameIssue = 'NO_DECLARED_COMPUTATION_FRAME';
+    else {
+      try { survey = S.start(frame); }
+      catch (error) { frameIssue = error.message; }
+    }
+  }
+  // Published captures have no assumed instrument, frame, precision target or study date.
+  let p = published ? E.importProject({
+    schema: 'subterra-v2', id: 'BENCHMARK:' + id, name: id, network: 'sanitary',
+    simulationDeclared: source === 'SIMULATED', survey,
+    control: {method: null, targetXY: null, targetZ: null},
+    manholes: [], points: [], fieldValues: [], evidence: [], pair: [], rounds: [],
+    surfaceSurveyComplete: false
+  }) : E.project({
     name: id, frame, targetXY: .03, targetZ: .025,
     simulationDeclared: source === 'SIMULATED'
   });
   p = {...p, id: 'BENCHMARK:' + id};
-  for (const [asset, x, y, z, captured] of input.covers)
-    p = E.addManhole(p, {...metadata, ...captured, id: asset, observationId: 'COVER:' + asset, x, y, z});
-  if (input.selection) p = E.setPair(p, input.selection[0], input.selection[2]);
-  p = E.setSurfaceSurveyComplete(p, input.surveyComplete ?? true);
-  const addPoint = (project, [observationId, kind, manholeId, openingId, x, y, z, sigmaZ, captured]) =>
-    E.addPoint(project, {...metadata, sigmaZ, ...captured, observationId, kind, manholeId, openingId, x, y, z});
-  if (index === 0) return {p, addPoint};
+  for (const [asset, x, y, z, captured] of input.covers) {
+    const observationId = 'COVER:' + asset;
+    if (published && captured?.physicalReference !== 'COVER_CENTER') {
+      quarantined.push({observationId, reason: 'UNKNOWN_COVER_PHYSICAL_REFERENCE'});
+      continue;
+    }
+    p = E.addManhole(p, {...metadata, ...captured, id: asset, observationId, x, y, z});
+  }
+  const assetExists = (project, assetId) => project.manholes.some(asset => asset.id === assetId);
+  if (input.selection && (!published || [input.selection[0], input.selection[2]].every(asset => assetExists(p, asset))))
+    p = E.setPair(p, input.selection[0], input.selection[2]);
+  p = E.setSurfaceSurveyComplete(p, published ? Boolean(survey) && p.manholes.length >= 2 && input.surveyComplete === true : input.surveyComplete ?? true);
+  const addPoint = (project, [observationId, kind, manholeId, openingId, x, y, z, sigmaZ, captured]) => {
+    if (published && (!kind || captured?.physicalReference && captured.physicalReference !== kind ||
+        !assetExists(project, manholeId))) {
+      quarantined.push({observationId, reason: 'UNKNOWN_PHYSICAL_REFERENCE_OR_PARENT'});
+      return project;
+    }
+    return E.addPoint(project, {...metadata, sigmaZ, ...captured, observationId, kind, manholeId, openingId, x, y, z});
+  };
+  if (index === 0) return {p, addPoint, quarantined, frameIssue};
   const openings = input.openings ?? [];
-  for (const [asset, opening, role, diameterMm, material, captured] of openings)
+  for (const [asset, opening, role, diameterMm, material, captured] of openings) {
+    if (published && !assetExists(p, asset)) {
+      quarantined.push({observationId: JSON.stringify([asset, opening]), reason: 'UNKNOWN_PARENT_ASSET'});
+      continue;
+    }
     p = E.addOpening(p, asset, {...metadata, ...captured, id: opening, role,
       ...(index >= 2 ? {diameterMm, material} : {})});
+  }
   for (const asset of input.inventory ?? new Set(openings.map(opening => opening[0])))
     p = E.inventory(p, asset, true);
   for (const record of input.points ?? []) {
@@ -67,6 +104,10 @@ function benchmarkProject(E, C, input, id, frame, index, search) {
   const pair = p.pair;
   if (index === 3) {
     for (const [a, fromOpeningId, b, toOpeningId, finding, captured] of input.documents ?? []) {
+      if (published && ![a, b].every(asset => assetExists(p, asset))) {
+        quarantined.push({observationId: captured.evidence.ref, reason: 'UNKNOWN_PARENT_ASSET'});
+        continue;
+      }
       p = E.setPair(p, a, b);
       const types = {ABSENT: 'DIRECT_SPAN_CONTRADICTION', ENDPOINT_ONLY: 'CCTV_CONTINUITY', PRESENT: 'CCTV_CONTINUITY',
         SONDE_TRACE: 'SONDE_TRACE', CCTV_TRACE: 'CCTV_TRACE', EM_TRACE: 'EM_TRACE', GPR_TRACE: 'GPR_TRACE'};
@@ -74,20 +115,20 @@ function benchmarkProject(E, C, input, id, frame, index, search) {
       if (!type) throw Error('Unsupported documentary finding ' + finding);
       p = E.evidence(p, {
         ...metadata, ...captured?.evidence, type, fromOpeningId, toOpeningId, directSpan: finding === 'PRESENT',
-        ref: captured?.evidence?.ref ?? 'BENCHMARK-DOCUMENT:' + p.evidence.length,
-        originatorId: captured?.evidence?.originatorId ?? 'SYNTHETIC-ORIGINATOR'
+        ref: published ? captured.evidence.ref : captured?.evidence?.ref ?? 'BENCHMARK-DOCUMENT:' + p.evidence.length,
+        originatorId: published ? captured.evidence.originatorId : captured?.evidence?.originatorId ?? 'SYNTHETIC-ORIGINATOR'
       });
       const evidenceSourceId = p.evidence.at(-1).id;
       for (const point of captured?.tracePoints ?? []) {
         p = addPoint(p, [...point.slice(0, 8), {...point[8], evidenceSourceId}]);
       }
-      if (captured?.review || input.wireContract || !input.sourceClass && source === 'SIMULATED')
-        p = E.reviewEvidence(p, {evidenceSourceId, reviewerId: 'SYNTHETIC-REVIEWER',
-          reviewRef: 'SYNTHETIC-REVIEW', ...captured?.review, action: 'REVIEW'});
+      if (captured?.review || !published && (input.wireContract || !input.sourceClass && source === 'SIMULATED'))
+        p = E.reviewEvidence(p, {...(published ? {} : {reviewerId: 'SYNTHETIC-REVIEWER', reviewRef: 'SYNTHETIC-REVIEW'}),
+          ...captured?.review, evidenceSourceId, action: 'REVIEW'});
     }
     p = {...p, pair};
   }
-  return {p, addPoint};
+  return {p, addPoint, quarantined, frameIssue};
 }
 
 const endTuple = end => [end.assetId, end.portId ? JSON.parse(end.portId)[2] : null];
@@ -102,6 +143,57 @@ function uniqueEdges(edges) {
     .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, edge]) => edge);
 }
 
+function rankOpeningDirections(network, synthetic) {
+  const observations = new Map(network.observations.map(observation => [observation.observationId, observation]));
+  const ports = new Map(network.ports.map(item => [item.id, {portId: item.id, assetId: item.assetId,
+    openingId: item.openingId, alternatives: []}]));
+  const eligible = observation => observation?.normalized && observation.evidenceRef && observation.method &&
+    observation.sourceClass === (synthetic ? 'SIMULATED' : 'FIELD_OBSERVED');
+  const physicalAnchor = observation => eligible(observation) &&
+    ['OPENING_CENTER', 'PIPE_INVERT'].includes(observation.pointDefinition);
+  for (const candidate of network.candidates) {
+    const port = ports.get(candidate.from.portId);
+    if (!candidate.edgeId || !port) continue;
+    const {bearing, openingDirectionFrom: outward, invertDifference, openingRoles, material, diameter} = candidate.features;
+    const [anchor, remote] = candidate.geometry.vertices.map(point => observations.get(point.observationId));
+    const axis = outward.observationIds.map(id => observations.get(id));
+    const evidence = axis.length === 2 && axis.every(eligible) &&
+      axis.map(item => item.pointDefinition).sort().join(',') === 'OPENING_CENTER,PIPE_AXIS_POINT';
+    const excluded = !candidate.feasibility.locallyEligible || candidate.feasibility.globallyFeasible === false;
+    const comparable = !excluded && evidence && physicalAnchor(anchor) && physicalAnchor(remote) &&
+      Number.isFinite(outward.value) && Number.isFinite(bearing.value);
+    const residual = comparable ? Math.round(10 * Math.abs(((outward.value - bearing.value + 540) % 360) - 180)) / 10 : null;
+    port.alternatives.push({
+      edge: edgeTuple(candidate), nominalDeg: bearing.value, outwardDeg: evidence ? outward.value : null,
+      residualDeg: residual, anchorGroup: comparable ? JSON.stringify([anchor.observationId, remote.pointDefinition]) : null,
+      state: excluded ? 'ENGINE_EXCLUDED' : comparable ? 'COMPARABLE' : 'UNSCORED',
+      context: {roles: openingRoles.value, signedFallM: invertDifference.value, material: material.value, diameter: diameter.value}
+    });
+  }
+  const complete = network.search.candidateSearchComplete && network.search.status === 'COMPLETE';
+  for (const port of ports.values()) {
+    const active = port.alternatives.filter(item => item.state !== 'ENGINE_EXCLUDED');
+    const groups = new Map();
+    for (const alternative of active.filter(item => item.state === 'COMPARABLE')) {
+      if (!groups.has(alternative.anchorGroup)) groups.set(alternative.anchorGroup, []);
+      groups.get(alternative.anchorGroup).push(alternative);
+    }
+    port.groups = [...groups].map(([anchorGroup, group]) => ({
+      anchorGroup, ranked: [...new Set(group.map(item => item.residualDeg))].sort((a, b) => a - b)
+        .map(residualDeg => ({residualDeg, tiedEdges: group.filter(item => item.residualDeg === residualDeg).map(item => item.edge)}))
+    }));
+    const first = port.groups[0]?.ranked[0];
+    const allComparable = groups.size === 1 && [...groups.values()][0].length === active.length;
+    port.leader = complete && active.length >= 2 && allComparable && first.tiedEdges.length === 1 ? first.tiedEdges[0] : null;
+    port.status = port.leader ? 'LOCAL_ANGULAR_LEADER' : !complete ? 'SEARCH_OR_DOCUMENT_CONFLICT'
+      : active.length < 2 ? 'FEWER_THAN_TWO_ACTIVE_ALTERNATIVES' : !allComparable ? 'EVIDENCE_MISSING_OR_INCOMPARABLE' : 'TIED';
+  }
+  return {
+    policy: 'TASK07-LOCAL-OUTWARD-ANGLE-v1', possibleUnobservedAssets: true,
+    declaresConnection: false, ports: [...ports.values()]
+  };
+}
+
 function findScope(network, selection, index) {
   if (!selection) return null;
   const [a, aPort, b, bPort] = selection;
@@ -109,8 +201,7 @@ function findScope(network, selection, index) {
     c.from.portId === (index ? port(a, aPort) : null) && c.to.portId === (index ? port(b, bPort) : null)) ?? null;
 }
 
-function nearest(network) {
-  const covers = network.observations.filter(record => record.pointDefinition === 'COVER_CENTER');
+function nearest(covers) {
   const edges = [];
   for (const {assetId, normalized: a} of covers) {
     let best = null;
@@ -175,10 +266,10 @@ function scopeResults(E, P, p, network, selected, search, declarations, round, h
   return {summary, geometry: scoped, chord};
 }
 
-function efficiency(engine, input, id, frame, search) {
+function efficiency(engine, input, id, frame, search, published) {
   if (!input.acquisition) return null;
-  const {SubterraV2: E, SubterraChecklist: C, SubterraMeasurements: P} = engine;
-  const {p: initial, addPoint} = benchmarkProject(E, C, input, id, frame, 1, search);
+  const {SubterraV2: E, SubterraMeasurements: P} = engine;
+  const {p: initial, addPoint} = benchmarkProject(engine, input, id, frame, 1, search, published);
   const selected = findScope(E.assessNetwork(initial, search), input.selection, 1);
   if (!selected) throw Error('Acquisition scenario lacks an enumerated scoped candidate');
   const {fixedOrder, expectedResult} = input.acquisition;
@@ -222,17 +313,19 @@ function efficiency(engine, input, id, frame, search) {
 }
 
 function evaluate(engine, dataset, options) {
-  const {SubterraV2: E, SubterraChecklist: C, SubterraMeasurements: P} = engine;
+  const {SubterraV2: E, SubterraMeasurements: P} = engine;
   const rows = [], timings = [], failures = [];
-  const historical = dataset.kind === 'ncsf';
+  const historical = dataset.kind === 'ncsf', published = dataset.kind === 'published';
+  const frame = input => published ? input.frame : input.frame ?? options.analyticalFrame;
   const entries = historical ? [[dataset.id, {selection: dataset.scopedPorts}]] : Object.entries(dataset.input.cases);
   for (const [id, input] of entries) {
     for (const [index, round] of options.rounds.entries()) {
       try {
         const search = {...options.search, ...input.search, mode: index ? 'NETWORK' : 'COVER_PAIRS_ONLY'};
-        const p = historical
-          ? {...E.importSimulationStage(dataset.input, index), rounds: [], accepted: null, demo: null}
-          : benchmarkProject(E, C, input, id, input.frame ?? options.analyticalFrame, index, search).p;
+        const {p, quarantined, frameIssue} = historical
+          ? {p: {...E.importSimulationStage(dataset.input, index), rounds: [], accepted: null, demo: null}}
+          : benchmarkProject(engine, input, id, frame(input), index, search, published);
+        const gisPlan = input.gisPlan ?? null;
         const start = performance.now();
         const network = E.assessNetwork(p, search);
         timings.push({id, round, elapsedMs: performance.now() - start});
@@ -255,13 +348,23 @@ function evaluate(engine, dataset, options) {
           id, round, cohort: historical ? 'RETROSPECTIVE' : input.wireContract ? 'SYNTHETIC_WIRE_CONTRACT'
             : dataset.kind === 'published' ? 'PUBLISHED' : 'ANALYTICAL_SYNTHETIC',
           sourceClasses: [...new Set([...p.manholes.map(asset => asset.cover.sourceClass), ...p.points.map(point => point.sourceClass),
-            ...p.manholes.flatMap(asset => asset.openings.map(opening => opening.sourceClass)), ...p.evidence.map(doc => doc.sourceClass)])].sort(),
+            ...p.manholes.flatMap(asset => asset.openings.map(opening => opening.sourceClass)), ...p.evidence.map(doc => doc.sourceClass),
+            ...(gisPlan ? ['HISTORICAL_RECORD'] : [])])].sort(),
           simulation: historical || Boolean(input.wireContract) || network.simulationFlag,
           assets: network.assets.length, ports: network.ports.length,
           observations: {available: p.manholes.length + p.points.length + p.manholes.reduce((n, m) => n + m.openings.length, 0) +
-            p.evidence.length, excludedCoordinates: network.excludedObservations.length},
+            p.evidence.length + (gisPlan?.positions.length ?? 0), excludedCoordinates: network.excludedObservations.length +
+              (gisPlan?.positions.length ?? 0) + (quarantined?.length ?? 0)},
           directedCandidates: network.candidates.length, assetCandidates, physicalCandidates,
-          predictions: uniqueEdges(predictions), nearest: nearest(network), search: network.search,
+          predictions: uniqueEdges(predictions),
+          nearest: nearest(gisPlan ? gisPlan.positions.map(([assetId, x, y]) => ({assetId, normalized: {x, y}})) :
+            network.observations.filter(record => record.pointDefinition === 'COVER_CENTER')),
+          search: network.search,
+          ...(published ? {publishedAudit: {quarantined, frameIssue, declaredFrame: input.frame ?? null,
+            excludedObservations: network.excludedObservations,
+            gisPlanOnly: gisPlan ? {records: gisPlan.positions.length, source: gisPlan.evidenceRef,
+              crs: gisPlan.horizontalCrs, unit: gisPlan.horizontalUnit, physicalReference: null, verticalDatum: null} : null}} : {}),
+          ...(dataset.rankOpeningDirections ? {openingRanking: rankOpeningDirections(network, !published)} : {}),
           conflicts: network.conflicts.map(c => c.code), ...scoped,
           engineNetworkHash: engine.SubterraIntegrity.hash(network)
         });
@@ -274,8 +377,8 @@ function evaluate(engine, dataset, options) {
   for (const [id, input] of entries) {
     if (!input.acquisition) continue;
     try {
-      acquisitions[id] = efficiency(engine, input, id, input.frame ?? options.analyticalFrame,
-        {...options.search, ...input.search, mode: 'NETWORK'});
+      acquisitions[id] = efficiency(engine, input, id, frame(input),
+        {...options.search, ...input.search, mode: 'NETWORK'}, published);
     } catch (error) {
       failures.push({id, round: 'ACQUISITION', message: error.message});
     }
@@ -283,7 +386,11 @@ function evaluate(engine, dataset, options) {
   return {rows, timings, failures, acquisitions};
 }
 
-const request = JSON.parse(fs.readFileSync(0, 'utf8'));
-const engine = loadEngine(request.files, request.engineVersion);
-const result = evaluate(engine, request.dataset, request.options);
-process.stdout.write(JSON.stringify(result));
+if (require.main === module) {
+  const request = JSON.parse(fs.readFileSync(0, 'utf8'));
+  const engine = loadEngine(request.files, request.engineVersion);
+  const result = evaluate(engine, request.dataset, request.options);
+  process.stdout.write(JSON.stringify(result));
+}
+
+module.exports = {benchmarkProject, evaluate, loadEngine, rankOpeningDirections};

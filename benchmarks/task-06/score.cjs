@@ -22,17 +22,27 @@ function connectivity(actual, declared, candidates) {
     candidateSize: candidateKeys?.size ?? null, abstained: prediction.size === 0, unresolved: fn > 0 || prediction.size === 0};
 }
 
+function positiveAgreement(actual, declared, candidates) {
+  const result = connectivity(actual, declared, candidates);
+  return {...result, fp: null, precision: null, f1: null,
+    unassessedDeclarations: declared ? edgeKeys(declared).size - result.tp : null,
+    referenceCompleteness: 'POSITIVE_LINKS_ONLY'};
+}
+
 function totals(rows) {
   const comparable = rows.filter(row => row.tp !== null);
   const add = key => comparable.reduce((total, row) => total + row[key], 0);
   const tp = comparable.length ? add('tp') : null;
-  const fp = comparable.length ? add('fp') : null;
+  const partial = comparable.some(row => row.referenceCompleteness === 'POSITIVE_LINKS_ONLY');
+  const fp = comparable.length && !partial ? add('fp') : null;
   const fn = comparable.length ? add('fn') : null;
   const declarations = rows.filter(row => row.abstained !== null);
   const candidates = rows.filter(row => row.candidateSize !== null);
   return {
     cases: rows.length, scoredCases: comparable.length, tp, fp, fn,
-    precision: share(tp, tp + fp), recall: share(tp, tp + fn), f1: share(2 * tp, 2 * tp + fp + fn),
+    precision: partial ? null : share(tp, tp + fp), recall: share(tp, tp + fn),
+    f1: partial ? null : share(2 * tp, 2 * tp + fp + fn),
+    ...(partial ? {unassessedDeclarations: comparable.reduce((sum, row) => sum + (row.unassessedDeclarations ?? 0), 0), referenceCompleteness: 'POSITIVE_LINKS_ONLY'} : {}),
     candidateRecall: share(add('candidateHits'), add('candidateTruth')),
     candidateSize: candidates.length ? candidates.reduce((sum, row) => sum + row.candidateSize, 0) : null,
     abstainedCases: declarations.length ? declarations.filter(row => row.abstained).length : null,
@@ -114,6 +124,10 @@ function validateReference(reference, kind) {
       throw Error('Invalid reference edge set ' + id);
     if (kind === 'published' && ref.edges !== null && ref.connectivityComplete !== true)
       throw Error('A published topology must explicitly declare a complete evaluation scope: ' + id);
+    if (ref.assetEdges !== undefined && (kind !== 'published' || ref.edges !== null ||
+        !['CLOSED_PUBLISHED_GIS_SCOPE', 'PARTIAL_PUBLISHED_GIS_POSITIVES'].includes(ref.assetReferenceScope) || !Array.isArray(ref.assetEdges) ||
+        ref.assetEdges.some(edge => !Array.isArray(edge) || edge.length !== 2 || !edge.every(text) || edge[0] === edge[1])))
+      throw Error('Invalid published GIS-only asset reference: ' + id);
     const geometry = ref.geometry;
     if (!geometry) continue;
     if (!isEdge(geometry.scope) || !text(geometry.frame) || !text(geometry.horizontalBasis) ||
@@ -128,6 +142,32 @@ function validateReference(reference, kind) {
   }
 }
 
+function scoreOpeningRanking(ranking, actual) {
+  const {ports} = ranking;
+  const truth = new Map();
+  for (const edge of actual ?? []) {
+    for (const i of [0, 2]) {
+      const key = JSON.stringify([edge[i], edge[i + 1]]);
+      if (!truth.has(key)) truth.set(key, new Set());
+      truth.get(key).add(JSON.stringify(edge));
+    }
+  }
+  const portsWithAnswers = ports.filter(p => truth.has(JSON.stringify([p.assetId, p.openingId])));
+  const leaders = portsWithAnswers.filter(p => p.leader);
+  const eligibleTruthPortKeys = new Set(portsWithAnswers.map(p => JSON.stringify([p.assetId, p.openingId])));
+  const agreements = leaders.filter(p => truth.get(JSON.stringify([p.assetId, p.openingId])).has(JSON.stringify(p.leader))).length;
+  return {
+    ...ranking, observedPorts: ports.length, comparablePorts: ports.filter(p => p.groups.length > 0).length,
+    allLocalLeaders: ports.filter(p => p.leader).length,
+    observedPortsWithReference: actual ? portsWithAnswers.length : null,
+    referencePortsOutsideObservedScope: actual ? [...truth.keys()].filter(key => !eligibleTruthPortKeys.has(key)).length : null,
+    leadersWithReference: actual ? leaders.length : null, agreements: actual ? agreements : null,
+    abstainedPortsWithReference: actual ? portsWithAnswers.length - leaders.length : null,
+    leaderAgreement: actual ? share(agreements, leaders.length) : null,
+    leaderCoverage: actual ? share(leaders.length, portsWithAnswers.length) : null
+  };
+}
+
 function scoreDataset(dataset, assessment, reference, provenance, protocol) {
   const failures = [...assessment.failures], cases = [], checks = [];
   const tape = new Map(assessment.timings.map(timing => [JSON.stringify([timing.id, timing.round]), timing.elapsedMs]));
@@ -136,11 +176,15 @@ function scoreDataset(dataset, assessment, reference, provenance, protocol) {
   for (const row of assessment.rows) {
     const ref = historical ? null : reference.cases[row.id];
     const actual = ref?.edges?.map(portEdge) ?? null;
-    const assets = actual ? [...edgeKeys(actual.map(([a, , b]) => pair(a, b)))].map(JSON.parse) : null;
+    const assets = ref?.assetEdges?.map(([a, b]) => pair(a, b)) ?? (actual
+      ? [...edgeKeys(actual.map(([a, , b]) => pair(a, b)))].map(JSON.parse) : null);
+    const assetScore = ref?.assetReferenceScope === 'PARTIAL_PUBLISHED_GIS_POSITIVES'
+      ? positiveAgreement : connectivity;
     const predictions = [...edgeKeys(row.predictions.map(([a, , b]) => pair(a, b)))].map(JSON.parse);
     cases.push({
       id: row.id, round: row.round, cohort: row.cohort, sourceClasses: row.sourceClasses, simulation: row.simulation,
       assets: row.assets, ports: row.ports, observations: row.observations,
+      ...(row.publishedAudit ? {publishedAudit: row.publishedAudit, assetReferenceScope: ref?.assetReferenceScope ?? null} : {}),
       elapsedMs: tape.get(JSON.stringify([row.id, row.round])) ?? null,
       directedCandidates: row.directedCandidates, search: {
         candidateSearchComplete: row.search.candidateSearchComplete, matchingStatus: row.search.status,
@@ -149,12 +193,13 @@ function scoreDataset(dataset, assessment, reference, provenance, protocol) {
         candidateTruncationReason: row.search.candidateTruncationReason, reasons: row.search.reasons
       },
       connectivity: {
-        asset: connectivity(assets, predictions, row.assetCandidates),
+        asset: assetScore(assets, predictions, row.assetCandidates),
         port: connectivity(actual, row.predictions, row.physicalCandidates),
-        nearest: connectivity(assets, row.nearest, null)
+        nearest: assetScore(assets, row.nearest, null)
       },
       geometry: ref?.geometry ? Object.fromEntries(geometryMethods.map(method =>
         [method, geometryReport(row, ref.geometry, method)])) : null,
+      ...(row.openingRanking ? {openingRanking: scoreOpeningRanking(row.openingRanking, actual)} : {}),
       declaredEdges: row.predictions, nearestEdges: row.nearest, conflicts: row.conflicts, scoped: row.summary
     });
   }
@@ -167,7 +212,11 @@ function scoreDataset(dataset, assessment, reference, provenance, protocol) {
       if (rows.length === 0) failures.push({id, round: 'REFERENCE', message: 'No frozen observations found for reference case'});
       for (const {round, values} of ref.expected ?? []) {
         const row = rows.find(item => item.round === round);
+        const scored = cases.find(item => item.id === id && item.round === round);
         const available = row ? {
+          ...(row.openingRanking ? {localLeaders: row.openingRanking.ports.filter(port => port.leader)
+            .map(port => [port.assetId, port.openingId, port.leader]),
+            localRankingAgreement: scored.openingRanking.agreements} : {}),
           ...row.summary, predictions: row.predictions, assetCandidates: row.assetCandidates.length,
           physicalCandidates: row.physicalCandidates.length, hypotheses: row.search.hypothesisCount,
           candidateComplete: row.search.candidateSearchComplete, matchingStatus: row.search.status
@@ -223,8 +272,10 @@ function compareTargets(report, deterministic, targets) {
   const choose = (value, target, comparison) => ({value: value ?? null, target,
     status: value == null ? 'NOT_EVALUABLE' : comparison(value, target) ? 'MET' : 'MISSED'});
   const up = (a, b) => a >= b, down = (a, b) => a <= b;
+  const gisOnly = report.cases.some(row => row.assetReferenceScope?.endsWith('PUBLISHED_GIS_SCOPE') ||
+    row.assetReferenceScope === 'PARTIAL_PUBLISHED_GIS_POSITIVES');
   const {geometry, connectivity: {asset}} = report.summary.ANALYTICAL_SYNTHETIC?.R3 ??
-    report.summary.PUBLISHED?.R3 ?? {geometry: null, connectivity: {asset: null}};
+    (!gisOnly && report.summary.PUBLISHED?.R3 || {geometry: null, connectivity: {asset: null}});
   return {
     horizontalP95M: choose(geometry?.endpoints.horizontalM.p95, targets.horizontalP95M, down),
     depthP95M: choose(geometry?.endpoints.depthM.p95, targets.depthP95M, down),
@@ -236,4 +287,4 @@ function compareTargets(report, deterministic, targets) {
   };
 }
 
-module.exports = {compareTargets, connectivity, geometryReport, scoreDataset, summarize};
+module.exports = {compareTargets, connectivity, geometryReport, positiveAgreement, scoreDataset, summarize};

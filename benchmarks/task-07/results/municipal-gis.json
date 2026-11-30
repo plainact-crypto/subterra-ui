@@ -1,0 +1,446 @@
+{
+  "evaluationVersion": "TASK07-MUNICIPAL-GIS-v2",
+  "softwareValidation": "PASS",
+  "isolation": {
+    "referenceReadAttemptsDenied": 1,
+    "denied": [
+      true
+    ]
+  },
+  "runtime": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "release": "6.18.57",
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "logicalCpuAvailable": 4
+  },
+  "protocolHash": "07518cfbf6b82880ae3e6f5eca4ed4c1623913d04ae7a0d83a790936bb429b83",
+  "engineeringHash": "423d26f276bad7d1e8cdc064300fc372bd84bec7f377f64ad735f2bf30cca22f",
+  "replayHash": "423d26f276bad7d1e8cdc064300fc372bd84bec7f377f64ad735f2bf30cca22f",
+  "inputAudit": {
+    "sourceSha256": "d9d2ab7634a03392fc16626ac6044d906f87bfd105922b743de093002c99d517",
+    "derivedSha256": "611a2c91db3a763cf4d10b093e6d416564981541d0d6e07891d17e531da32f95",
+    "sourceRecords": 2557,
+    "eligible": 2361,
+    "selected": 2361,
+    "excludedBySampleLimit": 0,
+    "exclusions": {
+      "notSanitaryCodeS": 185,
+      "blankStructureId": 11
+    }
+  },
+  "referenceAudit": {
+    "sourcePageSha256": [
+      "75cca24de80e861316166772371c975135c75d64d88be0e6aa8cd4f8bbf5f4a1",
+      "e785b53c82541888118987bae8d868a4bd75591077012926bdabdbbe9c71117a"
+    ],
+    "derivedSha256": "0db2cc529a84e75593f865cb6302efb7d6863bd8ea985fe7128503e347ab2215",
+    "sourceRecords": 2565,
+    "scoredAssetEdges": 145,
+    "sewerTypeCounts": {
+      "(blank)": 1820,
+      "Sanitary": 496,
+      "S": 238,
+      "FM": 4,
+      "Unknown": 5,
+      "<Null>": 2
+    },
+    "exclusions": {
+      "notSanitaryCodeS": 1831,
+      "blankEndpoint": 539,
+      "outsideSelectedScope": 50
+    }
+  },
+  "scoredObservationsAreHistorical": true,
+  "eligibleForEngineeringTargets": false,
+  "targets": {
+    "horizontalP95M": {
+      "value": null,
+      "target": 1,
+      "status": "NOT_EVALUABLE"
+    },
+    "depthP95M": {
+      "value": null,
+      "target": 1,
+      "status": "NOT_EVALUABLE"
+    },
+    "precision": {
+      "value": null,
+      "target": 0.9,
+      "status": "NOT_EVALUABLE"
+    },
+    "recall": {
+      "value": null,
+      "target": 0.9,
+      "status": "NOT_EVALUABLE"
+    },
+    "predictionCoverage": null,
+    "observationReduction": {
+      "value": null,
+      "target": 0.25,
+      "status": "NOT_EVALUABLE"
+    },
+    "deterministic": {
+      "value": true,
+      "target": true,
+      "status": "MET"
+    },
+    "applicability": "COHORT_AND_REFERENCE_SPECIFIC_NO_FIELD_CERTIFICATION"
+  },
+  "failures": [],
+  "rounds": [
+    {
+      "round": "R0",
+      "sourceClasses": [
+        "HISTORICAL_RECORD"
+      ],
+      "observations": {
+        "available": 2361,
+        "excludedCoordinates": 2361
+      },
+      "directedCandidates": 0,
+      "search": {
+        "candidateSearchComplete": false,
+        "matchingStatus": "AWAITING_SURVEY",
+        "visitedAssetPairs": 0,
+        "unassessedAssetPairs": 0,
+        "visitedNodes": 0,
+        "hypothesisCount": null,
+        "candidateTruncationReason": null,
+        "reasons": [
+          "SURVEY_INVENTORY_REQUIRED"
+        ]
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": null,
+          "fn": 145,
+          "precision": null,
+          "recall": 0,
+          "f1": null,
+          "candidateHits": 0,
+          "candidateTruth": 145,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true,
+          "unassessedDeclarations": 0,
+          "referenceCompleteness": "POSITIVE_LINKS_ONLY"
+        },
+        "port": {
+          "tp": null,
+          "fp": null,
+          "fn": null,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "candidateRecall": null,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": null
+        },
+        "nearest": {
+          "tp": 90,
+          "fp": null,
+          "fn": 55,
+          "precision": null,
+          "recall": 0.6206896551724138,
+          "f1": null,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true,
+          "unassessedDeclarations": 1550,
+          "referenceCompleteness": "POSITIVE_LINKS_ONLY"
+        }
+      },
+      "geometry": null,
+      "elapsedMs": 7.107886000000008,
+      "assetReferenceScope": "PARTIAL_PUBLISHED_GIS_POSITIVES",
+      "publishedAudit": {
+        "quarantined": [],
+        "frameIssue": "NO_DECLARED_COMPUTATION_FRAME",
+        "declaredFrame": null,
+        "excludedObservations": [],
+        "gisPlanOnly": {
+          "records": 2361,
+          "source": "ArcGIS item 7cd5d90e2c5f4fa383d3f300a8c50e5b layer 1",
+          "crs": "EPSG:2272",
+          "unit": "us-ft",
+          "physicalReference": null,
+          "verticalDatum": null
+        }
+      },
+      "rankedLeaders": 0,
+      "observedPhysicalPorts": 0
+    },
+    {
+      "round": "R1",
+      "sourceClasses": [
+        "HISTORICAL_RECORD"
+      ],
+      "observations": {
+        "available": 2361,
+        "excludedCoordinates": 2361
+      },
+      "directedCandidates": 0,
+      "search": {
+        "candidateSearchComplete": false,
+        "matchingStatus": "AWAITING_SURVEY",
+        "visitedAssetPairs": 0,
+        "unassessedAssetPairs": 0,
+        "visitedNodes": 0,
+        "hypothesisCount": null,
+        "candidateTruncationReason": null,
+        "reasons": [
+          "SURVEY_INVENTORY_REQUIRED"
+        ]
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": null,
+          "fn": 145,
+          "precision": null,
+          "recall": 0,
+          "f1": null,
+          "candidateHits": 0,
+          "candidateTruth": 145,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true,
+          "unassessedDeclarations": 0,
+          "referenceCompleteness": "POSITIVE_LINKS_ONLY"
+        },
+        "port": {
+          "tp": null,
+          "fp": null,
+          "fn": null,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "candidateRecall": null,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": null
+        },
+        "nearest": {
+          "tp": 90,
+          "fp": null,
+          "fn": 55,
+          "precision": null,
+          "recall": 0.6206896551724138,
+          "f1": null,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true,
+          "unassessedDeclarations": 1550,
+          "referenceCompleteness": "POSITIVE_LINKS_ONLY"
+        }
+      },
+      "geometry": null,
+      "elapsedMs": 0.12244299999997565,
+      "assetReferenceScope": "PARTIAL_PUBLISHED_GIS_POSITIVES",
+      "publishedAudit": {
+        "quarantined": [],
+        "frameIssue": "NO_DECLARED_COMPUTATION_FRAME",
+        "declaredFrame": null,
+        "excludedObservations": [],
+        "gisPlanOnly": {
+          "records": 2361,
+          "source": "ArcGIS item 7cd5d90e2c5f4fa383d3f300a8c50e5b layer 1",
+          "crs": "EPSG:2272",
+          "unit": "us-ft",
+          "physicalReference": null,
+          "verticalDatum": null
+        }
+      },
+      "rankedLeaders": 0,
+      "observedPhysicalPorts": 0
+    },
+    {
+      "round": "R2",
+      "sourceClasses": [
+        "HISTORICAL_RECORD"
+      ],
+      "observations": {
+        "available": 2361,
+        "excludedCoordinates": 2361
+      },
+      "directedCandidates": 0,
+      "search": {
+        "candidateSearchComplete": false,
+        "matchingStatus": "AWAITING_SURVEY",
+        "visitedAssetPairs": 0,
+        "unassessedAssetPairs": 0,
+        "visitedNodes": 0,
+        "hypothesisCount": null,
+        "candidateTruncationReason": null,
+        "reasons": [
+          "SURVEY_INVENTORY_REQUIRED"
+        ]
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": null,
+          "fn": 145,
+          "precision": null,
+          "recall": 0,
+          "f1": null,
+          "candidateHits": 0,
+          "candidateTruth": 145,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true,
+          "unassessedDeclarations": 0,
+          "referenceCompleteness": "POSITIVE_LINKS_ONLY"
+        },
+        "port": {
+          "tp": null,
+          "fp": null,
+          "fn": null,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "candidateRecall": null,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": null
+        },
+        "nearest": {
+          "tp": 90,
+          "fp": null,
+          "fn": 55,
+          "precision": null,
+          "recall": 0.6206896551724138,
+          "f1": null,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true,
+          "unassessedDeclarations": 1550,
+          "referenceCompleteness": "POSITIVE_LINKS_ONLY"
+        }
+      },
+      "geometry": null,
+      "elapsedMs": 0.16848699999991368,
+      "assetReferenceScope": "PARTIAL_PUBLISHED_GIS_POSITIVES",
+      "publishedAudit": {
+        "quarantined": [],
+        "frameIssue": "NO_DECLARED_COMPUTATION_FRAME",
+        "declaredFrame": null,
+        "excludedObservations": [],
+        "gisPlanOnly": {
+          "records": 2361,
+          "source": "ArcGIS item 7cd5d90e2c5f4fa383d3f300a8c50e5b layer 1",
+          "crs": "EPSG:2272",
+          "unit": "us-ft",
+          "physicalReference": null,
+          "verticalDatum": null
+        }
+      },
+      "rankedLeaders": 0,
+      "observedPhysicalPorts": 0
+    },
+    {
+      "round": "R3",
+      "sourceClasses": [
+        "HISTORICAL_RECORD"
+      ],
+      "observations": {
+        "available": 2361,
+        "excludedCoordinates": 2361
+      },
+      "directedCandidates": 0,
+      "search": {
+        "candidateSearchComplete": false,
+        "matchingStatus": "AWAITING_SURVEY",
+        "visitedAssetPairs": 0,
+        "unassessedAssetPairs": 0,
+        "visitedNodes": 0,
+        "hypothesisCount": null,
+        "candidateTruncationReason": null,
+        "reasons": [
+          "SURVEY_INVENTORY_REQUIRED"
+        ]
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": null,
+          "fn": 145,
+          "precision": null,
+          "recall": 0,
+          "f1": null,
+          "candidateHits": 0,
+          "candidateTruth": 145,
+          "candidateRecall": 0,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": true,
+          "unassessedDeclarations": 0,
+          "referenceCompleteness": "POSITIVE_LINKS_ONLY"
+        },
+        "port": {
+          "tp": null,
+          "fp": null,
+          "fn": null,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "candidateRecall": null,
+          "candidateSize": 0,
+          "abstained": true,
+          "unresolved": null
+        },
+        "nearest": {
+          "tp": 90,
+          "fp": null,
+          "fn": 55,
+          "precision": null,
+          "recall": 0.6206896551724138,
+          "f1": null,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true,
+          "unassessedDeclarations": 1550,
+          "referenceCompleteness": "POSITIVE_LINKS_ONLY"
+        }
+      },
+      "geometry": null,
+      "elapsedMs": 0.12711399999989226,
+      "assetReferenceScope": "PARTIAL_PUBLISHED_GIS_POSITIVES",
+      "publishedAudit": {
+        "quarantined": [],
+        "frameIssue": "NO_DECLARED_COMPUTATION_FRAME",
+        "declaredFrame": null,
+        "excludedObservations": [],
+        "gisPlanOnly": {
+          "records": 2361,
+          "source": "ArcGIS item 7cd5d90e2c5f4fa383d3f300a8c50e5b layer 1",
+          "crs": "EPSG:2272",
+          "unit": "us-ft",
+          "physicalReference": null,
+          "verticalDatum": null
+        }
+      },
+      "rankedLeaders": 0,
+      "observedPhysicalPorts": 0
+    }
+  ]
+}

@@ -58,17 +58,20 @@ function readProtocol(filename) {
 function validateInput(input, kind) {
   assert.equal(input.schema, 'subterra-benchmark-observations/1');
   const knownKeys = new Set(['description', 'covers', 'openings', 'points', 'documents', 'selection', 'search', 'frame',
-    'surveyComplete', 'inventory', 'declarations', 'inaccessible', 'acquisition', 'wireContract', 'sourceClass']);
+    'surveyComplete', 'inventory', 'declarations', 'inaccessible', 'acquisition', 'wireContract', 'sourceClass', 'gisPlan']);
   const text = value => typeof value === 'string' && value.trim().length > 0;
   const metadataKeys = new Set(['sourceClass', 'evidenceRef', 'observedAt', 'sigmaXY', 'sigmaZ',
     'sourceFrame', 'horizontalUnit', 'verticalUnit', 'uncertaintyUnit', 'method', 'sequence',
-    'chainageM', 'traceReference', 'traceReferenceRef']);
+    'chainageM', 'traceReference', 'traceReferenceRef', 'physicalReference', 'horizontalUncertaintyDefinition',
+    'verticalUncertaintyDefinition', 'covariance', 'covarianceGroupId']);
   const metadata = value => value == null || value && typeof value === 'object' && !Array.isArray(value) &&
     Object.keys(value).every(key => metadataKeys.has(key)) &&
     (value.sourceClass == null || sources.includes(value.sourceClass));
+  const published = kind === 'published';
+  const availableCoordinate = value => Number.isFinite(value) || published && value === null;
   const pointRow = row => Array.isArray(row) && [8, 9].includes(row.length) &&
-    [row[0], row[1], row[2]].every(text) && (row[3] === null || text(row[3])) &&
-    row.slice(4, 7).every(Number.isFinite) && (row[7] === null || Number.isFinite(row[7])) && metadata(row[8]);
+    text(row[0]) && (text(row[1]) || published && row[1] === null) && text(row[2]) && (row[3] === null || text(row[3])) &&
+    row.slice(4, 7).every(availableCoordinate) && (row[7] === null || Number.isFinite(row[7])) && metadata(row[8]);
   assert.ok(input.cases && typeof input.cases === 'object' && !Array.isArray(input.cases) &&
     Object.keys(input.cases).length > 0, 'Observation cases are required');
   for (const [id, inputCase] of Object.entries(input.cases)) {
@@ -76,7 +79,7 @@ function validateInput(input, kind) {
       'Unexpected observation fields in ' + id);
     assert.ok(Array.isArray(inputCase.covers) && inputCase.covers.every(row =>
       Array.isArray(row) && [4, 5].includes(row.length) && text(row[0]) &&
-      row.slice(1, 4).every(Number.isFinite) && metadata(row[4])), 'Invalid cover observations in ' + id);
+      row.slice(1, 4).every(availableCoordinate) && metadata(row[4])), 'Invalid cover observations in ' + id);
     assert.ok((inputCase.openings ?? []).every(row => Array.isArray(row) && row.length >= 3 && row.length <= 6 &&
       row.slice(0, 3).every(text) && (row[3] == null || Number.isFinite(row[3])) &&
       (row[4] == null || text(row[4])) && metadata(row[5])), 'Invalid opening observations in ' + id);
@@ -86,12 +89,25 @@ function validateInput(input, kind) {
     assert.ok(inputCase.sourceClass == null || sources.includes(inputCase.sourceClass), 'Invalid observation provenance in ' + id);
     assert.ok(kind === 'published' || !inputCase.sourceClass || inputCase.sourceClass === 'SIMULATED',
       'Analytical input must remain simulated');
-    if (kind === 'published') {
-      assert.ok(inputCase.wireContract !== true && inputCase.frame && typeof inputCase.surveyComplete === 'boolean' &&
+    if (published) {
+      assert.ok((inputCase.wireContract == null || inputCase.wireContract === false) && typeof inputCase.surveyComplete === 'boolean' &&
         Array.isArray(inputCase.inventory) && sources.includes(inputCase.sourceClass), 'Published inputs need explicit provenance and scope');
       for (const records of [inputCase.covers.map(row => row[4]), (inputCase.openings ?? []).map(row => row[5]),
         (inputCase.points ?? []).map(row => row[8])]) {
-        assert.ok(records.every(record => text(record?.evidenceRef) && text(record.observedAt)), 'Published observations require traceable source and time');
+        assert.ok(records.every(record => text(record?.evidenceRef) &&
+          (record.observedAt == null || text(record.observedAt))), 'Published observations require a traceable source');
+      }
+      const gis = inputCase.gisPlan;
+      if (gis) {
+        assert.ok(inputCase.sourceClass === 'HISTORICAL_RECORD' && inputCase.frame === null &&
+          !inputCase.surveyComplete && [inputCase.covers, inputCase.inventory, inputCase.openings, inputCase.points,
+            inputCase.documents].every(records => !records?.length), 'GIS-only inputs cannot enter the surveyed XYZ workflow');
+        assert.ok(Object.keys(gis).every(key => ['horizontalCrs', 'horizontalUnit', 'evidenceRef', 'positions'].includes(key)) &&
+          gis.horizontalCrs === 'EPSG:2272' && gis.horizontalUnit === 'us-ft' && text(gis.evidenceRef) &&
+          Array.isArray(gis.positions) && gis.positions.length >= 2 && gis.positions.length <= 5000 &&
+          gis.positions.every(row => Array.isArray(row) && row.length === 3 && text(row[0]) &&
+            row.slice(1).every(Number.isFinite)) &&
+          new Set(gis.positions.map(row => row[0])).size === gis.positions.length, 'Invalid municipal GIS plan input');
       }
       for (const row of inputCase.documents ?? []) {
         assert.ok(text(row[5]?.evidence?.ref) && text(row[5]?.evidence?.originatorId) &&
@@ -99,10 +115,10 @@ function validateInput(input, kind) {
         assert.ok(!row[5].review || text(row[5].review.reviewerId) && text(row[5].review.reviewRef),
           'A published review requires an attributable review record');
         assert.ok((row[5].tracePoints ?? []).every(point =>
-          pointRow(point) && text(point[8]?.evidenceRef) && text(point[8]?.observedAt)),
-          'Published trace points require traceable source and time');
+          pointRow(point) && text(point[8]?.evidenceRef)),
+          'Published trace points require a traceable source');
       }
-    }
+    } else assert.ok(inputCase.gisPlan == null, 'GIS plans are only accepted for published inputs');
   }
 }
 
@@ -138,13 +154,13 @@ function assess(protocol, protocolHash) {
   const results = [];
   for (const dataset of protocol.datasets) {
     assert.ok(['analytical', 'published', 'ncsf'].includes(dataset.kind), 'Unknown dataset kind');
-    const {id, kind, scopedPorts} = dataset;
+    const {id, kind, scopedPorts, rankOpeningDirections} = dataset;
     const bytes = readPinned(dataset.input);
     const input = kind === 'ncsf' ? bytes : JSON.parse(bytes);
     if (kind !== 'ncsf') validateInput(input, kind);
     const options = {rounds: protocol.rounds, search: protocol.search, analyticalFrame: protocol.analyticalFrame};
     const request = JSON.stringify({files, engineVersion: protocol.engine.version, options,
-      dataset: {id, kind, scopedPorts, input}});
+      dataset: {id, kind, scopedPorts, rankOpeningDirections: rankOpeningDirections === true, input}});
     const first = JSON.parse(launch(permissions, [worker], request));
     const second = JSON.parse(launch(permissions, [worker], request));
     const {timings, ...engineering} = first;
@@ -284,9 +300,13 @@ function main() {
   if (report.softwareValidation !== 'PASS') process.exitCode = 1;
 }
 
-try {
-  main();
-} catch (error) {
-  console.error(error.stack);
-  process.exitCode = 1;
+if (require.main === module) {
+  try {
+    main();
+  } catch (error) {
+    console.error(error.stack);
+    process.exitCode = 1;
+  }
 }
+
+module.exports = {validateInput};

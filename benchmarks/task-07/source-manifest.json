@@ -1,0 +1,245 @@
+{
+  "downloadDate": "2026-11-30",
+  "hashAlgorithm": "SHA-256",
+  "sources": {
+    "doi": {
+      "url": "https://doi.org/10.4121/96303227-5886-41c9-8607-70fdd2cfe7c1",
+      "http": 200,
+      "bytes": 29096,
+      "sha256": "68834925bc8a4f86a2c470730a07c19a809727b44287be96f7e3734a2fb1a2f6",
+      "effectiveUrl": "https://data.4tu.nl/datasets/96303227-5886-41c9-8607-70fdd2cfe7c1"
+    },
+    "datacite": {
+      "url": "https://api.datacite.org/dois/10.4121/96303227-5886-41c9-8607-70fdd2cfe7c1",
+      "http": 200,
+      "bytes": 9538,
+      "sha256": "c53c308cfd41a9261350d879ddc2917c63d1c7e1ebca95ae4b97a7d72c345d51"
+    },
+    "manhole-layer": {
+      "url": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Manhole/FeatureServer/1?f=pjson",
+      "http": 200,
+      "bytes": 92725,
+      "sha256": "9653c6cc405e50c685d79aad713b33bdff8dad2ce75597d431fbe40d42e8f708"
+    },
+    "manhole-service": {
+      "url": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Manhole/FeatureServer?f=pjson",
+      "http": 200,
+      "bytes": 5248,
+      "sha256": "7c1ceaa167b98d827fd843440098b9bfeb0806240acbef663e3bc75de3498906"
+    },
+    "3rww-api": {
+      "url": "https://3rww.github.io/api-docs/",
+      "http": 200,
+      "bytes": 38105,
+      "sha256": "5d957c547f3a894680a6f37e9effdd026e0e946444cbac00fcb47e12a344fcfd"
+    },
+    "3rww-atlas": {
+      "url": "https://mds.3riverswetweather.org/atlas/docs/",
+      "http": 200,
+      "bytes": 11767,
+      "sha256": "9f37b60de03d675477109b0af76a47e6f246cf1f7c774ec412f9add89419f7b8"
+    },
+    "4tu-readme.txt": {
+      "url": "https://data.4tu.nl/file/96303227-5886-41c9-8607-70fdd2cfe7c1/4700602a-5f1c-43f5-b394-05499740d39a",
+      "effectiveUrl": "https://data.4tu.nl/file/96303227-5886-41c9-8607-70fdd2cfe7c1/4700602a-5f1c-43f5-b394-05499740d39a",
+      "http": 200,
+      "bytes": 3432,
+      "sha256": "47ea5f8601f9a514337c49ce395c8741439e6f26d8f56820acfc1ebdaf9f0a9c"
+    },
+    "4tu-codebook.pdf": {
+      "url": "https://data.4tu.nl/file/96303227-5886-41c9-8607-70fdd2cfe7c1/7b98ffbf-6098-4e5a-a350-f22a557eb92d",
+      "effectiveUrl": "https://data.4tu.nl/file/96303227-5886-41c9-8607-70fdd2cfe7c1/7b98ffbf-6098-4e5a-a350-f22a557eb92d",
+      "http": 200,
+      "bytes": 113701,
+      "sha256": "e32e9a7684ef26eca563674013095d17bc26e9fefe8521f486b58fcf678482a5"
+    },
+    "4tu-metadata.csv": {
+      "url": "https://data.4tu.nl/file/96303227-5886-41c9-8607-70fdd2cfe7c1/04a928f6-34d6-4460-b8d9-8e8296648929",
+      "effectiveUrl": "https://data.4tu.nl/file/96303227-5886-41c9-8607-70fdd2cfe7c1/04a928f6-34d6-4460-b8d9-8e8296648929",
+      "http": 200,
+      "bytes": 41516,
+      "sha256": "9a6a7e0cf8ac3040f99f20ae0b84392a1eb71b3dea626a8fec02226f786e0273"
+    },
+    "4tu-site07.zip": {
+      "url": "https://data.4tu.nl/file/96303227-5886-41c9-8607-70fdd2cfe7c1/64f5bc90-48b2-4dfa-ad6f-466b2b5e64a7",
+      "effectiveUrl": "https://data.4tu.nl/file/96303227-5886-41c9-8607-70fdd2cfe7c1/64f5bc90-48b2-4dfa-ad6f-466b2b5e64a7",
+      "http": 200,
+      "bytes": 5554989,
+      "sha256": "88831311941c36f89482393186e859c4e0ea255d37130d716e7691c08b32c089"
+    },
+    "manhole-item": {
+      "url": "https://www.arcgis.com/sharing/rest/content/items/7cd5d90e2c5f4fa383d3f300a8c50e5b?f=pjson",
+      "effectiveUrl": "https://www.arcgis.com/sharing/rest/content/items/7cd5d90e2c5f4fa383d3f300a8c50e5b?f=pjson",
+      "http": 200,
+      "bytes": 1800,
+      "sha256": "7ebf0e04c8f59468b88dd0159f76d030e966232f9baef222e36d7df230aca834"
+    },
+    "manhole-count": {
+      "url": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Manhole/FeatureServer/1/query?f=json&where=1%3D1&returnCountOnly=true",
+      "effectiveUrl": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Manhole/FeatureServer/1/query?f=json&where=1%3D1&returnCountOnly=true",
+      "http": 200,
+      "bytes": 16,
+      "sha256": "3fd264d344003e5fc6e6e12c22154f2eddafa677466394f12f0a992dcee722bc"
+    },
+    "manhole-rows": {
+      "url": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Manhole/FeatureServer/1/query?f=json&where=1%3D1&orderByFields=OBJECTID+ASC&resultRecordCount=1000&returnGeometry=true&outFields=OBJECTID%2CSTRUCT_ID%2COWNER_NAME%2CSEWER_TYPE%2CSUBTYPE%2CGPSDATE%2CSURVEY_DATE%2CDATE_VISIT%2CMH_TOP_ELV%2CINVRT_ELV%2CINVRT_ELV2%2CRIM_ELEVATION%2CTOP_ELEV%2CELEV_SRCS%2CSRC_DATA%2CIN_PIPE1_ELEV%2CIN_PIPE1_POS%2CIN_PIPE1_MATL%2CIN_PIPE1_SIZE%2CIN_PIPE2_ELEV%2CIN_PIPE2_POS%2CIN_PIPE3_ELEV%2CIN_PIPE3_POS%2CIN_PIPE4_ELEV%2CIN_PIPE4_POS%2CIN_PIPE5_ELEV%2CIN_PIPE5_POS%2CEF_PIPE1_ELEV%2CEF_PIPE1_MATL%2CEF_PIPE1_SIZE%2CPOS_INL1%2CPOS_INL2%2CPOS_INL3%2CGLOBALID",
+      "effectiveUrl": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Manhole/FeatureServer/1/query?f=json&where=1%3D1&orderByFields=OBJECTID+ASC&resultRecordCount=1000&returnGeometry=true&outFields=OBJECTID%2CSTRUCT_ID%2COWNER_NAME%2CSEWER_TYPE%2CSUBTYPE%2CGPSDATE%2CSURVEY_DATE%2CDATE_VISIT%2CMH_TOP_ELV%2CINVRT_ELV%2CINVRT_ELV2%2CRIM_ELEVATION%2CTOP_ELEV%2CELEV_SRCS%2CSRC_DATA%2CIN_PIPE1_ELEV%2CIN_PIPE1_POS%2CIN_PIPE1_MATL%2CIN_PIPE1_SIZE%2CIN_PIPE2_ELEV%2CIN_PIPE2_POS%2CIN_PIPE3_ELEV%2CIN_PIPE3_POS%2CIN_PIPE4_ELEV%2CIN_PIPE4_POS%2CIN_PIPE5_ELEV%2CIN_PIPE5_POS%2CEF_PIPE1_ELEV%2CEF_PIPE1_MATL%2CEF_PIPE1_SIZE%2CPOS_INL1%2CPOS_INL2%2CPOS_INL3%2CGLOBALID",
+      "http": 200,
+      "bytes": 747257,
+      "sha256": "b789b4617ad29c1732e9c94b919d09e92f5410e44cb350f4e51832efe342cf12"
+    },
+    "3rww-downloads": {
+      "url": "https://mds.3riverswetweather.org/atlas/docs/services_and_downloads/",
+      "effectiveUrl": "https://mds.3riverswetweather.org/atlas/docs/services_and_downloads/",
+      "http": 200,
+      "bytes": 11315,
+      "sha256": "a81dbdf8bfd938e639d09e065a8bb94c5aa78b4cf62c65f4cb2dee682fe7e1a3"
+    },
+    "3rww-editing": {
+      "url": "https://mds.3riverswetweather.org/atlas/docs/editing_process/",
+      "effectiveUrl": "https://mds.3riverswetweather.org/atlas/docs/editing_process/",
+      "http": 200,
+      "bytes": 12874,
+      "sha256": "a5fa7051c9df499578f3a2e527c1177b1be3446f3002e9bcffea00e242ecb3f8"
+    },
+    "3rww-view": {
+      "url": "https://www.arcgis.com/sharing/rest/content/items/882e7844576b4f55ba55dda8646f607e/data?f=pjson",
+      "effectiveUrl": "https://www.arcgis.com/sharing/rest/content/items/882e7844576b4f55ba55dda8646f607e/data?f=pjson",
+      "http": 200,
+      "bytes": 2962,
+      "sha256": "8c51c54a8838fa4e3bc4b062f75b803fbe65506a87cff5e029a8bc8841aa3005"
+    },
+    "3rww-228b": {
+      "url": "https://www.arcgis.com/sharing/rest/content/items/228b1584b89a45308ed4256c5bedd43d?f=pjson",
+      "effectiveUrl": "https://www.arcgis.com/sharing/rest/content/items/228b1584b89a45308ed4256c5bedd43d?f=pjson",
+      "http": 200,
+      "bytes": 2515,
+      "sha256": "f4c713c71725ae7ad26891671f1ad3f51874962f84a72a8bb6413343c5da7f14"
+    },
+    "3rww-4d64": {
+      "url": "https://www.arcgis.com/sharing/rest/content/items/4d647926b7e04354902e870bb90bbb65?f=pjson",
+      "effectiveUrl": "https://www.arcgis.com/sharing/rest/content/items/4d647926b7e04354902e870bb90bbb65?f=pjson",
+      "http": 200,
+      "bytes": 165,
+      "sha256": "875a610ad073508137968cff34f828e6a5a3cb11390d92d0cab65e22cf558d3f",
+      "applicationError": {
+        "code": 403,
+        "message": "You do not have permissions to access this resource or perform this operation."
+      }
+    },
+    "manhole-all": {
+      "url": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Manhole/FeatureServer/1/query?f=json&where=1%3D1&orderByFields=OBJECTID+ASC&resultRecordCount=2557&returnGeometry=true&outFields=OBJECTID%2CSTRUCT_ID%2COWNER_NAME%2CSEWER_TYPE%2CSUBTYPE%2CGPSDATE%2CSURVEY_DATE%2CDATE_VISIT%2CMH_TOP_ELV%2CINVRT_ELV%2CINVRT_ELV2%2CRIM_ELEVATION%2CTOP_ELEV%2CELEV_SRCS%2CSRC_DATA%2CIN_PIPE1_ELEV%2CIN_PIPE1_POS%2CIN_PIPE1_MATL%2CIN_PIPE1_SIZE%2CIN_PIPE2_ELEV%2CIN_PIPE2_POS%2CIN_PIPE3_ELEV%2CIN_PIPE3_POS%2CIN_PIPE4_ELEV%2CIN_PIPE4_POS%2CIN_PIPE5_ELEV%2CIN_PIPE5_POS%2CEF_PIPE1_ELEV%2CEF_PIPE1_MATL%2CEF_PIPE1_SIZE%2CPOS_INL1%2CPOS_INL2%2CPOS_INL3%2CGLOBALID",
+      "effectiveUrl": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Manhole/FeatureServer/1/query?f=json&where=1%3D1&orderByFields=OBJECTID+ASC&resultRecordCount=2557&returnGeometry=true&outFields=OBJECTID%2CSTRUCT_ID%2COWNER_NAME%2CSEWER_TYPE%2CSUBTYPE%2CGPSDATE%2CSURVEY_DATE%2CDATE_VISIT%2CMH_TOP_ELV%2CINVRT_ELV%2CINVRT_ELV2%2CRIM_ELEVATION%2CTOP_ELEV%2CELEV_SRCS%2CSRC_DATA%2CIN_PIPE1_ELEV%2CIN_PIPE1_POS%2CIN_PIPE1_MATL%2CIN_PIPE1_SIZE%2CIN_PIPE2_ELEV%2CIN_PIPE2_POS%2CIN_PIPE3_ELEV%2CIN_PIPE3_POS%2CIN_PIPE4_ELEV%2CIN_PIPE4_POS%2CIN_PIPE5_ELEV%2CIN_PIPE5_POS%2CEF_PIPE1_ELEV%2CEF_PIPE1_MATL%2CEF_PIPE1_SIZE%2CPOS_INL1%2CPOS_INL2%2CPOS_INL3%2CGLOBALID",
+      "http": 200,
+      "bytes": 1902699,
+      "sha256": "d9d2ab7634a03392fc16626ac6044d906f87bfd105922b743de093002c99d517"
+    },
+    "arcgis-municipal-catalog": {
+      "url": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services?f=pjson",
+      "effectiveUrl": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services?f=pjson",
+      "http": 200,
+      "bytes": 16386,
+      "sha256": "d1913466b97cf45cbb5e42bf7869b72eefd781ac62f7bc62ce0811213cb8fe38"
+    },
+    "arcgis-owner-sewer": {
+      "url": "https://www.arcgis.com/sharing/rest/search?q=owner%3Acsteinert+AND+%28sewer+OR+sanitary%29&f=pjson&num=100",
+      "effectiveUrl": "https://www.arcgis.com/sharing/rest/search?q=owner%3Acsteinert+AND+%28sewer+OR+sanitary%29&f=pjson&num=100",
+      "http": 200,
+      "bytes": 41904,
+      "sha256": "22f83a106df7a307a977f4fdfa5083f2153d731462c865ca4d336383ffc09fad"
+    },
+    "3rww-webmap": {
+      "url": "https://www.arcgis.com/sharing/rest/content/items/cf4b99a582414f2f9d553f117511a008/data?f=pjson",
+      "effectiveUrl": "https://www.arcgis.com/sharing/rest/content/items/cf4b99a582414f2f9d553f117511a008/data?f=pjson",
+      "http": 200,
+      "bytes": 17942,
+      "sha256": "a7beddf4236a1c0c92dcddc59fc95e0d0036f6b39bc0267696a86de0c9bc80ea"
+    },
+    "3rww-3rwwatlas-search": {
+      "url": "https://www.arcgis.com/sharing/rest/search?q=owner%3ACM_3RWW+AND+%28sewer+OR+infrastructure%29&f=pjson&num=40",
+      "effectiveUrl": "https://www.arcgis.com/sharing/rest/search?q=owner%3ACM_3RWW+AND+%28sewer+OR+infrastructure%29&f=pjson&num=40",
+      "http": 200,
+      "bytes": 59966,
+      "sha256": "3ad8451f1c316464259638d50b1d7dd9bc4742dd5abcddc00b3a9ca9dbef5b82"
+    },
+    "3rww-download-gate": {
+      "url": "https://mds.3riverswetweather.org/downloads.aspx",
+      "effectiveUrl": "https://mds.3riverswetweather.org/login.aspx?src=MDS&returnURI=https://mds.3riverswetweather.org:80/downloads.aspx",
+      "http": 200,
+      "bytes": 46607,
+      "sha256": "db2c0ca1d46ab1cead14836e4b85f53eccfb3f696c01f1583dc396e5e9b74e98"
+    },
+    "pipe-service": {
+      "url": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Line/FeatureServer?f=pjson",
+      "http": 200,
+      "bytes": 5898,
+      "sha256": "db3c905ceea99dd4db33a0a11b22a051cb8ef19f795f22accc5767b244a1711a"
+    },
+    "pipe-item": {
+      "url": "https://www.arcgis.com/sharing/rest/content/items/b1944a4356e54aada81ee97be937be34?f=pjson",
+      "http": 200,
+      "bytes": 1780,
+      "sha256": "62e010ff8367a3ac3c4591a86e0e9b7566b0e9748c294793894d38a596562bd6"
+    },
+    "atlas-webmap-2022": {
+      "url": "https://www.arcgis.com/sharing/rest/content/items/e939b3d74a664d6187c83ec58bfabc4c/data?f=pjson",
+      "http": 200,
+      "bytes": 103820,
+      "sha256": "929a65cd999785f8075887704811707d23d3f81c25079d2add61bdb0c24f56cd"
+    },
+    "pipe-layer": {
+      "url": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Line/FeatureServer/1?f=pjson",
+      "http": 200,
+      "bytes": 58277,
+      "sha256": "7398bf3a32be2a5c222317a4182bc2f78963f222a528c7690d23ce244a5c8099"
+    },
+    "pipe-count": {
+      "url": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Line/FeatureServer/1/query?f=json&where=1%3D1&returnCountOnly=true",
+      "http": 200,
+      "bytes": 70,
+      "sha256": "9ac0e34258e4515c527ad499384649ecc524936158a737d44495957ec403eebf"
+    },
+    "atlas-manhole-layer": {
+      "url": "https://gis.3riverswetweather.org/arcgis/rest/services/rsi/rsi_featurelayer/FeatureServer/4?f=pjson",
+      "http": 200,
+      "bytes": 80,
+      "sha256": "5350d216bd85c7df18dcf66b9257114af99f04e5ffdbdfff3f4d425cf4a8db79",
+      "applicationError": {
+        "code": 499,
+        "message": "Token Required"
+      }
+    },
+    "atlas-pipe-layer": {
+      "url": "https://gis.3riverswetweather.org/arcgis/rest/services/rsi/rsi_featurelayer/FeatureServer/5?f=pjson",
+      "http": 200,
+      "bytes": 80,
+      "sha256": "5350d216bd85c7df18dcf66b9257114af99f04e5ffdbdfff3f4d425cf4a8db79",
+      "applicationError": {
+        "code": 499,
+        "message": "Token Required"
+      }
+    },
+    "atlas-pipe-count": {
+      "url": "https://gis.3riverswetweather.org/arcgis/rest/services/rsi/rsi_featurelayer/FeatureServer/5/query?f=json&where=1%3D1&returnCountOnly=true",
+      "http": 200,
+      "bytes": 62,
+      "sha256": "ca1489e43448fa7e2b5cb79548c3678ce3c1e15a56308b1b841aea42ae4de860",
+      "applicationError": {
+        "code": 499,
+        "message": "Token Required"
+      }
+    },
+    "pipe-rows-0": {
+      "url": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Line/FeatureServer/1/query?f=json&where=1%3D1&orderByFields=OBJECTID+ASC&resultRecordCount=2000&resultOffset=0&returnGeometry=false&outFields=OBJECTID%2CSEGMENT_ID%2CMH_ID_US%2CMH_ID_DS%2CSEWER_TYPE",
+      "http": 200,
+      "bytes": 226726,
+      "sha256": "75cca24de80e861316166772371c975135c75d64d88be0e6aa8cd4f8bbf5f4a1"
+    },
+    "pipe-rows-2000": {
+      "url": "https://services7.arcgis.com/nLLwtRggNoStWpd6/arcgis/rest/services/Sanitary_Sewer_Line/FeatureServer/1/query?f=json&where=1%3D1&orderByFields=OBJECTID+ASC&resultRecordCount=2000&resultOffset=2000&returnGeometry=false&outFields=OBJECTID%2CSEGMENT_ID%2CMH_ID_US%2CMH_ID_DS%2CSEWER_TYPE",
+      "http": 200,
+      "bytes": 66538,
+      "sha256": "e785b53c82541888118987bae8d868a4bd75591077012926bdabdbbe9c71117a"
+    }
+  }
+}

@@ -35,6 +35,7 @@ on:
       - 'tests/survey-fixtures.cjs'
       - 'tests/check-task-00a-browser.cjs'
       - 'benchmarks/task-06/**'
+      - 'benchmarks/task-07/**'
       - '.github/workflows/v2-ci.yml'
 jobs:
   test:
@@ -75,6 +76,17 @@ jobs:
           for file in benchmarks/task-06/*.cjs; do node --check "$file" || exit; done
           node benchmarks/task-06/run.cjs --out "$RUNNER_TEMP/subterra-task-06" --freeze
           node benchmarks/task-06/run.cjs --out "$RUNNER_TEMP/subterra-task-06" --score
+      - name: Verify TASK 07 adapter and outward-angle controls
+        run: |
+          node benchmarks/task-07/test-adapter.cjs
+          node benchmarks/task-07/check-task06-replay.cjs "$RUNNER_TEMP/subterra-task-06/results.json"
+          node benchmarks/task-06/run.cjs --protocol benchmarks/task-07/protocol-angle-v2.json --out "$RUNNER_TEMP/subterra-task-07-angle"
+      - name: Retain TASK 07 synthetic validation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-07-angle-controls
+          path: ${{ runner.temp }}/subterra-task-07-angle/
       - name: Retain TASK 06 benchmark artifacts
         if: always()
         uses: actions/upload-artifact@v4
