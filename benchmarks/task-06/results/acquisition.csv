@@ -1,0 +1,5 @@
+dataset,caseId,method,available,requested,acquired,required,unresolved,reduction
+"analytical-v2","straight","adaptive","4","3","3","3","false","0.25"
+"analytical-v2","straight","fixed","4","4","4","4","false","0.25"
+"analytical-v2","inaccessible","adaptive","3","2","2",,"true",
+"analytical-v2","inaccessible","fixed","3","3","3",,"true",
