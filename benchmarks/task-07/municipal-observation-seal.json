@@ -1,0 +1,12 @@
+{
+  "sourceSha256": "d9d2ab7634a03392fc16626ac6044d906f87bfd105922b743de093002c99d517",
+  "derivedSha256": "151ae613ffa037306024190505d90abbcb39f67e3139a9c2338dc92d9e359976",
+  "sourceRecords": 2557,
+  "eligible": 2361,
+  "selected": 100,
+  "excludedBySampleLimit": 2261,
+  "exclusions": {
+    "notSanitaryCodeS": 185,
+    "blankStructureId": 11
+  }
+}
