@@ -145,3 +145,7 @@ TASK 05 is on `task-05-next-best-measurement`, stacked on the approved TASK 04 b
 ## TASK 06 — Independent mathematical validation and benchmarking
 
 The Technical Director approved TASK 05 at `0483605b925cc817f139612bf975d7916390f5b1` within its deterministic software scope after review of PR #22 and CI. Core engineering features are frozen. TASK 06 is limited to validation, benchmarking and evidence generation. The TASK06-v2 runner passed 53 analytical assertions, reference isolation, deterministic replay and the prior acceptance suite. Analytical and retrospective evidence remains insufficient for engineering performance acceptance. Technical Director review is pending. [TASK 06 report](TASK_06_INDEPENDENT_VALIDATION.md)
+
+## TASK 07 — Published-data validation and TRL 4 evidence
+
+The Technical Director approved TASK 06 at `69bbedd4b5d7186270fd8a2b4840f3fb466bca65` within the analytical framework scope. The published adapter preserves unknown observations. The municipal comparison measures agreement with partial historical GIS positives. An exploratory opening-angle policy has synthetic controls and a curved-span failure. Field performance and TRL 4 remain open. [TASK 07 report](TASK_07_INDEPENDENT_DATASET_VALIDATION.md)

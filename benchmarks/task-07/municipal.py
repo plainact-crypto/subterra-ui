@@ -5,9 +5,16 @@ from collections import Counter
 from hashlib import sha256
 import json
 import math
+import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+MANIFEST = Path(__file__).with_name('source-manifest.json')
+DOWNLOADS = {'observations': ('manhole-count', 'manhole-all'),
+             'reference': ('pipe-count', 'pipe-rows-0', 'pipe-rows-2000')}
+
+
 def case_id(version):
     return 'municipal-gis-first-100' if version == 1 else 'municipal-gis-eligible-pool'
 
@@ -41,7 +48,34 @@ def features(path, expected_count, more_expected=False):
     return rows
 
 
+def download(args):
+    manifest = read(MANIFEST)['sources']
+    args.out.mkdir(parents=True, exist_ok=True)
+    for name in DOWNLOADS[args.scope]:
+        expected = manifest[name]
+        output = args.out / name
+        if output.is_file() and fingerprint(output) == expected['sha256']:
+            continue
+        if output.exists():
+            raise ValueError(f'Existing snapshot differs from the recorded source: {output}')
+        with tempfile.NamedTemporaryFile(dir=args.out) as tmp:
+            subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location',
+                            '--max-time', '60', '--output', tmp.name, expected['url']], check=True)
+            blob = Path(tmp.name).read_bytes()
+            if sha256(blob).hexdigest() != expected['sha256']:
+                raise ValueError(f'Live source bytes changed. A new evaluation version is required: {name}')
+            output.write_bytes(blob)
+
+
+def check_sources(paths):
+    manifest = read(MANIFEST)['sources']
+    for name, source in paths.items():
+        if fingerprint(source) != manifest[name]['sha256']:
+            raise ValueError(f'Source bytes differ from the recorded snapshot: {name}')
+
+
 def observations(args):
+    check_sources({'manhole-count': args.count, 'manhole-all': args.input})
     if read(args.input).get('spatialReference', {}).get('latestWkid') != 2272:
         raise ValueError('Municipal observation grid must carry EPSG:2272')
     rows = features(args.input, read(args.count)['count'])
@@ -85,6 +119,7 @@ def observations(args):
 
 
 def reference(args):
+    check_sources({'pipe-count': args.count, 'pipe-rows-0': args.pages[0], 'pipe-rows-2000': args.pages[1]})
     out = args.out
     observed_file = out / 'observations.json'
     observation_hash = fingerprint(observed_file)
@@ -140,6 +175,10 @@ def reference(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='phase', required=True)
+    fetch = sub.add_parser('download')
+    fetch.add_argument('--out', type=Path, required=True)
+    fetch.add_argument('--scope', choices=DOWNLOADS, required=True)
+    fetch.set_defaults(function=download)
     for phase, function in [('observe', observations), ('reference', reference)]:
         phase_parser = sub.add_parser(phase)
         phase_parser.add_argument('--version', type=int, choices=(1, 2), required=True)

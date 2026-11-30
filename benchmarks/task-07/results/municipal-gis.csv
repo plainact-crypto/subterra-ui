@@ -1,0 +1,9 @@
+round,method,sourcePositions,explicitReferencePairs,matchedExplicitPairs,unmatchedExplicitPairs,unassessedDeclarations,falsePositives,precision,referenceListRecall,f1,abstained,candidateSize,candidateRecall
+R0,subterra,2361,145,0,145,0,,,0,,True,0,0
+R0,nearest-plan,2361,145,90,55,1550,,,0.6206896551724138,,False,,
+R1,subterra,2361,145,0,145,0,,,0,,True,0,0
+R1,nearest-plan,2361,145,90,55,1550,,,0.6206896551724138,,False,,
+R2,subterra,2361,145,0,145,0,,,0,,True,0,0
+R2,nearest-plan,2361,145,90,55,1550,,,0.6206896551724138,,False,,
+R3,subterra,2361,145,0,145,0,,,0,,True,0,0
+R3,nearest-plan,2361,145,90,55,1550,,,0.6206896551724138,,False,,

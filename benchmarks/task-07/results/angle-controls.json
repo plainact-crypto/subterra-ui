@@ -1,0 +1,1605 @@
+{
+  "evaluationVersion": "TASK07-LOCAL-OUTWARD-ANGLE-v2",
+  "softwareValidation": "PASS",
+  "isolation": {
+    "referenceReadAttemptsDenied": 1,
+    "denied": [
+      true
+    ]
+  },
+  "runtime": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "release": "6.18.57",
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "logicalCpuAvailable": 4
+  },
+  "protocolHash": "e93553b6212c20cb6a80bdb03aa615e187286a9a3efb404fbed3c7c7194b6950",
+  "engineeringHash": "e93dce73245a57fe3d37a524ea6f0b99b26103b0422c90090a1fac1c995bf028",
+  "replayHash": "e93dce73245a57fe3d37a524ea6f0b99b26103b0422c90090a1fac1c995bf028",
+  "checks": [
+    {
+      "id": "east-agreement",
+      "round": "R1",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "east-agreement",
+      "round": "R1",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "east-agreement",
+      "round": "R2",
+      "field": "localLeaders",
+      "expected": [
+        [
+          "A",
+          "P",
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "P",
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "id": "east-agreement",
+      "round": "R2",
+      "field": "localRankingAgreement",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "id": "east-agreement",
+      "round": "R2",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "east-agreement",
+      "round": "R3",
+      "field": "localLeaders",
+      "expected": [
+        [
+          "A",
+          "P",
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "P",
+          [
+            "A",
+            "P",
+            "B",
+            "P"
+          ]
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "id": "east-agreement",
+      "round": "R3",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "initial-bend",
+      "round": "R1",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "initial-bend",
+      "round": "R1",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "initial-bend",
+      "round": "R2",
+      "field": "localLeaders",
+      "expected": [
+        [
+          "A",
+          "P",
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "P",
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ]
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "id": "initial-bend",
+      "round": "R2",
+      "field": "localRankingAgreement",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "initial-bend",
+      "round": "R2",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "initial-bend",
+      "round": "R3",
+      "field": "localLeaders",
+      "expected": [
+        [
+          "A",
+          "P",
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "P",
+          [
+            "A",
+            "P",
+            "C",
+            "P"
+          ]
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "id": "initial-bend",
+      "round": "R3",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "same-bearing",
+      "round": "R1",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "same-bearing",
+      "round": "R1",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "same-bearing",
+      "round": "R2",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "same-bearing",
+      "round": "R2",
+      "field": "localRankingAgreement",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "same-bearing",
+      "round": "R2",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "same-bearing",
+      "round": "R3",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "same-bearing",
+      "round": "R3",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "missing-remote-anchor",
+      "round": "R1",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "missing-remote-anchor",
+      "round": "R1",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "missing-remote-anchor",
+      "round": "R2",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "missing-remote-anchor",
+      "round": "R2",
+      "field": "localRankingAgreement",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "missing-remote-anchor",
+      "round": "R2",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "missing-remote-anchor",
+      "round": "R3",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "missing-remote-anchor",
+      "round": "R3",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "incomplete-search",
+      "round": "R1",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "incomplete-search",
+      "round": "R1",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "incomplete-search",
+      "round": "R2",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "incomplete-search",
+      "round": "R2",
+      "field": "localRankingAgreement",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "incomplete-search",
+      "round": "R2",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "incomplete-search",
+      "round": "R3",
+      "field": "localLeaders",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "id": "incomplete-search",
+      "round": "R3",
+      "field": "predictions",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    }
+  ],
+  "failures": [],
+  "r3BaselineConnectivity": {
+    "asset": {
+      "cases": 5,
+      "scoredCases": 5,
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "precision": null,
+      "recall": 0,
+      "f1": 0,
+      "candidateRecall": 1,
+      "candidateSize": 13,
+      "abstainedCases": 5,
+      "unresolvedCases": 5,
+      "predictionCoverage": 0
+    },
+    "port": {
+      "cases": 5,
+      "scoredCases": 5,
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "precision": null,
+      "recall": 0,
+      "f1": 0,
+      "candidateRecall": 1,
+      "candidateSize": 13,
+      "abstainedCases": 5,
+      "unresolvedCases": 5,
+      "predictionCoverage": 0
+    },
+    "nearest": {
+      "cases": 5,
+      "scoredCases": 5,
+      "tp": 0,
+      "fp": 10,
+      "fn": 5,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "candidateRecall": null,
+      "candidateSize": null,
+      "abstainedCases": 0,
+      "unresolvedCases": 5,
+      "predictionCoverage": 1
+    }
+  },
+  "r3Cases": [
+    {
+      "id": "east-agreement",
+      "ranked": {
+        "policy": "TASK07-LOCAL-OUTWARD-ANGLE-v1",
+        "possibleUnobservedAssets": true,
+        "declaresConnection": false,
+        "ports": [
+          {
+            "portId": "[\"PORT\",\"A\",\"P\"]",
+            "assetId": "A",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "B",
+                  "P"
+                ],
+                "nominalDeg": 90,
+                "outwardDeg": 90,
+                "residualDeg": 0,
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "state": "COMPARABLE",
+                "context": {
+                  "roles": [
+                    "OUTLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              },
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 59,
+                "outwardDeg": 90,
+                "residualDeg": 31,
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "state": "COMPARABLE",
+                "context": {
+                  "roles": [
+                    "OUTLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [
+              {
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "ranked": [
+                  {
+                    "residualDeg": 0,
+                    "tiedEdges": [
+                      [
+                        "A",
+                        "P",
+                        "B",
+                        "P"
+                      ]
+                    ]
+                  },
+                  {
+                    "residualDeg": 31,
+                    "tiedEdges": [
+                      [
+                        "A",
+                        "P",
+                        "C",
+                        "P"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "leader": [
+              "A",
+              "P",
+              "B",
+              "P"
+            ],
+            "status": "LOCAL_ANGULAR_LEADER"
+          },
+          {
+            "portId": "[\"PORT\",\"B\",\"P\"]",
+            "assetId": "B",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "B",
+                  "P"
+                ],
+                "nominalDeg": 270,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "OUTLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              },
+              {
+                "edge": [
+                  "B",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 301,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [],
+            "leader": null,
+            "status": "EVIDENCE_MISSING_OR_INCOMPARABLE"
+          },
+          {
+            "portId": "[\"PORT\",\"C\",\"P\"]",
+            "assetId": "C",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 239,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "OUTLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              },
+              {
+                "edge": [
+                  "B",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 121,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [],
+            "leader": null,
+            "status": "EVIDENCE_MISSING_OR_INCOMPARABLE"
+          }
+        ],
+        "observedPorts": 3,
+        "comparablePorts": 1,
+        "allLocalLeaders": 1,
+        "observedPortsWithReference": 2,
+        "referencePortsOutsideObservedScope": 0,
+        "leadersWithReference": 1,
+        "agreements": 1,
+        "abstainedPortsWithReference": 1,
+        "leaderAgreement": 1,
+        "leaderCoverage": 0.5
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "port": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "nearest": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        }
+      }
+    },
+    {
+      "id": "initial-bend",
+      "ranked": {
+        "policy": "TASK07-LOCAL-OUTWARD-ANGLE-v1",
+        "possibleUnobservedAssets": true,
+        "declaresConnection": false,
+        "ports": [
+          {
+            "portId": "[\"PORT\",\"A\",\"P\"]",
+            "assetId": "A",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "B",
+                  "P"
+                ],
+                "nominalDeg": 90,
+                "outwardDeg": 59,
+                "residualDeg": 31,
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "state": "COMPARABLE",
+                "context": {
+                  "roles": [
+                    "OUTLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              },
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 59,
+                "outwardDeg": 59,
+                "residualDeg": 0,
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "state": "COMPARABLE",
+                "context": {
+                  "roles": [
+                    "OUTLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [
+              {
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "ranked": [
+                  {
+                    "residualDeg": 0,
+                    "tiedEdges": [
+                      [
+                        "A",
+                        "P",
+                        "C",
+                        "P"
+                      ]
+                    ]
+                  },
+                  {
+                    "residualDeg": 31,
+                    "tiedEdges": [
+                      [
+                        "A",
+                        "P",
+                        "B",
+                        "P"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "leader": [
+              "A",
+              "P",
+              "C",
+              "P"
+            ],
+            "status": "LOCAL_ANGULAR_LEADER"
+          },
+          {
+            "portId": "[\"PORT\",\"B\",\"P\"]",
+            "assetId": "B",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "B",
+                  "P"
+                ],
+                "nominalDeg": 270,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "OUTLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              },
+              {
+                "edge": [
+                  "B",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 301,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [],
+            "leader": null,
+            "status": "EVIDENCE_MISSING_OR_INCOMPARABLE"
+          },
+          {
+            "portId": "[\"PORT\",\"C\",\"P\"]",
+            "assetId": "C",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 239,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "OUTLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              },
+              {
+                "edge": [
+                  "B",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 121,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [],
+            "leader": null,
+            "status": "EVIDENCE_MISSING_OR_INCOMPARABLE"
+          }
+        ],
+        "observedPorts": 3,
+        "comparablePorts": 1,
+        "allLocalLeaders": 1,
+        "observedPortsWithReference": 2,
+        "referencePortsOutsideObservedScope": 0,
+        "leadersWithReference": 1,
+        "agreements": 0,
+        "abstainedPortsWithReference": 1,
+        "leaderAgreement": 0,
+        "leaderCoverage": 0.5
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "port": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "nearest": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        }
+      }
+    },
+    {
+      "id": "same-bearing",
+      "ranked": {
+        "policy": "TASK07-LOCAL-OUTWARD-ANGLE-v1",
+        "possibleUnobservedAssets": true,
+        "declaresConnection": false,
+        "ports": [
+          {
+            "portId": "[\"PORT\",\"A\",\"P\"]",
+            "assetId": "A",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "B",
+                  "P"
+                ],
+                "nominalDeg": 90,
+                "outwardDeg": 90,
+                "residualDeg": 0,
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "state": "COMPARABLE",
+                "context": {
+                  "roles": [
+                    "OUTLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              },
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 90,
+                "outwardDeg": 90,
+                "residualDeg": 0,
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "state": "COMPARABLE",
+                "context": {
+                  "roles": [
+                    "OUTLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [
+              {
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "ranked": [
+                  {
+                    "residualDeg": 0,
+                    "tiedEdges": [
+                      [
+                        "A",
+                        "P",
+                        "B",
+                        "P"
+                      ],
+                      [
+                        "A",
+                        "P",
+                        "C",
+                        "P"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "leader": null,
+            "status": "TIED"
+          },
+          {
+            "portId": "[\"PORT\",\"B\",\"P\"]",
+            "assetId": "B",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "B",
+                  "P"
+                ],
+                "nominalDeg": 270,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "OUTLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              },
+              {
+                "edge": [
+                  "B",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 270,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [],
+            "leader": null,
+            "status": "EVIDENCE_MISSING_OR_INCOMPARABLE"
+          },
+          {
+            "portId": "[\"PORT\",\"C\",\"P\"]",
+            "assetId": "C",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 270,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "OUTLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              },
+              {
+                "edge": [
+                  "B",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 90,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [],
+            "leader": null,
+            "status": "EVIDENCE_MISSING_OR_INCOMPARABLE"
+          }
+        ],
+        "observedPorts": 3,
+        "comparablePorts": 1,
+        "allLocalLeaders": 0,
+        "observedPortsWithReference": 2,
+        "referencePortsOutsideObservedScope": 0,
+        "leadersWithReference": 0,
+        "agreements": 0,
+        "abstainedPortsWithReference": 2,
+        "leaderAgreement": null,
+        "leaderCoverage": 0
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "port": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "nearest": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        }
+      }
+    },
+    {
+      "id": "missing-remote-anchor",
+      "ranked": {
+        "policy": "TASK07-LOCAL-OUTWARD-ANGLE-v1",
+        "possibleUnobservedAssets": true,
+        "declaresConnection": false,
+        "ports": [
+          {
+            "portId": "[\"PORT\",\"A\",\"P\"]",
+            "assetId": "A",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "B",
+                  "P"
+                ],
+                "nominalDeg": 90,
+                "outwardDeg": 90,
+                "residualDeg": 0,
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "state": "COMPARABLE",
+                "context": {
+                  "roles": [
+                    "OUTLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              },
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 59,
+                "outwardDeg": 90,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "OUTLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [
+              {
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "ranked": [
+                  {
+                    "residualDeg": 0,
+                    "tiedEdges": [
+                      [
+                        "A",
+                        "P",
+                        "B",
+                        "P"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "leader": null,
+            "status": "EVIDENCE_MISSING_OR_INCOMPARABLE"
+          },
+          {
+            "portId": "[\"PORT\",\"B\",\"P\"]",
+            "assetId": "B",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "B",
+                  "P"
+                ],
+                "nominalDeg": 270,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "OUTLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              },
+              {
+                "edge": [
+                  "B",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 301,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [],
+            "leader": null,
+            "status": "EVIDENCE_MISSING_OR_INCOMPARABLE"
+          },
+          {
+            "portId": "[\"PORT\",\"C\",\"P\"]",
+            "assetId": "C",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 239,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "OUTLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              },
+              {
+                "edge": [
+                  "B",
+                  "P",
+                  "C",
+                  "P"
+                ],
+                "nominalDeg": 121,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [],
+            "leader": null,
+            "status": "EVIDENCE_MISSING_OR_INCOMPARABLE"
+          }
+        ],
+        "observedPorts": 3,
+        "comparablePorts": 1,
+        "allLocalLeaders": 0,
+        "observedPortsWithReference": 2,
+        "referencePortsOutsideObservedScope": 0,
+        "leadersWithReference": 0,
+        "agreements": 0,
+        "abstainedPortsWithReference": 2,
+        "leaderAgreement": null,
+        "leaderCoverage": 0
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "port": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 3,
+          "abstained": true,
+          "unresolved": true
+        },
+        "nearest": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        }
+      }
+    },
+    {
+      "id": "incomplete-search",
+      "ranked": {
+        "policy": "TASK07-LOCAL-OUTWARD-ANGLE-v1",
+        "possibleUnobservedAssets": true,
+        "declaresConnection": false,
+        "ports": [
+          {
+            "portId": "[\"PORT\",\"A\",\"P\"]",
+            "assetId": "A",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "B",
+                  "P"
+                ],
+                "nominalDeg": 90,
+                "outwardDeg": 90,
+                "residualDeg": 0,
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "state": "COMPARABLE",
+                "context": {
+                  "roles": [
+                    "OUTLET",
+                    "INLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [
+              {
+                "anchorGroup": "[\"O-A\",\"OPENING_CENTER\"]",
+                "ranked": [
+                  {
+                    "residualDeg": 0,
+                    "tiedEdges": [
+                      [
+                        "A",
+                        "P",
+                        "B",
+                        "P"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "leader": null,
+            "status": "SEARCH_OR_DOCUMENT_CONFLICT"
+          },
+          {
+            "portId": "[\"PORT\",\"B\",\"P\"]",
+            "assetId": "B",
+            "openingId": "P",
+            "alternatives": [
+              {
+                "edge": [
+                  "A",
+                  "P",
+                  "B",
+                  "P"
+                ],
+                "nominalDeg": 270,
+                "outwardDeg": null,
+                "residualDeg": null,
+                "anchorGroup": null,
+                "state": "UNSCORED",
+                "context": {
+                  "roles": [
+                    "INLET",
+                    "OUTLET"
+                  ],
+                  "signedFallM": null,
+                  "material": "MATCH",
+                  "diameter": "MATCH"
+                }
+              }
+            ],
+            "groups": [],
+            "leader": null,
+            "status": "SEARCH_OR_DOCUMENT_CONFLICT"
+          },
+          {
+            "portId": "[\"PORT\",\"C\",\"P\"]",
+            "assetId": "C",
+            "openingId": "P",
+            "alternatives": [],
+            "groups": [],
+            "leader": null,
+            "status": "SEARCH_OR_DOCUMENT_CONFLICT"
+          }
+        ],
+        "observedPorts": 3,
+        "comparablePorts": 1,
+        "allLocalLeaders": 0,
+        "observedPortsWithReference": 2,
+        "referencePortsOutsideObservedScope": 0,
+        "leadersWithReference": 0,
+        "agreements": 0,
+        "abstainedPortsWithReference": 2,
+        "leaderAgreement": null,
+        "leaderCoverage": 0
+      },
+      "connectivity": {
+        "asset": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 1,
+          "abstained": true,
+          "unresolved": true
+        },
+        "port": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": 1,
+          "candidateTruth": 1,
+          "candidateRecall": 1,
+          "candidateSize": 1,
+          "abstained": true,
+          "unresolved": true
+        },
+        "nearest": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "candidateHits": null,
+          "candidateTruth": null,
+          "candidateRecall": null,
+          "candidateSize": null,
+          "abstained": false,
+          "unresolved": true
+        }
+      }
+    }
+  ]
+}
