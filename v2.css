@@ -242,3 +242,26 @@ td small{display:block;color:#8a9ba9;line-height:1.5;margin-top:3px}
 [data-engineering-panel] textarea{width:100%;min-height:180px;padding:8px;border:1px solid var(--stroke);border-radius:6px;font:12px ui-monospace,monospace}
 [data-engineering-panel] details{margin:10px 0}
 [data-engineering-panel] [data-engineering-scope]{margin-top:18px;padding-top:12px;border-top:1px solid var(--stroke)}
+
+#field-status {
+  padding: .45rem 1rem;
+  background: #e8eef4;
+  color: #142f42;
+  font-size: .85rem;
+}
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body:has(.engineering-sheet) > :not(#engineering-print) { display: none !important; }
+  #engineering-print { display: block !important; }
+  .engineering-sheet { color: #122a37; font-size: 10pt; print-color-adjust: exact; }
+  .engineering-sheet h1 { font-size: 18pt; margin: 0; }
+  .engineering-sheet p { margin: 3px 0; }
+  .engineering-sheet figure { margin: 6px 0; break-inside: avoid; }
+  .engineering-sheet figcaption { font-weight: 700; }
+  .engineering-sheet svg { display: block; height: 53mm; width: 100%; }
+}

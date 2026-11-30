@@ -1,7 +1,8 @@
 /* SUBTERRA v2 browser survey workspace. */
 (() => {
   "use strict";
-  const E=window.SubterraV2,I=window.SubterraIntegrity,S=window.SubterraSurvey,N=window.SubterraNetwork,C=window.SubterraChecklist,STORE="subterra_v2_survey_first";
+  const E=window.SubterraV2,I=window.SubterraIntegrity,S=window.SubterraSurvey,N=window.SubterraNetwork,C=window.SubterraChecklist,
+    Storage=window.SubterraProjectStorage,D=window.SubterraDeliverables;
   const NCSF={
     projectId:"NCSF-87-MH-PIPE56-SIM-V21",pair:["NCSF-MH-42","NCSF-MH-45"],stage:3,
     bundleHash:"eb5dbdccd7f5ed6947c8b38f9ed8832e6d3df8b21622ad9b817b78e4596470fc",
@@ -10,7 +11,8 @@
   const el=document.getElementById("app");
   const state={p:null,catalog:null,checklistMode:"focused",checklistOpen:null,tab:"survey",filter:"",section:"ALL",lastError:null,mapScope:"sector",demoBundle:null,historicalComparison:null,network:null,candidateId:null,networkLimits:{},
     geometry:null,geometryConfig:null,geometryForm:{},geometrySnapshotId:null,geometryYaw:35,geometryTilt:24,
-    uncertainty:null,uncertaintyDraft:null,measurementPlan:null,engineeringArchive:null,engineeringCache:null,engineeringCapture:null};
+    uncertainty:null,uncertaintyDraft:null,measurementPlan:null,engineeringArchive:null,engineeringCache:null,engineeringCapture:null,
+    storedBytes:null,storageRecovery:false,storageDirty:false,offlineState:"Preparing offline workspace"};
   const safe=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const n=(v,d=2)=>Number.isFinite(v)?Number(v).toFixed(d):"—";
   const color=score=>{
@@ -27,13 +29,61 @@
   const sourceField=()=>field("Evidence source class",select("sourceClass",[["","Choose classification"],...I.SOURCE_CLASSES.map(c=>[c,c.replaceAll("_"," ")])],"required"));
   const demoStage=p=>Number.isInteger(p.demo?.stage)&&p.demo.stage>=0&&p.demo.stage<=3?p.demo.stage:null;
   const PROJECT_FILE_LIMIT=64*1024*1024;
-  const stored=()=>{try{const v=localStorage.getItem(STORE);return v?JSON.parse(v):null;}catch{return null;}};
-  const persist=()=>{try{if(state.p)localStorage.setItem(STORE,JSON.stringify(state.p));return true;}catch{return false;}};
+  function fieldStatus(){
+    const bar=document.getElementById("field-status");
+    const online=window.navigator?.onLine!==false;
+    const status=[online?state.offlineState:"Offline · External basemap unavailable · Survey plan available"];
+    if(!online&&state.offlineState!=="Offline workspace ready")status.push(state.offlineState);
+    if(state.storageRecovery)status.push("Previous project open for recovery");
+    if(state.storageDirty)status.push("Changes unsaved · Download a backup before leaving");
+    bar.textContent=status.join(" · ");
+    bar.hidden=false;
+  }
+  function offlineWorkspace(){
+    const service=window.navigator?.serviceWorker;
+    if(!service){state.offlineState="Offline workspace requires a secure origin or localhost";fieldStatus();return;}
+    if(service.controller)state.offlineState="Offline workspace ready";
+    fieldStatus();
+    service.addEventListener("controllerchange",()=>{
+      state.offlineState="Offline workspace ready";fieldStatus();
+    });
+    service.register("v2-field-worker.js").then(registration=>{
+      const ready=()=>{
+        if(registration.waiting)state.offlineState="Offline update ready · Close this app’s tabs to activate it";
+        else if(service.controller)state.offlineState="Offline workspace ready";
+        fieldStatus();
+      };
+      const observe=worker=>worker?.addEventListener("statechange",()=>{
+        if(worker.state==="redundant"&&!service.controller){
+          state.offlineState="Offline setup incomplete · Reopen online to retry";fieldStatus();
+        }else ready();
+      });
+      registration.addEventListener("updatefound",()=>observe(registration.installing));
+      observe(registration.installing);
+      ready();
+    }).catch(()=>{if(!service.controller)state.offlineState="Offline setup incomplete · Reopen online to retry";fieldStatus();});
+  }
+  window.addEventListener?.("online",fieldStatus);
+  window.addEventListener?.("offline",fieldStatus);
+  window.addEventListener?.("beforeunload",event=>{
+    if(state.storageDirty){event.preventDefault();event.returnValue="";}
+  });
   function notify(message){
     state.lastError=String(message||"");const p=document.getElementById("notification");
     if(p){p.textContent=state.lastError;p.hidden=false;}
   }
-  function update(p,message,snapshot=null,uncertaintySnapshot=null){
+  function update(p,message,snapshot=null,uncertaintySnapshot=null,replacement=false){
+    let storageError=null;
+    try{
+      state.storedBytes=Storage.write(localStorage,state.storedBytes,p,
+        {checkpoint:replacement||!!state.p&&state.p.id!==p.id,preserveActive:!state.storageRecovery});
+      state.storageDirty=false;
+      state.storageRecovery=false;
+    }catch(error){
+      if(replacement)throw Error("The project was not replaced. "+error.message);
+      storageError=error;
+      state.storageDirty=true;
+    }
     if(state.p?.id!==p.id){state.networkLimits={};state.candidateId=null;state.geometryForm={};state.checklistOpen=null;state.checklistMode="focused";
       state.uncertaintyDraft=null;state.measurementPlan=null;state.engineeringArchive=null;state.engineeringCapture=null;}
     state.p=p;
@@ -41,9 +91,8 @@
     if(!uncertaintySnapshot){state.geometry=snapshot?.result??null;state.geometryConfig=null;state.geometrySnapshotId=snapshot?.id??null;}
     state.uncertainty=uncertaintySnapshot?{config:uncertaintySnapshot.config,result:uncertaintySnapshot.result,archiveId:uncertaintySnapshot.id}:null;
     state.historicalComparison=null;
-    const persisted=persist();
-    render();
-    if(!persisted)notify("Browser storage could not retain this update. Export the project before leaving this session.");
+    render();fieldStatus();
+    if(storageError)notify("Browser storage could not retain this update. Export the project before leaving this session. "+storageError.message);
     else if(message)notify(message);
   }
   const allVisible=p=>p?.manholes?.length||0;
@@ -76,7 +125,7 @@
 
     state.mapScope="sector";state.historicalComparison=null;
     state.tab=index===0?"survey":index===3?"rounds":"verify";
-    update(project,"SIMULATION ONLY — "+bundle.stages[index].id+" loaded. "+bundle.stages[index].title+". No new site measurements exist.");
+    update(project,"SIMULATION ONLY — "+bundle.stages[index].id+" loaded. "+bundle.stages[index].title+". No new site measurements exist.",null,null,true);
   }
   function isPipe56Sector(p){
     return p?.id===NCSF.projectId&&p.demo?.synthetic===true&&demoStage(p)===NCSF.stage&&
@@ -163,6 +212,8 @@
       (benchmarks?'<ul>'+benchmarks+'</ul>':'')+(controlRows?'<ul>'+controlRows+'</ul>':'')+declare+document+capture+'</details>'+
       (gaps?'<details class="caution" open><summary>Coordinate quarantine</summary><ul>'+gaps+'</ul>'+reconcile+'</details>':'');
   }
+  const importControl=()=>'<label class="file-control">Import project or backup<input type="file" id="importProject" accept=".json,application/json"/></label>';
+  const recoveryControl=()=>'<button class="btn secondary" data-action="restore-local">Restore Previous Local Project</button>';
   function projectView(){
     return '<section class="start"><div class="eyebrow">SUBTERRA ENGINEERING / VERSION 2</div><h1>Start with what the surveyor actually measures.</h1>'+
       '<p class="intro">The first input is accurate <strong>Total Station X, Y, Z for every visible manhole</strong>. SUBTERRA proposes a low-evidence connection and asks for targeted measurements between at least two manholes. No historical GIS route is used in the first pass.</p>'+
@@ -174,7 +225,7 @@
       field("Total Station instrument / serial",txt("instrumentId","Instrument identifier",false))+
       field("Surveyor",txt("surveyor","Survey team",false))+'</div>','Create Field Survey Project')+
       '<div class="demo-cta"><div class="demo-label">READY COMPETITION PROJECT · SIMULATED</div><h2>NC State Fairgrounds · 87 manholes · Pipe 56</h2><p>Four preserved synthetic survey rounds with a live evaluation under the current rubric. Historical manhole records anchor a <strong>fictional</strong> Total Station survey. All pen, CCTV and sonde measurements are generated; no field visit occurred.</p><button type="button" class="btn btn-primary" data-action="load-ncsf-demo">Open NCSF Project & Start Simulation</button></div>'+
-      '<div class="start-foot">Old application data are not imported. This is a new survey-first product. No AI is used for geometry or scoring.</div></section>';
+      '<div class="header-actions">'+importControl()+recoveryControl()+'</div><div class="start-foot">Old application data are not imported. This is a new survey-first product. No AI is used for geometry or scoring.</div></section>';
   }
   function mapSvg(p,r,candidate=null,networkMode=false){
     const all=p.manholes.filter(m=>m.cover.normalized).map(m=>({id:m.id,...m.cover.normalized}));
@@ -353,10 +404,60 @@
     const panel=window.SubterraMeasurementsView.render(p,currentMeasurements(p),T);
     return view.focused(p,checklistSelection(p),network,C.assess(p,checklistContext(p),network),state.checklistOpen,T,panel);
   }
-  function downloadJson(name,value,indent=0){
-    const a=document.createElement("a"),blob=new Blob([JSON.stringify(value,null,indent)],{type:"application/json"});
+  function downloadFile(name,body,type){
+    const a=document.createElement("a"),blob=new Blob([body],{type});
     a.href=URL.createObjectURL(blob);a.download=name;
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  }
+  const downloadJson=(name,value,indent=0)=>downloadFile(name,JSON.stringify(value,null,indent),"application/json");
+  const projectName=p=>"SUBTERRA_"+p.name.replace(/[^a-z0-9_-]+/gi,"_").slice(0,32);
+  function engineeringExports(p){
+    const availability=D.availability(D.primary(p)),hasFrame=!!D.primary(p);
+    const button=(format,label,enabled=true)=>'<button class="btn secondary" data-action="deliverable" data-format="'+format+'"'+
+      (enabled?"":" disabled")+'>'+label+'</button>';
+    return '<section class="block" data-deliverables><h2>Engineering deliverables</h2>'+
+      '<h3>Project backup</h3><div class="export-actions">'+button("backup","Download Versioned Backup")+recoveryControl()+'</div>'+
+      '<p>Import validates the complete project before replacing the active copy. A local recovery copy is retained when storage permits replacement.</p>'+
+      '<h3>Registers</h3><div class="export-actions">'+button("assets","Assets CSV")+button("openings","Openings CSV")+
+      button("observations","Observations CSV")+button("connections","Connections CSV")+'</div>'+
+      '<h3>Spatial files</h3><div class="export-actions">'+button("geojson","GeoJSON",availability.available)+button("kml","KML",availability.available)+
+      button("dxf","Plan and 3D DXF",hasFrame)+button("profile","Profile DXF",hasFrame&&!!state.geometry)+'</div>'+
+      (availability.reason?'<p data-geographic-status>'+safe(availability.reason)+'</p>':
+        '<p>GeoJSON and KML use WGS 84 longitude and latitude. Native elevations and their reference are preserved as attributes.</p>')+
+      (!hasFrame?'<p>DXF requires a registered metric frame.</p>':'')+
+      '<h3>Print</h3><div class="export-actions">'+button("print","Print Plan and Profile",!!state.geometry)+'</div>'+
+      (state.geometry?'<p>Geometry source · '+safe(state.geometrySnapshotId??"current calculation")+'</p>':
+        '<p>Calculate a candidate in Geometry &amp; Depth to enable a printable sheet and profile DXF.</p>')+'</section>';
+  }
+  function exportDeliverable(p,format){
+    const name=projectName(p);
+    if(format==="backup"){
+      const value=JSON.stringify(Storage.backup(p));
+      if(new Blob([value]).size>PROJECT_FILE_LIMIT)throw Error("Versioned backup exceeds the 64 MiB import limit. Use the native project JSON export.");
+      downloadFile(name+"_backup.json",value,"application/json");return;
+    }
+    const geometry=state.geometry;
+    const network=reportNetwork(p);
+    // Live registers always use the active declaration and search. Frozen geometry has its own profile and print basis.
+    const live=state.engineeringArchive?null:engineeringResult(p,network);
+    const engineering=state.engineeringArchive&&p.engineeringDeclarations?.length?
+      window.SubterraInference.assess(p,p.engineeringDeclarations.at(-1),network.search.limits):live;
+    const data=D.collect(p,network,engineering,state.geometrySnapshotId?null:geometry);
+    if(format==="print"){
+      if(!geometry)throw Error("Calculate geometry before printing a plan and profile.");
+      const sheet=document.getElementById("engineering-print");
+      const connection=state.geometrySnapshotId?null:data.connections.find(f=>f.id===geometry.candidateId);
+      sheet.innerHTML=D.printSheet(p,geometry,connection,state.geometrySnapshotId?
+        "Frozen geometry "+state.geometrySnapshotId+" · Live inference separate":"Current calculation");
+      window.print();return;
+    }
+    if(format==="dxf"||format==="profile"){
+      const drawing=format==="profile"?{...data,frame:geometry?.frame??data.frame,geometry}:data;
+      downloadFile(name+(format==="profile"?"_profile":"_plan")+".dxf",D.dxf(drawing,format==="profile"?"profile":"plan"),"application/dxf");return;
+    }
+    if(format==="geojson"){downloadFile(name+".geojson",JSON.stringify(D.geojson(data),null,2),"application/geo+json");return;}
+    if(format==="kml"){downloadFile(name+".kml",D.kml(data),"application/vnd.google-earth.kml+xml");return;}
+    downloadFile(name+"_"+format+".csv",D.csv(data,format),"text/csv;charset=utf-8");
   }
   function roundsTab(p,r){
     const rows=p.rounds.slice().reverse().map(x=>
@@ -573,7 +674,7 @@
       safe(r.survey.frame?.verticalReference)+' · '+(sim?'SYNTHETIC TS DATA':'Total Station First')+'</p></div>'+
       '<div class="header-actions"><button class="btn secondary" data-action="load-ncsf-demo">NCSF Demo</button>'+
       '<button class="btn secondary" data-action="export">Export JSON</button>'+
-      '<label class="file-control">Import v2 JSON<input type="file" id="importProject" accept=".json,application/json"/></label></div></header>'+
+      importControl()+'</div></header>'+
       simBanner+
       '<div class="workspace'+(checklistMode?' workspace-checklist':'')+'"><div class="confidence-wrapper">'+(networkMode||geometryMode?
         '<aside class="confidence-col"><div class="panel-head">NETWORK INVENTORY</div><p>'+network.assets.length+
@@ -588,8 +689,9 @@
       '<button data-tab="catalog" class="'+(state.tab==="catalog"?"active":"")+'">3 · Field Survey Checklist</button>'+
       '<button data-tab="rounds" class="'+(state.tab==="rounds"?"active":"")+'">4 · Rounds</button>'+
       '<button data-tab="network" class="'+(networkMode?"active":"")+'">5 · Network</button>'+
-      '<button data-tab="geometry" class="'+(geometryMode?"active":"")+'">6 · Geometry &amp; Depth</button></div>'+
-      (geometryMode?geometryTab(p,network):networkMode?networkTab(p,network,candidate):state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
+      '<button data-tab="geometry" class="'+(geometryMode?"active":"")+'">6 · Geometry &amp; Depth</button>'+
+      '<button data-tab="exports" class="'+(state.tab==="exports"?"active":"")+'">7 · Deliverables</button></div>'+
+      (state.tab==="exports"?engineeringExports(p):geometryMode?geometryTab(p,network):networkMode?networkTab(p,network,candidate):state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
       state.tab==="catalog"?catalogTab(p):state.tab==="rounds"?roundsTab(p,r):surveyTab(p,r))+
       '<footer class="application-footer">SUBTERRA v2.8 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
       '<aside class="tasks-wrapper">'+(networkMode||geometryMode?'':tasks(p,r))+'</aside></div>';
@@ -605,7 +707,7 @@
   }
   function doForm(name,data){
     const p=state.p;
-    if(name==="create"){const a=E.project({...data,frame:frameFromForm(data),targetXY:Number(data.targetXY),targetZ:Number(data.targetZ)});state.tab="survey";update(a,"New v2 project created. Survey ALL visible manholes first.");return;}
+    if(name==="create"){const a=E.project({...data,frame:frameFromForm(data),targetXY:Number(data.targetXY),targetZ:Number(data.targetZ)});state.tab="survey";update(a,"New v2 project created. Survey ALL visible manholes first.",null,null,true);return;}
     if(!p)throw Error("Create a project first");
     if(name==="frame"){update(E.registerFrame(p,frameFromForm(data)),"Survey frame registered.");return;}
     if(name==="benchmark"){update(E.documentBenchmark(p,data.frameId,data.documentRef),"Benchmark document reference recorded.");return;}
@@ -914,12 +1016,22 @@
       if(action==="resume"){update({...p,accepted:null},"Verification rounds resumed.");return;}
       if(action==="reset"){
         if(window.confirm("Replace this local v2 project? Export a JSON copy first if required.")){
-          localStorage.removeItem(STORE);state.p=null;state.network=null;state.networkLimits={};state.candidateId=null;state.tab="survey";render();
+          if(state.storageDirty)throw Error("Export the unsaved project and reload before replacing it.");
+          state.storedBytes=Storage.write(localStorage,state.storedBytes,null,{checkpoint:true,preserveActive:!state.storageRecovery});
+          state.storageRecovery=false;fieldStatus();state.p=null;state.network=null;state.networkLimits={};state.candidateId=null;state.tab="survey";render();
         }return;
       }
       if(action==="export"){
         if(!p)return;
         downloadJson("SUBTERRA_v2_"+p.name.replace(/[^a-z0-9_-]+/gi,"_").slice(0,32)+".json",p);return;
+      }
+      if(action==="deliverable"){if(p)exportDeliverable(p,target.dataset.format);return;}
+      if(action==="restore-local"){
+        const recovered=Storage.previous(localStorage);
+        if(!recovered)throw Error("No previous local project is available. Choose a project JSON or backup.");
+        if(state.storageDirty)throw Error("Export the unsaved project and reload before replacing it.");
+        if(p&&!state.storageRecovery&&!window.confirm("Restore the previous local project and keep the current saved project as recovery?"))return;
+        state.tab="survey";update(recovered,"Previous local project restored.",null,null,true);return;
       }
     }catch(err){notify(err.message||String(err));}
   });
@@ -952,13 +1064,21 @@
     const file=e.target.files?.[0];if(!file)return;
     try{
       if(file.size>PROJECT_FILE_LIMIT)throw Error("Project JSON file larger than 64 MiB");
-      const p=(window.SubterraInference??E).importProject(JSON.parse(await file.text()));
-      state.tab="survey";update(p,"SUBTERRA v2 project imported");
+      const before=state.p;
+      const p=Storage.restore(await file.text());
+      if(state.p!==before)throw Error("The active project changed while reading the backup. Select the file again.");
+      if(state.storageDirty)throw Error("Export the unsaved project and reload before replacing it.");
+      state.tab="survey";update(p,"SUBTERRA v2 project imported",null,null,true);
     }catch(err){notify(err.message||String(err));}
+    finally{e.target.value="";}
   });
   async function init(){
-    const old=stored();
-    if(old?.schema==="subterra-v2"){try{state.p=(window.SubterraInference??E).importProject(old);persist();}catch(err){state.lastError=String(err.message||err);}}
+    try{
+      const saved=Storage.load(localStorage);
+      state.p=saved.project;state.storedBytes=saved.active;state.storageRecovery=saved.recovery||!!saved.error;
+      state.lastError=saved.error;
+    }catch(error){state.lastError="Browser storage is unavailable. "+error.message;}
+    offlineWorkspace();
     try{
       const res=await fetch("data/field-catalog-v2.json?v=2.0",{cache:"no-store"});
       if(!res.ok)throw Error("Checklist could not be loaded: HTTP "+res.status);

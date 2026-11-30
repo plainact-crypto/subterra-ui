@@ -138,5 +138,5 @@ function render(result,yaw,tilt){
    result.trace.sampledPolylines.map(line=>number(line.value)+' m').join(" · ")+'</p>':'')+
   '<p>Estimated and independently verified installed pipe lengths are unresolved.</p>'+tables(result)+'</section>';
 }
-root.SubterraGeometryView=Object.freeze({render,threeD});
+root.SubterraGeometryView=Object.freeze({render,plan,profile,threeD});
 })(window);

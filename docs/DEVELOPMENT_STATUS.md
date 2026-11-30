@@ -153,3 +153,10 @@ The Technical Director approved TASK 06 at `69bbedd4b5d7186270fd8a2b4840f3fb466b
 ### TASK 07 corrective gate
 
 The Technical Director approved the TASK 07 evidence package and authorized the consolidated bounded-rule correction on its exact head. The corrective run demonstrated conditional inference and targeted capture with a retained false exclusion. Precision and recall targets were missed. Technical Director review is pending. [Corrective report](TASK_07_CORRECTIVE_ENGINEERING.md)
+
+
+## TASK 08 — GIS, CAD, 3D deliverables and offline field operation
+
+The Technical Director accepted TASK 07 deterministic software at `455b4d323df67399c06fee1b440fa098e1591f22` in draft PR #25. Its engineering source, benchmark thresholds, inputs and results are frozen. Overall performance targets remain unmet. Physical detection, productivity, economic performance and TRL 4 remain unestablished.
+
+TASK 08 runs on `task-08-gis-cad-offline`, stacked on `task-07-corrective-engineering`. It adds validated project backup and recovery, engineering registers, supported WGS 84 interchange, metric plan and profile DXF, browser PDF and an offline field workspace. The deterministic source and dataset diff against the accepted parent is empty. Technical Director review is pending. [Format specification](TASK_08_EXPORT_FORMATS.md) · [Acceptance and offline evidence](TASK_08_VERIFICATION.md)
