@@ -1,0 +1,984 @@
+{
+  "schema": "subterra-corrective-observations/1",
+  "cases": {
+    "closed-grade": {
+      "description": "Known closure and exact required grade.",
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          101
+        ],
+        [
+          "B",
+          60,
+          0,
+          101
+        ],
+        [
+          "C",
+          0,
+          60,
+          101
+        ],
+        [
+          "D",
+          -60,
+          0,
+          101
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          97.1
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.4
+        ],
+        [
+          "D",
+          -60,
+          0,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "main",
+          "from": [
+            "A",
+            "P"
+          ],
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ],
+            [
+              "D",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "mode": "REQUIRED",
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1"
+            }
+          }
+        }
+      ],
+      "coverDepth": true
+    },
+    "open-grade": {
+      "description": "Same geometry with open scope.",
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          101
+        ],
+        [
+          "B",
+          60,
+          0,
+          101
+        ],
+        [
+          "C",
+          0,
+          60,
+          101
+        ],
+        [
+          "D",
+          -60,
+          0,
+          101
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          97.1
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.4
+        ],
+        [
+          "D",
+          -60,
+          0,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "main",
+          "from": [
+            "A",
+            "P"
+          ],
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ],
+            [
+              "D",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": false,
+          "obligation": false,
+          "criteria": {
+            "grade": {
+              "mode": "REQUIRED",
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1"
+            }
+          }
+        }
+      ]
+    },
+    "boundary": {
+      "description": "One admissible interval spans the minimum grade.",
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          101
+        ],
+        [
+          "B",
+          60,
+          0,
+          101
+        ],
+        [
+          "C",
+          0,
+          60,
+          101
+        ],
+        [
+          "D",
+          -60,
+          0,
+          101
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          97.1
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.4
+        ],
+        [
+          "D",
+          -60,
+          0,
+          96.7
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "main",
+          "from": [
+            "A",
+            "P"
+          ],
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ],
+            [
+              "D",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "mode": "REQUIRED",
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1"
+            }
+          }
+        }
+      ],
+      "bounds": {
+        "I-D": [
+          [
+            -60,
+            0,
+            96.69
+          ],
+          [
+            -60,
+            0,
+            96.71
+          ]
+        ]
+      }
+    },
+    "curved-unknown": {
+      "description": "Nonmonotone candidate and unknown curves retain possible installed span.",
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          101
+        ],
+        [
+          "B",
+          60,
+          0,
+          101
+        ],
+        [
+          "C",
+          0,
+          60,
+          101
+        ],
+        [
+          "D",
+          -60,
+          0,
+          101
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          97.1
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.4
+        ],
+        [
+          "D",
+          -60,
+          0,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "main",
+          "from": [
+            "A",
+            "P"
+          ],
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ],
+            [
+              "D",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT",
+            "CURVED"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "mode": "REQUIRED",
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1"
+            }
+          }
+        }
+      ]
+    },
+    "legacy-advisory": {
+      "description": "Existing noncompliant span may be installed. Advisory grade.",
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          101
+        ],
+        [
+          "B",
+          60,
+          0,
+          101
+        ],
+        [
+          "C",
+          0,
+          60,
+          101
+        ],
+        [
+          "D",
+          -60,
+          0,
+          101
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          97.1
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.4
+        ],
+        [
+          "D",
+          -60,
+          0,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "main",
+          "from": [
+            "A",
+            "P"
+          ],
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ],
+            [
+              "D",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "mode": "ADVISORY",
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1"
+            }
+          }
+        }
+      ]
+    },
+    "pressure-exception": {
+      "description": "Other regime does not enforce passive gravity fall.",
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          101
+        ],
+        [
+          "B",
+          60,
+          0,
+          101
+        ],
+        [
+          "C",
+          0,
+          60,
+          101
+        ],
+        [
+          "D",
+          -60,
+          0,
+          101
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          97.1
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.4
+        ],
+        [
+          "D",
+          -60,
+          0,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "main",
+          "from": [
+            "A",
+            "P"
+          ],
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ],
+            [
+              "D",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "OTHER",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "mode": "REQUIRED",
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1"
+            }
+          }
+        }
+      ]
+    },
+    "conflicting": {
+      "description": "Conflicting concurrent source inverts.",
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          101
+        ],
+        [
+          "B",
+          60,
+          0,
+          101
+        ],
+        [
+          "C",
+          0,
+          60,
+          101
+        ],
+        [
+          "D",
+          -60,
+          0,
+          101
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          97.1
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.4
+        ],
+        [
+          "D",
+          -60,
+          0,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "main",
+          "from": [
+            "A",
+            "P"
+          ],
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ],
+            [
+              "D",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "mode": "REQUIRED",
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1"
+            }
+          }
+        }
+      ],
+      "extraInverts": [
+        [
+          "I-A-CONFLICT",
+          "A",
+          0,
+          0,
+          97.3
+        ]
+      ]
+    },
+    "bounded-limit": {
+      "description": "Budget truncates possible named receivers.",
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          101
+        ],
+        [
+          "B",
+          60,
+          0,
+          101
+        ],
+        [
+          "C",
+          0,
+          60,
+          101
+        ],
+        [
+          "D",
+          -60,
+          0,
+          101
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          97.1
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.4
+        ],
+        [
+          "D",
+          -60,
+          0,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "main",
+          "from": [
+            "A",
+            "P"
+          ],
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ],
+            [
+              "D",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "mode": "REQUIRED",
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1"
+            }
+          }
+        }
+      ],
+      "search": {
+        "assetPairs": 1
+      }
+    },
+    "wrong-required-model": {
+      "description": "Declared model is wrong for the independently retained answer. Retain failure.",
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          101
+        ],
+        [
+          "B",
+          60,
+          0,
+          101
+        ],
+        [
+          "C",
+          0,
+          60,
+          101
+        ],
+        [
+          "D",
+          -60,
+          0,
+          101
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          97.1
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.4
+        ],
+        [
+          "D",
+          -60,
+          0,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "main",
+          "from": [
+            "A",
+            "P"
+          ],
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ],
+            [
+              "D",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "mode": "REQUIRED",
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1"
+            }
+          }
+        }
+      ]
+    },
+    "acquisition": {
+      "description": "One measurement can distinguish an unresolved competing receiver.",
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          101
+        ],
+        [
+          "B",
+          60,
+          0,
+          101
+        ],
+        [
+          "C",
+          0,
+          60,
+          101
+        ],
+        [
+          "D",
+          -60,
+          0,
+          101
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.4
+        ],
+        [
+          "D",
+          -60,
+          0,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "main",
+          "from": [
+            "A",
+            "P"
+          ],
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ],
+            [
+              "D",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "mode": "REQUIRED",
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1"
+            }
+          }
+        }
+      ],
+      "followUp": {
+        "points": [
+          [
+            "B",
+            60,
+            0,
+            97.1
+          ]
+        ],
+        "fixedOrder": [
+          "RECHECK-A",
+          "I-B"
+        ],
+        "adaptiveOrder": [
+          "I-B"
+        ]
+      }
+    }
+  }
+}
