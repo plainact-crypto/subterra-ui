@@ -15,6 +15,9 @@ on:
       - 'v2-project-storage.js'
       - 'v2-field-worker.js'
       - 'tests/*task-08*'
+      - 'tests/check-task-11-release.cjs'
+      - 'tests/check-task-11-formats.py'
+      - 'docs/evidence/task-09-10/**'
       - 'v2-inference*.js'
       - 'v2-checklist.js'
       - 'v2-checklist-view.js'
@@ -57,6 +60,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify TASK 11 release pins and planning evidence
+        if: github.head_ref == 'task-11-release-candidate'
+        run: |
+          git diff --exit-code 0a0f427e7cd3db0bc2b5cefabdf83c1c707faaa3 HEAD -- 'v2-*' index.html data/ benchmarks/
+          (cd docs/evidence/task-09-10 && sha256sum -c SHA256SUMS.txt)
+          node --check tests/check-task-11-release.cjs
       - name: Check syntax
         run: |
           node --check v2-integrity.js
@@ -169,6 +178,20 @@ jobs:
           export SUBTERRA_CHROMIUM_PATH="$(command -v google-chrome)"
           export NODE_PATH="$RUNNER_TEMP/subterra-browser/node_modules"
           SUBTERRA_TASK08_ARTIFACTS="$RUNNER_TEMP/subterra-task08-browser" node tests/check-task-08-browser.cjs
+      - name: Verify TASK 11 clean-start release demonstration
+        run: |
+          export SUBTERRA_CHROMIUM_PATH="$(command -v google-chrome)"
+          export NODE_PATH="$RUNNER_TEMP/subterra-browser/node_modules"
+          SUBTERRA_TASK11_ARTIFACTS="$RUNNER_TEMP/subterra-task11-browser" node tests/check-task-11-release.cjs
+          python3 -m venv "$RUNNER_TEMP/subterra-demo-parsers"
+          "$RUNNER_TEMP/subterra-demo-parsers/bin/pip" install --disable-pip-version-check ezdxf==1.4.5 pyproj==3.7.2
+          "$RUNNER_TEMP/subterra-demo-parsers/bin/python" tests/check-task-11-formats.py "$RUNNER_TEMP/subterra-task11-browser" | tee "$RUNNER_TEMP/subterra-task11-browser/independent-sample-validation.json"
+      - name: Retain TASK 11 synthetic exports and Chromium evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-11-synthetic-release-evidence
+          path: ${{ runner.temp }}/subterra-task11-browser/
       - name: Retain TASK 08 print PDF and offline Chromium evidence
         if: always()
         uses: actions/upload-artifact@v4

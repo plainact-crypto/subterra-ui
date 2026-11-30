@@ -1,6 +1,10 @@
-# SUBTERRA v2.7 — Evidence and survey uncertainty
+# SUBTERRA — deterministic gravity sewer survey workspace
 
 SUBTERRA is a browser-local, deterministic survey workspace for provisional gravity sewer sectors. Start with Total Station XYZ for visible covers, then record typed evidence, manual detail XYZ and attributable review records. The technical director has withheld operational baseline approval. See the [pinned TASK 00 audit](docs/TASK_00_BASELINE_AUDIT.md) and [development status](docs/DEVELOPMENT_STATUS.md).
+
+## TASK 11 release candidate
+
+Use the operator guide to initialize Chromium, run the synthetic demonstration, and export or restore a backup. The technical annex maps the official competition requirements to verified evidence or open gaps. [Operator guide](docs/TASK_11_DEMONSTRATION.md) · [Release verification](docs/TASK_11_RELEASE_VERIFICATION.md) · [Technical annex](docs/TASK_11_TECHNICAL_ANNEX.md)
 
 ## Running locally
 

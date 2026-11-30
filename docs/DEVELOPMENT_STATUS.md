@@ -144,7 +144,7 @@ TASK 05 is on `task-05-next-best-measurement`, stacked on the approved TASK 04 b
 
 ## TASK 06 — Independent mathematical validation and benchmarking
 
-The Technical Director approved TASK 05 at `0483605b925cc817f139612bf975d7916390f5b1` within its deterministic software scope after review of PR #22 and CI. Core engineering features are frozen. TASK 06 is limited to validation, benchmarking and evidence generation. The TASK06-v2 runner passed 53 analytical assertions, reference isolation, deterministic replay and the prior acceptance suite. Analytical and retrospective evidence remains insufficient for engineering performance acceptance. Technical Director review is pending. [TASK 06 report](TASK_06_INDEPENDENT_VALIDATION.md)
+The Technical Director approved TASK 05 at `0483605b925cc817f139612bf975d7916390f5b1` within its deterministic software scope after review of PR #22 and CI. Core engineering features are frozen. TASK 06 is limited to validation, benchmarking and evidence generation. The TASK06-v2 runner passed 53 analytical assertions, reference isolation, deterministic replay and the prior acceptance suite. Analytical and retrospective evidence remains insufficient for engineering performance acceptance. The Technical Director accepted the analytical framework. [TASK 06 report](TASK_06_INDEPENDENT_VALIDATION.md)
 
 ## TASK 07 — Published-data validation and TRL 4 evidence
 
@@ -152,11 +152,20 @@ The Technical Director approved TASK 06 at `69bbedd4b5d7186270fd8a2b4840f3fb466b
 
 ### TASK 07 corrective gate
 
-The Technical Director approved the TASK 07 evidence package and authorized the consolidated bounded-rule correction on its exact head. The corrective run demonstrated conditional inference and targeted capture with a retained false exclusion. Precision and recall targets were missed. Technical Director review is pending. [Corrective report](TASK_07_CORRECTIVE_ENGINEERING.md)
+The Technical Director approved the TASK 07 evidence package and authorized the consolidated bounded-rule correction on its exact head. The corrective run demonstrated conditional inference and targeted capture with a retained false exclusion. Precision and recall targets were missed. The Technical Director accepted the final deterministic implementation within software scope. [Corrective report](TASK_07_CORRECTIVE_ENGINEERING.md)
 
 
 ## TASK 08 — GIS, CAD, 3D deliverables and offline field operation
 
 The Technical Director accepted TASK 07 deterministic software at `455b4d323df67399c06fee1b440fa098e1591f22` in draft PR #25. Its engineering source, benchmark thresholds, inputs and results are frozen. Overall performance targets remain unmet. Physical detection, productivity, economic performance and TRL 4 remain unestablished.
 
-TASK 08 runs on `task-08-gis-cad-offline`, stacked on `task-07-corrective-engineering`. It adds validated project backup and recovery, engineering registers, supported WGS 84 interchange, metric plan and profile DXF, browser PDF and an offline field workspace. The deterministic source and dataset diff against the accepted parent is empty. Technical Director review is pending. [Format specification](TASK_08_EXPORT_FORMATS.md) · [Acceptance and offline evidence](TASK_08_VERIFICATION.md)
+TASK 08 runs on `task-08-gis-cad-offline`, stacked on `task-07-corrective-engineering`. It adds validated project backup and recovery, engineering registers, supported WGS 84 interchange, metric plan and profile DXF, browser PDF and an offline field workspace. The deterministic source and dataset diff against the accepted parent is empty. The Technical Director accepted PR #26 at `0a0f427e7cd3db0bc2b5cefabdf83c1c707faaa3`. [Format specification](TASK_08_EXPORT_FORMATS.md) · [Acceptance and offline evidence](TASK_08_VERIFICATION.md)
+
+
+## TASKS 09 and 10 — Economic and deployment planning
+
+TASK 09 is accepted for theoretical economic feasibility. Rev.04 governs the planning model and Rev.03 is the adjustable workbook. TASK 10 is accepted for prospective deployment planning and a desktop scenario, including staffing, safety, evidence custody and an independent validation protocol. Actual cost, productivity, equivalent service and field performance remain open. [Original artifacts and hashes](evidence/task-09-10/README.md)
+
+## TASK 11 — Release-candidate review
+
+Branch `task-11-release-candidate` is stacked on accepted TASK 08. The release evidence includes the clean-start browser demonstration, offline backup and export checks, exact regression comparisons and the official must-have claims register. Competition eligibility and physical performance are a separate open decision. [Verification and release gate](TASK_11_RELEASE_VERIFICATION.md) · [Technical annex and claims register](TASK_11_TECHNICAL_ANNEX.md)

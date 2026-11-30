@@ -1,0 +1,32 @@
+{
+  "browserBuild": "156.0.8078.79",
+  "mobileEmulation": "Pixel 7",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "browserOffline": true,
+  "deniedServerRequests": true,
+  "shellCache": "subterra-field-/subterra-review/-task08.3",
+  "shellAssets": 21,
+  "observations": 13,
+  "coverCount": 5,
+  "openingCount": 5,
+  "gnssSourceClass": "SIMULATED",
+  "gnssMethod": "GNSS",
+  "gnssUncertainty": {
+    "horizontal": null,
+    "vertical": null,
+    "covariance": null,
+    "groupId": null
+  },
+  "archiveId": "ENGINEERING-1",
+  "archiveInputHash": "7b9e622e712dc4c8d1eb1e477a772e0440575f99a77b94125de78e93b76c9684",
+  "archiveResultHash": "32af9cccac975659e156893c18c9237852f771773319a7413c61eadd3536be61",
+  "downloads": 10,
+  "pdfBytes": 43861,
+  "invalidBackupRejected": true,
+  "verifiedBackupRestored": true,
+  "historicalReferenceRequests": 0,
+  "pageErrors": []
+}
