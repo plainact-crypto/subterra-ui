@@ -520,6 +520,9 @@ function canonicalNetworkInputs(data){
 function assessNetwork(p,options={}){
  return N.assess(canonicalNetworkInputs(networkInputs(p)),options,networkAdapters);
 }
+function generateNetwork(p,options={}){
+ return N.generate(canonicalNetworkInputs(networkInputs(p)),options,networkAdapters);
+}
 const previousCandidates=snapshot=>snapshot?snapshot.result.candidates.map(N.signature):[];
 function networkResult(canonical,options,previous){
  const result=N.assess(canonical,options,networkAdapters);
@@ -557,12 +560,20 @@ function geometryResult(data,config,inspect=null){
  const network=N.assess(canonical,config.search,networkAdapters);
  const candidate=network.candidates.find(c=>c.id===config.candidateId);
  if(!candidate)throw Error("Choose an enumerated network candidate for geometry");
+ const geometry=candidateGeometry(p,canonical,candidate,config);
+ return inspect?inspect({project:p,network,candidate,geometry}):geometry;
+}
+function candidateGeometry(p,canonical,candidate,config){
  const point=(_project,asset,kind,openingId)=>{
   const selected=getPoint(canonical,asset,kind,openingId);
   return selected?p.points.find(pt=>pt.observationId===selected.observationId):null;
  };
- const geometry=root.SubterraGeometry.assess(p,candidate,config,{point,trace:traceAssessment,traceMethods:TRACE_METHODS});
- return inspect?inspect({project:p,network,candidate,geometry}):geometry;
+ return root.SubterraGeometry.assess(p,candidate,config,{point,trace:traceAssessment,traceMethods:TRACE_METHODS});
+}
+function geometryForCandidate(project,candidate,options){
+ const G=root.SubterraGeometry;
+ const p=S.prepare(G.canonicalData(geometryData(project)));
+ return candidateGeometry(p,canonicalNetworkInputs(p),candidate,G.options({...options,candidateId:candidate.id}));
 }
 function assessGeometry(p,options){
  const G=root.SubterraGeometry;
@@ -617,8 +628,9 @@ function selfTest(){
 }
 root.SubterraV2={W,VERSIONS,TRACE_METHODS,project,addManhole,setSurfaceSurveyComplete,setPair,addOpening,openingAttribute,addOpeningAttribute,inventory,addPoint,
  field,evidence,reviewEvidence,assess,nextRound,accept,selfTest,importProject,importSimulationStage,replaySnapshot,snapshotStatus,inputHash,
- activeSector,registerFrame,documentBenchmark,addControl,reconcileReference,assessNetwork,saveNetworkAssessment,replayNetworkAssessment,networkSnapshotStatus,effectiveReviews};
+ activeSector,registerFrame,documentBenchmark,addControl,reconcileReference,assessNetwork,generateNetwork,saveNetworkAssessment,replayNetworkAssessment,networkSnapshotStatus,effectiveReviews};
 root.SubterraV2.assessGeometry=assessGeometry;
+root.SubterraV2.geometryForCandidate=geometryForCandidate;
 root.SubterraV2.saveGeometryAssessment=saveGeometryAssessment;
 root.SubterraV2.geometryResult=geometryResult;
 root.SubterraV2.assessUncertainty=assessUncertainty;

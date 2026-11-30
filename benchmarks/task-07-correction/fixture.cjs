@@ -39,7 +39,7 @@ function project(engine, id, input, index = 2) {
   for (const [asset, x, y, z] of input.covers) {
     p = E.addManhole(p, {...observed, id: asset, observationId: 'COVER-' + asset, x, y, z});
     if (index) {
-      p = E.addOpening(p, asset, {...observed, id: 'P', role: asset === 'A' ? 'OUTLET' : 'INLET'});
+      p = E.addOpening(p, asset, {...observed, id: 'P', role: (input.outlets ?? ['A']).includes(asset) ? 'OUTLET' : 'INLET'});
       p = E.inventory(p, asset, true);
     }
   }

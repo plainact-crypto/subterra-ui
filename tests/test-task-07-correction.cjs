@@ -2,12 +2,16 @@
 
 const assert=require('node:assert/strict');
 const path=require('node:path');
+const {withPinnedEngine}=require('../benchmarks/pinned-engine.cjs');
 const {loadEngine}=require('../benchmarks/task-06/assess.cjs');
 const pinned=require('../benchmarks/task-06/protocol-v2.json');
 const {project,declared,point,observed}=require('../benchmarks/task-07-correction/fixture.cjs');
 const dataset=require('../benchmarks/task-07-correction/observations.json').cases;
-const files=[...pinned.engine.files.map(x=>x.path),'v2-inference-math.js','v2-inference.js'].map(f=>path.resolve(__dirname,'..',f));
-const engine=loadEngine(files,pinned.engine.version);
+const sources=[...pinned.engine.files,...['v2-inference-math.js','v2-inference.js'].map(path=>({path}))];
+const archived=process.argv.includes('--archived');
+const engine=archived?withPinnedEngine('2333c0e094cc79d1ee2ff4b80223b663885a2aad',sources,
+  files=>loadEngine(files,pinned.engine.version)):
+  loadEngine(sources.map(entry=>path.resolve(__dirname,'..',entry.path)),pinned.engine.version);
 const {SubterraInference: H,SubterraInferenceMath:M,SubterraV2:E,SubterraChecklist:C}=engine;
 const check=(name,test)=>{test(); console.log('PASS '+name);};
 const plain=value=>JSON.parse(JSON.stringify(value));
@@ -91,12 +95,14 @@ check('AT1 and AT5 G04 surveyed legs, unsupported drop and other regimes',()=>{
     outerEnvelope:[[-.1,-.1,96.7],[.1,.1,97.1]],allowedVolume:[[-.5,-.5,96],[.5,.5,98]]};
   const qualified={...drop,routes:[{...drop.routes[0],fittings:[fitting]}]};
   assert.equal(destination(verdict(dropProject,qualified),'C').models[0].status,'WITNESSED');
-  for(const id of ['curved-unknown','pressure-exception','conflicting','bounded-limit']){
+  for(const id of ['pressure-exception','conflicting','bounded-limit']){
     const k=build(id);
     assert.equal(verdict(k.p,k.d,k.input.search).inference.status,'UNRESOLVED');
   }
   const curved=build('curved-unknown');
-  assert.equal(destination(verdict(curved.p,curved.d),'D').models.find(m=>m.family==='CURVED').status,'UNRESOLVED');
+  const disposition=verdict(curved.p,curved.d);
+  assert.equal(disposition.inference.status,archived?'UNRESOLVED':'INFERRED_UNIQUE_WITHIN_MODEL');
+  assert.equal(destination(disposition,'D').models.find(m=>m.family==='CURVED').status,archived?'UNRESOLVED':'MODEL_EXCLUDED');
   const unresolved=H.assess(f.p,f.d,{searchNodes:1});
   assert.equal(unresolved.search.count,null);
   assert.equal(unresolved.scopes[0].inference.status,'UNRESOLVED');

@@ -17,6 +17,10 @@
 | TASK 10 — UNDP Syria Deployment Simulation | TASKS 07–09, local operating assumptions and mandatory requirement matrix. Separate authorization required. | Exercise a documented scenario with data, equipment, site, safety and do-no-harm assumptions, including failures and limits. |
 | TASK 11 — Final Submission and Release Review | TASKS 06–10 and mandatory requirements. Separate authorization required. | Technical Director decision on the evidence, claim boundaries, authorized release and competition submission. |
 
+## TASK 07 review status
+
+PR #25 continues on the approved corrective branch. The final integration runs engineering feasibility before exact matching and preserves previous evidence. The preregistered synthetic identifiable subset recovered 4/4 edges. Overall integrated precision was 80% and recall 36.4%. The original cohort returned 33.3% precision and 10% recall, including two wrong conditional connections under misspecified declarations. The 90% performance objectives remain unmet. The deterministic integration and reported limitations are pending Technical Director review. Physical detection and TRL 4 remain unestablished. TASK 08 still requires separate authorization. [Final integration evidence](TASK_07_FINAL_INFERENCE.md) · [Draft PR #25](https://github.com/plainact-crypto/subterra-ui/pull/25)
+
 The internal submission target is 29 December 2026. Record the pinned source, exact checks, evidence links and remaining dependencies at each gate. Operational engineering and TRL 4 approvals are separate decisions. [TASK 00 audit](TASK_00_BASELINE_AUDIT.md), [Development status](DEVELOPMENT_STATUS.md), [Engineering decisions](ENGINEERING_DECISIONS.md), [Defect register](DEFECT_REGISTER.md)
 
 Under the authorized TASK 07 strategy, independent published GIS can test retrospective agreement and data handling within its documented limits. Physical detection performance and TRL 4 require their own supporting evidence. A prospective field protocol is prepared for potential UNDP implementation. [TASK 02 report and pilot protocol](TASK_02_GEOMETRY_DEPTH.md)

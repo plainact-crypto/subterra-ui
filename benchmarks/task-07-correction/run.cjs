@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
+const {withPinnedEngine} = require('../pinned-engine.cjs');
 const {connectivity, summarize} = require('../task-06/score.cjs');
 const protocol = require('./config.json');
 const approved = require('../task-06/protocol-v2.json');
@@ -33,13 +34,11 @@ function assess(){
   assert.equal(process.versions.node.split('.')[0],'22','Use the pinned Node 22 runtime');
   const input = fs.readFileSync(path.join(__dirname,'observations.json'));
   assert.equal(hash(input),protocol.inputHash);
-  const files = approved.engine.files.map(record => {
-    const name = path.join(root,record.path);
-    assert.equal(hash(fs.readFileSync(name)),record.sha256,'Original engine file changed: '+record.path);
-    return name;
-  });
-  files.push(...['v2-inference-math.js','v2-inference.js'].map(name=>path.join(root,name)));
-  const sources = files.map(file=>({path:path.relative(root,file),sha256:hash(fs.readFileSync(file))}));
+  const records = [...approved.engine.files,...['v2-inference-math.js','v2-inference.js'].map(path=>({path}))];
+  return withPinnedEngine('2333c0e094cc79d1ee2ff4b80223b663885a2aad',records,(files,sources)=>
+    assessWithSources(input,files,sources));
+}
+function assessWithSources(input,files,sources){
   const reads = [worker,path.join(__dirname,'fixture.cjs'),path.join(root,'benchmarks/task-06/assess.cjs'),...files];
   const permissions = ['--permission',...reads.map(file=>'--allow-fs-read='+file)];
   const env = {...process.env};

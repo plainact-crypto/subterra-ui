@@ -38,6 +38,9 @@ on:
       - 'benchmarks/task-06/**'
       - 'benchmarks/task-07/**'
       - 'benchmarks/task-07-correction/**'
+      - 'benchmarks/task-07-integration/**'
+      - 'benchmarks/pinned-engine.cjs'
+      - 'tests/*task-07-integration*.cjs'
       - 'tests/*task-07-correction*.cjs'
       - '.github/workflows/v2-ci.yml'
 jobs:
@@ -45,6 +48,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -63,7 +68,7 @@ jobs:
           node --check v2-uncertainty-view.js
           node --check v2-measurements.js
           node --check v2-measurements-view.js
-          for file in v2-inference*.js tests/*task-07-correction*.cjs; do node --check "$file" || exit; done
+          for file in v2-inference*.js tests/*task-07-correction*.cjs tests/*task-07-integration*.cjs benchmarks/pinned-engine.cjs benchmarks/task-07-integration/*.cjs; do node --check "$file" || exit; done
       - name: Run deterministic engineering tests
         run: |
           node tests/test-v2.js
@@ -91,9 +96,24 @@ jobs:
           cp benchmarks/task-07-correction/source/reference_checks.py "$reference_dir/"
           python3 "$reference_dir/reference_checks.py"
           cmp "$reference_dir/REFERENCE_CHECK_RESULTS.json" benchmarks/task-07-correction/source/REFERENCE_CHECK_RESULTS.json
+          node tests/test-task-07-correction.cjs --archived
           node tests/test-task-07-correction.cjs
           node benchmarks/task-07-correction/run.cjs --out "$RUNNER_TEMP/task-07-corrective" --freeze
           node benchmarks/task-07-correction/run.cjs --out "$RUNNER_TEMP/task-07-corrective" --score
+          cmp "$RUNNER_TEMP/task-07-corrective/summary.csv" benchmarks/task-07-correction/results/summary.csv
+          node -e 'require("node:assert/strict").equal(require(process.argv[1]).engineeringHash, require(process.argv[2]).engineeringHash)' "$RUNNER_TEMP/task-07-corrective/results.json" ./benchmarks/task-07-correction/results/results.json
+      - name: Verify final TASK 07 integration and isolate the comparative benchmark
+        run: |
+          node tests/test-task-07-integration.cjs
+          node benchmarks/task-07-integration/run.cjs --out "$RUNNER_TEMP/task-07-integration" --freeze
+          node benchmarks/task-07-integration/run.cjs --out "$RUNNER_TEMP/task-07-integration" --score
+          cmp "$RUNNER_TEMP/task-07-integration/summary.csv" benchmarks/task-07-integration/summary.csv
+      - name: Retain final TASK 07 benchmark and held-out score
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-07-final-integration
+          path: ${{ runner.temp }}/task-07-integration/
       - name: Retain TASK 07 corrective benchmark
         if: always()
         uses: actions/upload-artifact@v4

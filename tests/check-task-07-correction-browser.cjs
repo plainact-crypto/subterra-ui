@@ -7,6 +7,8 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 const {loadEngine} = require('../benchmarks/task-06/assess.cjs');
 const {project,declared,observed} = require('../benchmarks/task-07-correction/fixture.cjs');
+const integratedFixture = require('../benchmarks/task-07-integration/fixture.cjs');
+const {cases:{'interacting-ports': interacting}} = require('../benchmarks/task-07-integration/observations.json');
 const {cases:{acquisition}} = require('../benchmarks/task-07-correction/observations.json');
 const approved = require('../benchmarks/task-06/protocol-v2.json');
 
@@ -107,6 +109,35 @@ async function run(){
     assert.deepEqual((await read()).engineeringAssessments,frozen);
     assert.deepEqual(errors,[]);
     console.log('PASS AT9 Chromium '+browser.version()+' declaration, exclusion, capture, bound, inference, replay and JSON round trip');
+
+    const integratedEngine=loadEngine([...files,...['v2-inference-math.js','v2-inference.js'].map(name=>path.join(repo,name))],approved.engine.version);
+    async function importRound(round){
+      const p=integratedFixture.project(integratedEngine,'integrated-browser',interacting,round,true);
+      const record=integratedEngine.SubterraInference.declare(p,integratedFixture.declaration(interacting,p,round));
+      await page.locator('#importProject').setInputFiles({name:'integrated-r'+round+'.json',mimeType:'application/json',
+        buffer:Buffer.from(JSON.stringify(record))});
+      await page.getByText('SUBTERRA v2 project imported',{exact:true}).waitFor();
+      if(!(await panel.isVisible()))await button('5 · Network').click();
+    }
+    // The default workspace matching limit is 24. The benchmark explicitly freezes 16.
+    await importRound(2);
+    await current.first().getByText('unresolved',{exact:true}).waitFor();
+    assert.match(await panel.locator('[data-engineering-search]').innerText(),/21 enumerated physical edges · 17 edges/);
+    await screen('task-07-inference-round2.png');
+    await importRound(4);
+    await current.first().getByText('inferred unique within model',{exact:true}).waitFor();
+    assert.equal(await current.getByText('inferred unique within model',{exact:true}).count(),2);
+    assert.match(await panel.locator('[data-engineering-search]').innerText(),/21 enumerated physical edges · 13 edges/);
+    const firstScope=panel.locator('[data-engineering-scope="A"]');
+    await firstScope.getByText('Model assumptions, alternatives and verification',{exact:true}).click();
+    await firstScope.getByText('Conditional connection · B / P',{exact:true}).waitFor();
+    await firstScope.getByText(/Obtain attributable continuity or direct physical verification/).waitFor();
+    const secondScope=panel.locator('[data-engineering-scope="E"]');
+    await secondScope.getByText('Model assumptions, alternatives and verification',{exact:true}).click();
+    await secondScope.getByText('Conditional connection · C / P',{exact:true}).waitFor();
+    await screen('task-07-inference-round4.png');
+    assert.deepEqual(errors,[]);
+    console.log('PASS Chromium integrated two-source exact matching, conditional assumptions and physical verification status');
   } finally {
     if(browser)await browser.close();
     await new Promise(resolve=>server.close(resolve));

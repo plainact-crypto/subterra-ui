@@ -42,23 +42,39 @@ function render(project,result,archive,candidateId,network,T){
      safe([...row.evidence_ids,...row.limits.map(human)].join(" · "))+'</td></tr>').join("")+'</tbody></table></div>'+
     (model.envelope?'<p>'+safe(human(model.envelope.reference))+' · '+safe(JSON.stringify(model.envelope.domain))+'</p>':"")).join("")+
    '</details>':"";
+  const conclusions=scope.conclusions;
+  const findPort=id=>scope.candidates.find(c=>c.id===id)?.to.join(" / ");
+  const detail=conclusions?'<details><summary>Model assumptions, alternatives and verification</summary>'+
+   (conclusions.provisionalPriority?'<p>Bounded angular priority · '+safe(findPort(conclusions.provisionalPriority.candidateId))+'</p>':"")+
+   (conclusions.designNoncompliance.length?'<ul>'+conclusions.designNoncompliance.map(item=>
+    '<li>Design noncompliance · '+safe(findPort(item.candidateId))+' · '+safe(item.family)+' · '+safe(item.rule)+'</li>').join("")+'</ul>':"")+
+   (conclusions.conditionalInference?'<p>Conditional connection · '+safe(findPort(conclusions.conditionalInference.candidateId))+
+    '</p><pre>'+safe(JSON.stringify(conclusions.conditionalInference.conditions,null,2))+'</pre>':"")+
+   '<p>Unknown intermediate assets, buried alignment and installed alternatives outside the declared model remain possible.</p>'+
+   '<p>Physical verification '+safe(human(conclusions.physicalVerification.status))+'. '+
+   safe(conclusions.physicalVerification.recommendation??"")+'</p></details>':"";
   const plan=scope.measurement;
   const action=plan?'<p>Next measurement · '+safe(plan.title)+' · '+safe(human(plan.status))+
    (plan.guaranteedReduction===0?' · guaranteed reduction 0 including inconclusive outcomes':"")+'</p>'+
    (plan.capture&&!archive?'<button type="button" class="btn secondary" data-action="engineering-capture" data-id="'+safe(scope.id)+
-    '">Open recommended capture</button>':""):"";
+    '">Open recommended capture</button>':"")+
+   (plan.review?.length?'<details><summary>Review possible follow-up observations</summary><ul>'+
+    plan.review.map(item=>'<li>'+safe(item.receivingPort.join(" / "))+' · '+safe(item.observation)+'</li>').join("")+'</ul></details>':""):"";
   return '<section data-engineering-scope="'+safe(scope.id)+'"><h3>'+safe(scope.source.join(" / "))+'</h3>'+
    '<p data-engineering-state><strong>'+safe(human(scope.inference.status))+'</strong> · '+scope.retainedCount+
    ' retained · '+scope.excludedCount+' model exclusions · '+scope.candidateCount+' named</p>'+
    (scope.unknownDestination?'<p>An unknown destination remains admissible.</p>':"")+
    '<p>Buried alignment and physical verification remain unresolved.</p>'+
    (numbers?'<div class="table-scroll"><table><thead><tr><th>Receiving port</th><th>Model status</th><th>Reasons</th></tr></thead><tbody>'+
-    numbers+'</tbody></table></div>':"")+rules+action+'</section>';
+    numbers+'</tbody></table></div>':"")+detail+rules+action+'</section>';
  };
  return '<section class="block" data-engineering-panel><h2>Engineering inference</h2>'+
   (!current?'<p>Record the model and bounded evidence for a scoped comparison.</p>':"")+
   controls+(result?'<p>Declaration revision '+result.declaration.revision+' · exact assignments '+
    safe(result.search.count??"unresolved")+' · '+safe(human(result.search.status))+'</p>'+
+   (result.search.audit?'<p data-engineering-search>'+result.search.originalPhysicalEdges+' enumerated physical edges · '+
+    result.search.audit.matchingEdgeCount+' edges submitted to exact matching · '+result.search.audit.visitedNodes+' states visited.'+
+    (result.search.reasons.length?' '+safe(result.search.reasons.map(human).join(" · ")):"")+'</p>':"")+
    result.scopes.map(scopePanel).join(""):"")+history+'</section>';
 }
 root.SubterraInferenceView=Object.freeze({render});

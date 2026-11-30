@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {spawnSync} = require('node:child_process');
+const {withPinnedEngine} = require('../pinned-engine.cjs');
 const {compareTargets, connectivity, geometryReport, scoreDataset, summarize} = require('./score.cjs');
 
 const root = path.resolve(__dirname, '../..');
@@ -135,10 +136,11 @@ function launch(permissions, command, input) {
 }
 
 function assess(protocol, protocolHash) {
-  const files = protocol.engine.files.map(record => {
-    readPinned(record);
-    return file(record.path);
-  });
+  return withPinnedEngine(protocol.engine.commit, protocol.engine.files, (files) =>
+    assessWithSources(protocol, protocolHash, files));
+}
+
+function assessWithSources(protocol, protocolHash, files) {
   assert.ok(process.versions.node.split('.')[0] === '22', 'Run with Node.js 22, matching the frozen CI toolchain');
   const permissions = ['--permission', ...[worker, ...files].map(name => '--allow-fs-read=' + name)];
   // Check the same permission policy against every actual reference, without giving the assessment worker a reference path.

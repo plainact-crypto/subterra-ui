@@ -2,7 +2,7 @@
 (function(root){
 "use strict";
 const M=root.SubterraInferenceMath,I=root.SubterraIntegrity,S=root.SubterraSurvey,E=root.SubterraV2;
-const VERSION="subterra-engineering-inference/1",DECLARATION="subterra-engineering-declarations/1",SNAPSHOT="subterra-engineering-snapshot/1";
+const LEGACY="subterra-engineering-inference/1",VERSION="subterra-engineering-inference/2",DECLARATION="subterra-engineering-declarations/1",SNAPSHOT="subterra-engineering-snapshot/1";
 const families=["STRAIGHT","SURVEYED_LEGS","CURVED","HIDDEN","DROP","INACTIVE"];
 const regimes=["MONOTONE_GRAVITY","OTHER","UNKNOWN"];
 const sorts=(records,key)=>[...records].sort((a,b)=>I.order(key(a),key(b)));
@@ -196,7 +196,7 @@ function within(interval,nominal,constraint,strict=false){
  if(!num(nominal))return {state:"UNKNOWN",violation:null};
  return {state:(lo==null||(strict?nominal>lo:nominal>=lo))&&(hi==null||nominal<=hi)?"NOMINAL_PASS":"NOMINAL_FAIL",violation:null};
 }
-function assessor(declaration,scope,candidate,family){
+function assessor(declaration,scope,candidate,family,version){
  const assumptions=declaration.id+"@"+declaration.revision+"/"+scope.id;
  const rows=[];
  function emit(rule,details={}){
@@ -205,7 +205,7 @@ function assessor(declaration,scope,candidate,family){
   const refs=unique([...references,...records.map(r=>r?.ref)].filter(Boolean));
   const evidence=unique(records.map(r=>r?.id).filter(Boolean));
   const scale=num(tolerance)?tolerance:((rule==="G06"||rule==="G07")&&Array.isArray(tolerance)?tolerance[1]:null);
-  const outcome={rule_id:rule,version:VERSION,candidate_id:candidate.id,route_model:family,evidence_ids:evidence,
+  const outcome={rule_id:rule,version,candidate_id:candidate.id,route_model:family,evidence_ids:evidence,
    assumption_ids:[assumptions],dependency_group:groups[rule]??null,applicability:mode,classification:state,
    nominal_value:typeof nominal==="number"&&!num(nominal)?null:nominal,value_units:unit,admissible_interval:interval,tolerance,residual,
    evidence_sources:records.filter(Boolean).map(r=>({id:r.id,sourceClass:r.pt.sourceClass,evidenceRef:r.pt.evidenceRef})),
@@ -354,7 +354,7 @@ function coverRule(env,candidate,scope,emit,test){
  if(c.extent==="CONTINUOUS"){
   emit("G15",{mode:c.mode,reason:"CONTINUOUS_TERRAIN_AND_CROWN_NOT_ESTABLISHED"});return;
  }
- const geometry=E.assessGeometry(env.project,{candidateId:candidate.id,search:env.network.search.limits,
+ const geometry=env.geometry(candidate,{candidateId:candidate.id,search:env.network.search.limits,
   reference:"EXTERNAL_CROWN"});
  for(const end of geometry.endpoints){
   const ref=end.references.EXTERNAL_CROWN;
@@ -412,7 +412,7 @@ function measureResiduals(env,candidate,scope,source,dest,emit,test){
   }
  }
  if(offset){
-  const geometry=E.assessGeometry(env.project,{candidateId:candidate.id,search:env.network.search.limits,reference:"INTERNAL_INVERT"});
+  const geometry=env.geometry(candidate,{candidateId:candidate.id,search:env.network.search.limits,reference:"INTERNAL_INVERT"});
   const trace=geometry.trace.points.filter(t=>t.effectiveReference==="PIPE_INVERT")
    .map(t=>env.ev.value(t.observation?.observationId??t.observationId)).filter(Boolean);
   const a=source.invert,b=dest.invert;
@@ -490,14 +490,21 @@ function gradeRules(env,scope,model,src,dst,emit,test){
   const ratio=gravity&&basis&&model!=="DROP"?M.quotient(fall,horizontal):null;
   const nominal=gravity&&basis&&horizontalNominal>0&&nom!==null?nom/horizontalNominal:null;
   const reachable=ratio&&M.height(z(a),horizontal,criterion.value);
-  test("G03",criterion,ratio,nominal,criterion.value,{records,reason:!gravity?"GRADE_FOR_DECLARED_MONOTONE_SCOPE_ONLY":
+  const chord=env.version===VERSION&&gravity&&basis&&model==="CURVED"&&fall?.[1]>0?M.distance(a?.box,b?.box,2):null;
+  const upper=chord?.[0]>0?M.quotient([0,fall[1]],chord)?.[1]:null;
+  // A compatible single-span monotone route is at least as long as its horizontal chord.
+  if(upper!=null&&criterion.value[0]!=null&&upper<criterion.value[0])
+   test("G03",criterion,[0,upper],null,[criterion.value[0],null],{records,
+    reason:"MONOTONE_ROUTE_FAVORABLE_CHORD_GRADE_BELOW_REQUIRED_MINIMUM",
+    context:{chord,fall,maximumAverageGrade:upper,basis:criterion.basis??"LOCAL_METRIC",eligibleForAcquisition:false}});
+  else test("G03",criterion,ratio,nominal,criterion.value,{records,reason:!gravity?"GRADE_FOR_DECLARED_MONOTONE_SCOPE_ONLY":
    !basis?"GRID_GROUND_REDUCTION_UNDOCUMENTED":model==="DROP"?"GRADE_EXCLUDING_DROP_LOSS_REQUIRES_SECTION_SCOPE":"INVERT_FALL_OVER_COMPATIBLE_HORIZONTAL_LENGTH",
    context:{horizontal,receiverElevationEnvelope:reachable,eligibleForAcquisition:direct&&gravity&&basis}});
  }
  return {direct,legs:qualifiedLegs?legs:null,length:horizontal,records};
 }
 function model(env,scope,candidate,source,dest,family){
- const {rows,emit,test}=assessor(env.declaration,scope,candidate,family);
+ const {rows,emit,test}=assessor(env.declaration,scope,candidate,family,env.version);
  const local={...env,candidate};
  const conflicts=unique([...source.conflicts,...dest.conflicts]);
  const rec=[source.invert,dest.invert,source.opening,dest.opening,source.axis,dest.axis];
@@ -572,7 +579,8 @@ function scopeResult(env,scope){
   const src=endpoint(env,env.ev.portIndex.get(c.from.portId)),dst=endpoint(env,env.ev.portIndex.get(c.to.portId));
   const edge=env.edgeMap.get(c.edgeId);
   const models=scope.families.map(family=>model(env,scope,c,src,dst,family));
-  const excluded=models.every(m=>m.status==="MODEL_EXCLUDED");
+  const excluded=models.every(m=>m.status==="MODEL_EXCLUDED")&&
+   (env.version===LEGACY||!models.some(hasObservationConflict));
   // Recorded structural/documentary constraints remain separate from declared-model exclusions.
   rows.push({id:c.id,edgeId:c.edgeId,from:scope.from,to:[c.to.assetId,JSON.parse(c.to.portId)[2]],models,
    status:excluded?"EXCLUDED_WITHIN_DECLARED_MODELS":models.some(m=>m.witness)?"WITNESSED_MODEL":"UNRESOLVED",
@@ -591,36 +599,60 @@ function scopeResult(env,scope){
   candidates:rows,eligible:eligible.map(row=>row.id),prioritized:env.network.search.candidateSearchComplete?priority(eligible):null,
   unknownDestination:!declaredComplete||!scope.obligation,unknownBuriedAlignment:true,inactiveOrNoncompliantInstalledAlternative:true};
 }
-function matching(network,scopes){
- if(network.search.status==="CONFLICT")return {status:"DOCUMENTARY_CONFLICT",count:null,common:[],hypotheses:null};
- if(network.search.status!=="COMPLETE"||!network.search.candidateSearchComplete)
-  return {status:"INCOMPLETE",count:null,common:[],hypotheses:null};
- const edgeExclusions=new Set(),covered=new Map();
+const hasObservationConflict=model=>model.rules.some(r=>r.rule_id==="G01"&&r.classification==="CONFLICT");
+function matchingPolicy(scopes){
+ const covered=new Map();
  for(const scope of scopes){
   for(const c of scope.candidates){
    if(!covered.has(c.edgeId))covered.set(c.edgeId,[]);
    covered.get(c.edgeId).push(c);
   }
  }
- for(const [id,views] of covered)
-  if(views.every(c=>c.status==="EXCLUDED_WITHIN_DECLARED_MODELS"))edgeExclusions.add(id);
- const obligations=scopes.filter(s=>s.complete&&s.obligation).map(s=>new Set(s.candidates.filter(c=>s.eligible.includes(c.id)).map(c=>c.edgeId)));
- const hypotheses=network.search.hypotheses.filter(({edgeIds})=>edgeIds.every(id=>!edgeExclusions.has(id))&&
-  obligations.every(domain=>edgeIds.some(id=>domain.has(id))));
+ const excluded=new Set([...covered].filter(([,views])=>views.every(c=>c.status==="EXCLUDED_WITHIN_DECLARED_MODELS")).map(([id])=>id));
+ const obligations=scopes.filter(s=>s.complete&&s.obligation).map(s=>({scopeId:s.id,portId:portKey(s.source),
+  edgeIds:new Set(s.candidates.filter(c=>s.eligible.includes(c.id)).map(c=>c.edgeId))}));
+ return {covered,excluded,obligations};
+}
+function legacyMatching(network,scopes){
+ if(network.search.status==="CONFLICT")return {status:"DOCUMENTARY_CONFLICT",count:null,common:[],hypotheses:null};
+ if(network.search.status!=="COMPLETE"||!network.search.candidateSearchComplete)
+  return {status:"INCOMPLETE",count:null,common:[],hypotheses:null};
+ const {excluded,obligations}=matchingPolicy(scopes);
+ const hypotheses=network.search.hypotheses.filter(({edgeIds})=>edgeIds.every(id=>!excluded.has(id))&&
+  obligations.every(({edgeIds:domain})=>edgeIds.some(id=>domain.has(id))));
  if(!hypotheses.length)return {status:"NO_FEASIBLE_ASSIGNMENT_WITHIN_DECLARED_SCOPE",count:0,common:[],hypotheses};
  const common=hypotheses[0].edgeIds.filter(id=>hypotheses.every(h=>h.edgeIds.includes(id)));
  return {status:"COMPLETE",count:hypotheses.length,common,hypotheses};
 }
-function outcome(scope,assignments,network,scopes){
+function exactMatching(domain,scopes){
+ const {covered,excluded,obligations}=matchingPolicy(scopes);
+ const search=domain.match(excluded,obligations);
+ const hypotheses=search.hypotheses;
+ const conflicts=search.conflicts;
+ const status=search.status==="CONFLICT"?conflicts.some(c=>c.code==="DECLARED_MODEL_CONTRADICTS_DOCUMENTARY_REQUIREMENT")?
+  "DECLARED_MODEL_DOCUMENTARY_CONFLICT":"DOCUMENTARY_CONFLICT":
+  search.status!=="COMPLETE"?"INCOMPLETE":hypotheses.length?"COMPLETE":"NO_FEASIBLE_ASSIGNMENT_WITHIN_DECLARED_SCOPE";
+ const common=hypotheses?.[0]?.edgeIds.filter(id=>hypotheses.every(h=>h.edgeIds.includes(id)))??[];
+ const audit={sequence:["GENERATE_CANDIDATES","APPLY_FEASIBILITY","EXACT_MATCH","ASSESS_INFERENCE","PLAN_MEASUREMENT"],
+  status:search.status,reasons:search.reasons,conflicts,visitedNodes:search.visitedNodes,
+  evaluatedAssignments:search.evaluatedHypotheses,matchingEdgeIds:search.modeledEdgeIds,
+  matchingEdgeCount:search.modeledEdgeIds.length,
+  modelExclusions:[...excluded].map(edgeId=>({edgeId,candidateIds:unique(covered.get(edgeId).map(c=>c.id))})),
+  structuralExclusions:domain.network.physicalEdges.filter(e=>e.constraints.length).map(e=>({edgeId:e.id,constraints:e.constraints})),
+  obligationOmissions:search.obligationOmissions,obligations:obligations.map(o=>({...o,edgeIds:unique(o.edgeIds)}))};
+ return {status,count:search.hypothesisCount,common,hypotheses,audit};
+}
+function outcome(scope,assignments,network,scopes,version){
  const available=scope.candidates.filter(c=>scope.eligible.includes(c.id));
  const complete=assignments.status==="COMPLETE"&&network.search.candidateSearchComplete;
  const common=available.filter(c=>assignments.common.includes(c.edgeId)&&c.models.some(m=>m.witness)&&
-  scopes.filter(s=>s!==scope).every(s=>!s.candidates.some(other=>other.edgeId===c.edgeId)));
+  (version===VERSION||scopes.filter(s=>s!==scope).every(s=>!s.candidates.some(other=>other.edgeId===c.edgeId))));
  const documentary=available.find(c=>c.documentaryStatus==="DOCUMENTED_DIRECT_SPAN");
  if(documentary&&complete&&assignments.common.includes(documentary.edgeId))
   return {status:"DOCUMENTED_DIRECT_SPAN",edgeId:documentary.edgeId,candidateId:documentary.id,physicalVerification:"UNESTABLISHED"};
- if(scope.complete&&scope.obligation&&common.length===1&&
-   common[0].models.every(m=>m.status!=="UNRESOLVED"))
+ const admissible=version===VERSION?!available.some(c=>c.models.some(hasObservationConflict)):
+  common[0]?.models.every(m=>m.status!=="UNRESOLVED");
+ if(complete&&scope.complete&&scope.obligation&&common.length===1&&admissible)
   return {status:"INFERRED_UNIQUE_WITHIN_MODEL",edgeId:common[0].edgeId,candidateId:common[0].id,physicalVerification:"UNESTABLISHED"};
  if(complete&&available.length===1)return {status:"SINGLE_NAMED_CANDIDATE",edgeId:available[0].edgeId,
   candidateId:available[0].id,physicalVerification:"UNESTABLISHED"};
@@ -629,14 +661,25 @@ function outcome(scope,assignments,network,scopes){
 }
 function measurement(env,scope,matches){
  if(["INFERRED_UNIQUE_WITHIN_MODEL","DOCUMENTED_DIRECT_SPAN"].includes(scope.inference.status))return null;
- const plans=[];
+ const plans=[],review=[];
+ const exactEdges=env.version===VERSION&&matches.status==="COMPLETE"?new Set(matches.hypotheses.flatMap(h=>h.edgeIds)):null;
  for(const candidate of scope.candidates){
-  if(!scope.eligible.includes(candidate.id))continue;
+  if(!scope.eligible.includes(candidate.id)||exactEdges&&!exactEdges.has(candidate.edgeId))continue;
   const unresolved=candidate.models.flatMap(m=>m.rules).filter(r=>r.applicability==="REQUIRED"&&
    ["UNKNOWN","OVERLAP","NOMINAL_PASS","NOMINAL_FAIL"].includes(r.classification));
   const grade=unresolved.find(r=>r.rule_id==="G03"&&r.context?.eligibleForAcquisition);
   const direction=unresolved.find(r=>r.rule_id==="G06");
   const wall=unresolved.find(r=>r.rule_id==="G08");
+  if(env.version===VERSION){
+   for(const rule of unresolved){
+    const observation={G08:"Survey the receiving chamber side and its opening inventory if access permits",
+     G09:"Survey the receiving aperture footprint and pipe external section if access permits",
+     G10:"Survey the aperture plane and full external section if access permits",
+     G13:"Obtain attributable pipe section or material observations for both ports"}[rule.rule_id];
+    if(observation&&!review.some(r=>r.candidateId===candidate.id&&r.rule===rule.rule_id))
+     review.push({candidateId:candidate.id,receivingPort:candidate.to,rule:rule.rule_id,observation});
+   }
+  }
   if(!grade&&!direction&&!wall)continue;
   const original=env.network.candidates.find(c=>c.id===candidate.id);
   const kind=grade?"PIPE_INVERT":"PIPE_AXIS_POINT";
@@ -655,11 +698,12 @@ function measurement(env,scope,matches){
   }
  }
  const selected=plans.find(p=>p.state==="READY")??plans[0];
- if(!selected){
+ if(!selected||env.version===VERSION&&selected.state!=="READY"&&review.length){
   return {id:"ENGINEERING-REVIEW/"+scope.id,status:"REVIEW_ONLY",candidateId:null,capture:null,
    title:"Reconcile declarations or available bounded observations",
    reason:"NO_JUSTIFIED_EXECUTABLE_DISCRIMINATING_MEASUREMENT",
-   guaranteedReduction:null,advancedEscalation:"REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS"};
+   guaranteedReduction:null,advancedEscalation:"REVIEW_EXISTING_METHOD_AND_ACCESS_REQUIREMENTS",
+   ...(review.length?{review}: {})};
  }
  const {candidate,action,state,reason,kind,rule}=selected;
  const count=matches.count;
@@ -671,31 +715,65 @@ function measurement(env,scope,matches){
   conclusiveOnlyMinimumReduction:state==="READY"&&count!==null?0:null,
   outcomes:[branch("BOUNDED_MODEL_FAIL",removes),branch("COMPATIBLE_OR_NO_ELIMINATION",count!==null?0:null),
    branch("INCONCLUSIVE_OR_UNOBSERVABLE",count!==null?0:null)],
-  measureSource:action.targets,effort:action.effort,advancedEscalation:"ONLY_AFTER_EXISTING_METHOD_AND_ACCESS_REVIEW"};
+  measureSource:action.targets,effort:action.effort,advancedEscalation:"ONLY_AFTER_EXISTING_METHOD_AND_ACCESS_REVIEW",
+  ...(review.length?{review}: {})};
+}
+function conclusions(scope,declared,identity,matches){
+ const selected=scope.candidates.find(c=>c.id===scope.inference.candidateId);
+ const inferred=scope.inference.status==="INFERRED_UNIQUE_WITHIN_MODEL";
+ const alternatives=scope.candidates.flatMap(c=>c.models.filter(m=>m.status==="UNRESOLVED").map(m=>({candidateId:c.id,family:m.family})));
+ const participated=new Set(matches.hypotheses?.flatMap(h=>h.edgeIds)??[]);
+ const named=scope.candidates.filter(c=>scope.eligible.includes(c.id)).map(c=>({
+  candidateId:c.id,edgeId:c.edgeId,inExactAssignment:matches.hypotheses===null?null:participated.has(c.edgeId)}));
+ const prioritized=scope.prioritized?scope.candidates.find(c=>c.id===scope.prioritized):null;
+ const conditions=inferred?{declaration:identity,regime:declared.regime,closed:declared.closed,obligation:declared.obligation,
+  receiverPorts:declared.receivers,routeFamilies:declared.families,criteria:declared.criteria,
+  matchingObligations:matches.audit.obligations.map(o=>o.scopeId),
+  involvedScopes:matches.audit.declaredScopeIds,witnessFamilies:selected.models.filter(m=>m.witness).map(m=>m.family)}:null;
+ return {modelIncompatibility:scope.candidates.filter(c=>c.status==="EXCLUDED_WITHIN_DECLARED_MODELS").map(c=>c.id),
+  designNoncompliance:scope.candidates.flatMap(c=>c.models.flatMap(m=>m.rules.filter(r=>r.classification==="FAIL_BOUNDED"&&
+   (r.applicability==="ADVISORY"||r.rule_id==="G03")).map(r=>({candidateId:c.id,family:m.family,rule:r.rule_id,applicability:r.applicability})))),
+  namedSurvivors:named,provisionalPriority:prioritized&&matches.status==="COMPLETE"&&participated.has(prioritized.edgeId)?
+   {candidateId:prioritized.id,edgeId:prioritized.edgeId,method:"COMPARABLE_BOUNDED_ANGULAR_DOMINANCE"}:null,
+  conditionalInference:inferred?{edgeId:selected.edgeId,candidateId:selected.id,conditions}:null,
+  unknownAlternatives:{unknownIntermediateAssets:true,unknownDestination:scope.unknownDestination,buriedAlignment:true,
+   inactiveOrNoncompliantInstalledAlternatives:true,unresolvedRouteFamilies:alternatives},
+  physicalVerification:{status:"UNESTABLISHED",physicalAbsenceAssertions:[],
+   recommendation:inferred||scope.inference.status==="DOCUMENTED_DIRECT_SPAN"?
+    "Obtain attributable continuity or direct physical verification before relying on this connection for safety-critical work.":null}};
 }
 function assess(project,raw=project.engineeringDeclarations?.at(-1),limits={}){
- const d=declaration(raw),network=E.assessNetwork(project,limits);
+ return assessVersion(project,raw,limits,VERSION);
+}
+function assessVersion(project,raw,limits,version){
+ const d=declaration(raw),domain=version===VERSION?E.generateNetwork(project,limits):null;
+ const network=domain?.network??E.assessNetwork(project,limits);
  const ev=evidenceContext(project,network,d);
- const env={project,network,ev,declaration:d,assets:new Map(network.assets.map(a=>[a.id,a])),
+ const env={project,network,ev,declaration:d,version,assets:new Map(network.assets.map(a=>[a.id,a])),
+  geometry:domain?(candidate,options)=>E.geometryForCandidate(project,candidate,options):(_candidate,options)=>E.assessGeometry(project,options),
   edgeMap:new Map(network.physicalEdges.map(e=>[e.id,e]))};
  if(d.scopes.some(scope=>scope.utility!==project.network))
   throw Error("Engineering declarations must match the project utility");
  const scopes=d.scopes.map(scope=>scopeResult(env,scope));
- const matches=matching(network,scopes);
+ const matches=domain?exactMatching(domain,scopes):legacyMatching(network,scopes);
+ const identity={id:d.id,revision:d.revision,source:d.source,author:d.author,date:d.date};
+ if(domain)matches.audit.declaredScopeIds=d.scopes.map(s=>s.id);
  for(const scope of scopes){
-  scope.inference=outcome(scope,matches,network,scopes);
+  scope.inference=outcome(scope,matches,network,scopes,version);
+  if(domain)scope.conclusions=conclusions(scope,d.scopes.find(s=>s.id===scope.id),identity,matches);
   scope.measurement=measurement(env,scope,matches);
   if(!scope.measurement?.rule)continue;
   const c=scope.candidates.find(candidate=>candidate.id===scope.measurement.candidateId);
   for(const m of c?.models??[])for(const rule of m.rules)
    if(rule.rule_id===scope.measurement.rule)rule.next_measurement_id=scope.measurement.id;
  }
- return {schema:VERSION,projectId:project.id,simulationFlag:network.simulationFlag,
-  declaration:{id:d.id,revision:d.revision,source:d.source,author:d.author,date:d.date},
+ return {schema:version,projectId:project.id,simulationFlag:network.simulationFlag,declaration:identity,
   search:{candidateComplete:network.search.candidateSearchComplete,legacyStatus:network.search.status,
    status:matches.status,count:matches.count,commonEdges:matches.common,limits:network.search.limits,
-   reasons:network.search.reasons,originalNamedCandidates:network.candidates.length,
-   originalPhysicalEdges:network.physicalEdges.length,originalAssignments:network.search.hypothesisCount},
+   reasons:matches.audit?.reasons??network.search.reasons,originalNamedCandidates:network.candidates.length,
+   originalPhysicalEdges:network.physicalEdges.length,originalAssignments:network.search.hypothesisCount,
+   ...(domain?{candidateTruncationReason:network.search.candidateTruncationReason,unassessedAssetPairs:network.search.unassessedAssetPairs,
+    partiallyAssessedAssetPairs:network.search.partiallyAssessedAssetPairs,audit:matches.audit}:{})},
   scopes,unmodeled:{unknownIntermediateAssets:true,physicalVerification:"UNESTABLISHED",installedAlignment:null,burialDepthBetweenObservedPoints:null},
   globalRules:[
    {rule_id:"G18",classification:matches.status,assumptions:d.scopes.map(s=>({scopeId:s.id,closed:s.closed,obligation:s.obligation})),
@@ -714,16 +792,16 @@ function freeze(p,limits={}){
  const data=snapshotData(p),config=root.SubterraNetwork.limits(limits);
  const raw=declaration(p.engineeringDeclarations?.at(-1)),result=assess(data,raw,config);
  const history=p.engineeringAssessments??[],last=history.at(-1),prev=last?.resultHash??null;
- if(last&&I.hash([last.data,last.declaration,last.search])===I.hash([data,raw,config]))return p;
+ if(last?.engineVersion===VERSION&&I.hash([last.data,last.declaration,last.search])===I.hash([data,raw,config]))return p;
  const record={schema:SNAPSHOT,engineVersion:VERSION,id:"ENGINEERING-"+(history.length+1),
   data,declaration:raw,search:config,previousResultHash:prev,result,inputHash:I.hash([data,raw,config,prev]),resultHash:I.hash(result)};
  return {...p,engineeringAssessments:[...history,record]};
 }
 function replay(s){
- if(s?.schema!==SNAPSHOT||s.engineVersion!==VERSION||
+ if(s?.schema!==SNAPSHOT||![LEGACY,VERSION].includes(s.engineVersion)||
   I.hash([s.data,s.declaration,s.search,s.previousResultHash])!==s.inputHash||I.hash(s.result)!==s.resultHash)
   throw Error("Engineering snapshot integrity failed");
- const result=assess(s.data,s.declaration,s.search);
+ const result=assessVersion(s.data,s.declaration,s.search,s.engineVersion);
  if(I.hash(result)!==s.resultHash)throw Error("Engineering snapshot replay differs");
  return result;
 }

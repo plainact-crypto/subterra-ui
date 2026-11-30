@@ -106,6 +106,9 @@ function assess(engine, dataset) {
   }
   return {engineering,timings};
 }
-const request = JSON.parse(fs.readFileSync(0,'utf8'));
-const engine = loadEngine(request.files,request.version);
-process.stdout.write(JSON.stringify(assess(engine,request.observations)));
+if (require.main === module) {
+  const request = JSON.parse(fs.readFileSync(0,'utf8'));
+  const engine = loadEngine(request.files,request.version);
+  process.stdout.write(JSON.stringify(assess(engine,request.observations)));
+}
+module.exports = {aimed, edge, followUp, pair};
