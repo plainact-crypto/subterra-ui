@@ -237,3 +237,8 @@ td small{display:block;color:#8a9ba9;line-height:1.5;margin-top:3px}
 .measurement-target{font-weight:700}
 .measurement-effort{padding:6px 7px;background:#eaf3f7;border-radius:5px}
 .measurement-calculation,.measurement-changes{margin:10px 0;padding:9px 10px;background:#edf6f4;border-left:3px solid #5e9389}
+
+/* Engineering declaration editor uses the same form and table styles as the network workspace. */
+[data-engineering-panel] textarea{width:100%;min-height:180px;padding:8px;border:1px solid var(--stroke);border-radius:6px;font:12px ui-monospace,monospace}
+[data-engineering-panel] details{margin:10px 0}
+[data-engineering-panel] [data-engineering-scope]{margin-top:18px;padding-top:12px;border-top:1px solid var(--stroke)}

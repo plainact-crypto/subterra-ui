@@ -11,6 +11,7 @@ on:
       - 'v2-geometry-view.js'
       - 'v2-survey.js'
       - 'v2-app.js'
+      - 'v2-inference*.js'
       - 'v2-checklist.js'
       - 'v2-checklist-view.js'
       - 'v2-uncertainty.js'
@@ -36,12 +37,19 @@ on:
       - 'tests/check-task-00a-browser.cjs'
       - 'benchmarks/task-06/**'
       - 'benchmarks/task-07/**'
+      - 'benchmarks/task-07-correction/**'
+      - 'benchmarks/task-07-integration/**'
+      - 'benchmarks/pinned-engine.cjs'
+      - 'tests/*task-07-integration*.cjs'
+      - 'tests/*task-07-correction*.cjs'
       - '.github/workflows/v2-ci.yml'
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -60,6 +68,7 @@ jobs:
           node --check v2-uncertainty-view.js
           node --check v2-measurements.js
           node --check v2-measurements-view.js
+          for file in v2-inference*.js tests/*task-07-correction*.cjs tests/*task-07-integration*.cjs benchmarks/pinned-engine.cjs benchmarks/task-07-integration/*.cjs; do node --check "$file" || exit; done
       - name: Run deterministic engineering tests
         run: |
           node tests/test-v2.js
@@ -81,6 +90,36 @@ jobs:
           node benchmarks/task-07/test-adapter.cjs
           node benchmarks/task-07/check-task06-replay.cjs "$RUNNER_TEMP/subterra-task-06/results.json"
           node benchmarks/task-06/run.cjs --protocol benchmarks/task-07/protocol-angle-v2.json --out "$RUNNER_TEMP/subterra-task-07-angle"
+      - name: Verify TASK 07 corrective analytical checks and guarded benchmark
+        run: |
+          reference_dir="$(mktemp -d)"
+          cp benchmarks/task-07-correction/source/reference_checks.py "$reference_dir/"
+          python3 "$reference_dir/reference_checks.py"
+          cmp "$reference_dir/REFERENCE_CHECK_RESULTS.json" benchmarks/task-07-correction/source/REFERENCE_CHECK_RESULTS.json
+          node tests/test-task-07-correction.cjs --archived
+          node tests/test-task-07-correction.cjs
+          node benchmarks/task-07-correction/run.cjs --out "$RUNNER_TEMP/task-07-corrective" --freeze
+          node benchmarks/task-07-correction/run.cjs --out "$RUNNER_TEMP/task-07-corrective" --score
+          cmp "$RUNNER_TEMP/task-07-corrective/summary.csv" benchmarks/task-07-correction/results/summary.csv
+          node -e 'require("node:assert/strict").equal(require(process.argv[1]).engineeringHash, require(process.argv[2]).engineeringHash)' "$RUNNER_TEMP/task-07-corrective/results.json" ./benchmarks/task-07-correction/results/results.json
+      - name: Verify final TASK 07 integration and isolate the comparative benchmark
+        run: |
+          node tests/test-task-07-integration.cjs
+          node benchmarks/task-07-integration/run.cjs --out "$RUNNER_TEMP/task-07-integration" --freeze
+          node benchmarks/task-07-integration/run.cjs --out "$RUNNER_TEMP/task-07-integration" --score
+          cmp "$RUNNER_TEMP/task-07-integration/summary.csv" benchmarks/task-07-integration/summary.csv
+      - name: Retain final TASK 07 benchmark and held-out score
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-07-final-integration
+          path: ${{ runner.temp }}/task-07-integration/
+      - name: Retain TASK 07 corrective benchmark
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-07-corrective-benchmark
+          path: ${{ runner.temp }}/task-07-corrective/
       - name: Retain TASK 07 synthetic validation artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -107,3 +146,10 @@ jobs:
           export SUBTERRA_CHROMIUM_PATH
           export NODE_PATH="$RUNNER_TEMP/subterra-browser/node_modules"
           node tests/check-task-00a-browser.cjs
+          SUBTERRA_CORRECTIVE_SCREENSHOTS="$RUNNER_TEMP/task-07-corrective-screens" node tests/check-task-07-correction-browser.cjs
+      - name: Retain corrective Chromium screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-07-corrective-chromium
+          path: ${{ runner.temp }}/task-07-corrective-screens/

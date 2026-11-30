@@ -1,0 +1,20 @@
+{
+  "version": "TASK07-INTEGRATED-v1",
+  "task07": "6c916c93affa0337a43f0ae4927e3ad4f853e9d5",
+  "pr25": "2333c0e094cc79d1ee2ff4b80223b663885a2aad",
+  "inputHash": "8dfceef218b883774ff3abada11e17bda0f9d6fe9a8f260813ceb55394ece4ff",
+  "referenceHash": "9ba59621492c07307cf20a1d89b827d3ace55755ab7582cf060bf5d34100cf8d",
+  "stages": [
+    "R0",
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+  ],
+  "targets": {
+    "precision": 0.9,
+    "recall": 0.9,
+    "horizontalP95M": 1,
+    "depthP95M": 1
+  }
+}

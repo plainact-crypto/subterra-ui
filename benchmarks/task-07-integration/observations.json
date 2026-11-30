@@ -1,0 +1,1644 @@
+{
+  "schema": "subterra-integrated-observations/1",
+  "cases": {
+    "interacting-ports": {
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          101
+        ],
+        [
+          "B",
+          60,
+          0,
+          101
+        ],
+        [
+          "C",
+          60,
+          8,
+          101
+        ],
+        [
+          "D",
+          56,
+          -3,
+          102
+        ],
+        [
+          "E",
+          0,
+          8,
+          101
+        ],
+        [
+          "F",
+          52,
+          0,
+          101
+        ],
+        [
+          "G",
+          48,
+          0,
+          101
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          96.4
+        ],
+        [
+          "C",
+          60,
+          8,
+          96.4
+        ],
+        [
+          "D",
+          56,
+          -3,
+          96.44
+        ],
+        [
+          "E",
+          0,
+          8,
+          97
+        ],
+        [
+          "F",
+          52,
+          0,
+          96.48
+        ],
+        [
+          "G",
+          48,
+          0,
+          96.52
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "A",
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ],
+            [
+              "D",
+              "P"
+            ],
+            [
+              "F",
+              "P"
+            ],
+            [
+              "G",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1",
+              "mode": "REQUIRED"
+            },
+            "direction": {
+              "value": 0.19,
+              "unit": "rad",
+              "mode": "REQUIRED"
+            },
+            "wall": {
+              "value": true,
+              "unit": "1",
+              "mode": "REQUIRED"
+            },
+            "section": {
+              "value": {
+                "diameterToleranceM": 0.002,
+                "constantMaterial": true,
+                "constantExternalSection": true
+              },
+              "unit": "m",
+              "mode": "REQUIRED"
+            }
+          },
+          "from": [
+            "A",
+            "P"
+          ]
+        },
+        {
+          "id": "E",
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1",
+              "mode": "REQUIRED"
+            },
+            "direction": {
+              "value": 0.19,
+              "unit": "rad",
+              "mode": "REQUIRED"
+            }
+          },
+          "from": [
+            "E",
+            "P"
+          ]
+        }
+      ],
+      "axisPoints": [
+        {
+          "id": "OPENING_CENTER-A",
+          "kind": "OPENING_CENTER",
+          "asset": "A",
+          "xyz": [
+            0,
+            0,
+            97.5
+          ],
+          "port": "P"
+        },
+        {
+          "id": "PIPE_AXIS_POINT-A",
+          "kind": "PIPE_AXIS_POINT",
+          "asset": "A",
+          "xyz": [
+            1,
+            0,
+            97.49
+          ],
+          "port": "P"
+        },
+        {
+          "id": "OPENING_CENTER-B",
+          "kind": "OPENING_CENTER",
+          "asset": "B",
+          "xyz": [
+            60,
+            0,
+            96.9
+          ],
+          "port": "P"
+        },
+        {
+          "id": "PIPE_AXIS_POINT-B",
+          "kind": "PIPE_AXIS_POINT",
+          "asset": "B",
+          "xyz": [
+            59,
+            0,
+            96.91000000000001
+          ],
+          "port": "P"
+        },
+        {
+          "id": "OPENING_CENTER-C",
+          "kind": "OPENING_CENTER",
+          "asset": "C",
+          "xyz": [
+            60,
+            8,
+            96.9
+          ],
+          "port": "P"
+        },
+        {
+          "id": "PIPE_AXIS_POINT-C",
+          "kind": "PIPE_AXIS_POINT",
+          "asset": "C",
+          "xyz": [
+            59,
+            8,
+            96.91000000000001
+          ],
+          "port": "P"
+        },
+        {
+          "id": "OPENING_CENTER-D",
+          "kind": "OPENING_CENTER",
+          "asset": "D",
+          "xyz": [
+            56,
+            -3,
+            96.94
+          ],
+          "port": "P"
+        },
+        {
+          "id": "PIPE_AXIS_POINT-D",
+          "kind": "PIPE_AXIS_POINT",
+          "asset": "D",
+          "xyz": [
+            55,
+            -3,
+            96.95
+          ],
+          "port": "P"
+        },
+        {
+          "id": "OPENING_CENTER-E",
+          "kind": "OPENING_CENTER",
+          "asset": "E",
+          "xyz": [
+            0,
+            8,
+            97.5
+          ],
+          "port": "P"
+        },
+        {
+          "id": "PIPE_AXIS_POINT-E",
+          "kind": "PIPE_AXIS_POINT",
+          "asset": "E",
+          "xyz": [
+            1,
+            8,
+            97.49
+          ],
+          "port": "P"
+        },
+        {
+          "id": "OPENING_CENTER-F",
+          "kind": "OPENING_CENTER",
+          "asset": "F",
+          "xyz": [
+            52,
+            0,
+            96.98
+          ],
+          "port": "P"
+        },
+        {
+          "id": "PIPE_AXIS_POINT-F",
+          "kind": "PIPE_AXIS_POINT",
+          "asset": "F",
+          "xyz": [
+            51,
+            0,
+            96.99000000000001
+          ],
+          "port": "P"
+        },
+        {
+          "id": "OPENING_CENTER-G",
+          "kind": "OPENING_CENTER",
+          "asset": "G",
+          "xyz": [
+            48,
+            0,
+            97.02
+          ],
+          "port": "P"
+        },
+        {
+          "id": "PIPE_AXIS_POINT-G",
+          "kind": "PIPE_AXIS_POINT",
+          "asset": "G",
+          "xyz": [
+            47,
+            0,
+            97.03
+          ],
+          "port": "P"
+        }
+      ],
+      "geometryPoints": [
+        {
+          "id": "GROUND_SURFACE_POINT-A",
+          "kind": "GROUND_SURFACE_POINT",
+          "asset": "A",
+          "xyz": [
+            0,
+            0,
+            100
+          ],
+          "port": "P"
+        },
+        {
+          "id": "PIPE_EXTERNAL_CROWN-A",
+          "kind": "PIPE_EXTERNAL_CROWN",
+          "asset": "A",
+          "xyz": [
+            0,
+            0,
+            97.3
+          ],
+          "port": "P"
+        }
+      ],
+      "walls": [
+        {
+          "port": [
+            "B",
+            "P"
+          ],
+          "shape": "RECTANGLE",
+          "center": [
+            61,
+            0
+          ],
+          "z": [
+            96,
+            99
+          ],
+          "rayMaxM": 100,
+          "completeSideCoverage": true,
+          "domain": "EXACT_MODEL",
+          "sourceClass": "SIMULATED",
+          "halfM": [
+            1,
+            12
+          ],
+          "rotationRad": 0,
+          "aperture": {
+            "center": [
+              60,
+              0,
+              96.9
+            ],
+            "radiusM": 0.24,
+            "face": "U-",
+            "thicknessM": 0
+          },
+          "solidFaces": [],
+          "reference": "Independently declared finite side and aperture survey"
+        },
+        {
+          "port": [
+            "C",
+            "P"
+          ],
+          "shape": "RECTANGLE",
+          "center": [
+            61,
+            8
+          ],
+          "z": [
+            96,
+            99
+          ],
+          "rayMaxM": 100,
+          "completeSideCoverage": true,
+          "domain": "EXACT_MODEL",
+          "sourceClass": "SIMULATED",
+          "halfM": [
+            1,
+            12
+          ],
+          "rotationRad": 0,
+          "aperture": {
+            "center": [
+              60,
+              8,
+              96.9
+            ],
+            "radiusM": 0.24,
+            "face": "U-",
+            "thicknessM": 0
+          },
+          "solidFaces": [],
+          "reference": "Independently declared finite side and aperture survey"
+        },
+        {
+          "port": [
+            "D",
+            "P"
+          ],
+          "shape": "RECTANGLE",
+          "center": [
+            57,
+            -3
+          ],
+          "z": [
+            97.6,
+            99
+          ],
+          "rayMaxM": 100,
+          "completeSideCoverage": true,
+          "domain": "EXACT_MODEL",
+          "sourceClass": "SIMULATED",
+          "halfM": [
+            1,
+            12
+          ],
+          "rotationRad": 0,
+          "aperture": {
+            "center": [
+              56,
+              -3,
+              98
+            ],
+            "radiusM": 0.24,
+            "face": "U-",
+            "thicknessM": 0
+          },
+          "solidFaces": [],
+          "reference": "Independently declared finite side and aperture survey"
+        },
+        {
+          "port": [
+            "F",
+            "P"
+          ],
+          "shape": "RECTANGLE",
+          "center": [
+            53,
+            0
+          ],
+          "z": [
+            96,
+            99
+          ],
+          "rayMaxM": 100,
+          "completeSideCoverage": true,
+          "domain": "EXACT_MODEL",
+          "sourceClass": "SIMULATED",
+          "halfM": [
+            1,
+            12
+          ],
+          "rotationRad": 0,
+          "aperture": null,
+          "solidFaces": [
+            "U-"
+          ],
+          "reference": "Independently declared finite side and aperture survey"
+        },
+        {
+          "port": [
+            "G",
+            "P"
+          ],
+          "shape": "RECTANGLE",
+          "center": [
+            49,
+            0
+          ],
+          "z": [
+            96,
+            99
+          ],
+          "rayMaxM": 100,
+          "completeSideCoverage": true,
+          "domain": "EXACT_MODEL",
+          "sourceClass": "SIMULATED",
+          "halfM": [
+            1,
+            12
+          ],
+          "rotationRad": 0,
+          "aperture": {
+            "center": [
+              48,
+              0,
+              97.02
+            ],
+            "radiusM": 0.24,
+            "face": "U-",
+            "thicknessM": 0
+          },
+          "solidFaces": [],
+          "reference": "Independently declared finite side and aperture survey"
+        }
+      ],
+      "sections": [
+        {
+          "port": [
+            "A",
+            "P"
+          ],
+          "externalRadiusM": [
+            0.125,
+            0.125
+          ],
+          "internalDiameterM": [
+            0.21,
+            0.21
+          ],
+          "wallM": [
+            0.02,
+            0.02
+          ],
+          "uniformCircular": true,
+          "material": "PVC",
+          "sourceClass": "SIMULATED",
+          "reference": "Independent synthetic measured section"
+        },
+        {
+          "port": [
+            "B",
+            "P"
+          ],
+          "externalRadiusM": [
+            0.125,
+            0.125
+          ],
+          "internalDiameterM": [
+            0.21,
+            0.21
+          ],
+          "wallM": [
+            0.02,
+            0.02
+          ],
+          "uniformCircular": true,
+          "material": "PVC",
+          "sourceClass": "SIMULATED",
+          "reference": "Independent synthetic measured section"
+        },
+        {
+          "port": [
+            "C",
+            "P"
+          ],
+          "externalRadiusM": [
+            0.125,
+            0.125
+          ],
+          "internalDiameterM": [
+            0.21,
+            0.21
+          ],
+          "wallM": [
+            0.02,
+            0.02
+          ],
+          "uniformCircular": true,
+          "material": "PVC",
+          "sourceClass": "SIMULATED",
+          "reference": "Independent synthetic measured section"
+        },
+        {
+          "port": [
+            "D",
+            "P"
+          ],
+          "externalRadiusM": [
+            0.125,
+            0.125
+          ],
+          "internalDiameterM": [
+            0.21,
+            0.21
+          ],
+          "wallM": [
+            0.02,
+            0.02
+          ],
+          "uniformCircular": true,
+          "material": "PVC",
+          "sourceClass": "SIMULATED",
+          "reference": "Independent synthetic measured section"
+        },
+        {
+          "port": [
+            "E",
+            "P"
+          ],
+          "externalRadiusM": [
+            0.125,
+            0.125
+          ],
+          "internalDiameterM": [
+            0.21,
+            0.21
+          ],
+          "wallM": [
+            0.02,
+            0.02
+          ],
+          "uniformCircular": true,
+          "material": "PVC",
+          "sourceClass": "SIMULATED",
+          "reference": "Independent synthetic measured section"
+        },
+        {
+          "port": [
+            "F",
+            "P"
+          ],
+          "externalRadiusM": [
+            0.125,
+            0.125
+          ],
+          "internalDiameterM": [
+            0.21,
+            0.21
+          ],
+          "wallM": [
+            0.02,
+            0.02
+          ],
+          "uniformCircular": true,
+          "material": "PVC",
+          "sourceClass": "SIMULATED",
+          "reference": "Independent synthetic measured section"
+        },
+        {
+          "port": [
+            "G",
+            "P"
+          ],
+          "externalRadiusM": [
+            0.16,
+            0.16
+          ],
+          "internalDiameterM": [
+            0.28,
+            0.28
+          ],
+          "wallM": [
+            0.02,
+            0.02
+          ],
+          "uniformCircular": true,
+          "material": "PVC",
+          "sourceClass": "SIMULATED",
+          "reference": "Independent synthetic measured section"
+        }
+      ],
+      "search": {
+        "physicalEdges": 16
+      }
+    },
+    "oblique-apertures": {
+      "covers": [
+        [
+          "A",
+          0.0,
+          0.0,
+          101
+        ],
+        [
+          "B",
+          51.96152422706632,
+          29.999999999999996,
+          101
+        ],
+        [
+          "C",
+          46.76537180435969,
+          26.999999999999996,
+          101
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0.0,
+          0.0,
+          97.0
+        ],
+        [
+          "B",
+          51.96152422706632,
+          29.999999999999996,
+          96.4
+        ],
+        [
+          "C",
+          46.76537180435969,
+          26.999999999999996,
+          96.46
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "A",
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1",
+              "mode": "REQUIRED"
+            },
+            "direction": {
+              "value": 0.19,
+              "unit": "rad",
+              "mode": "REQUIRED"
+            },
+            "wall": {
+              "value": true,
+              "unit": "1",
+              "mode": "REQUIRED"
+            },
+            "section": {
+              "value": {
+                "diameterToleranceM": 0.002,
+                "constantMaterial": true,
+                "constantExternalSection": true
+              },
+              "unit": "m",
+              "mode": "REQUIRED"
+            }
+          },
+          "from": [
+            "A",
+            "P"
+          ]
+        }
+      ],
+      "axisPoints": [
+        {
+          "id": "OPENING_CENTER-A",
+          "kind": "OPENING_CENTER",
+          "asset": "A",
+          "xyz": [
+            0.0,
+            0.0,
+            97.5
+          ],
+          "port": "P"
+        },
+        {
+          "id": "PIPE_AXIS_POINT-A",
+          "kind": "PIPE_AXIS_POINT",
+          "asset": "A",
+          "xyz": [
+            0.8660254037844387,
+            0.49999999999999994,
+            97.49
+          ],
+          "port": "P"
+        },
+        {
+          "id": "OPENING_CENTER-B",
+          "kind": "OPENING_CENTER",
+          "asset": "B",
+          "xyz": [
+            51.96152422706632,
+            29.999999999999996,
+            96.9
+          ],
+          "port": "P"
+        },
+        {
+          "id": "PIPE_AXIS_POINT-B",
+          "kind": "PIPE_AXIS_POINT",
+          "asset": "B",
+          "xyz": [
+            51.09549882328188,
+            29.499999999999996,
+            96.91000000000001
+          ],
+          "port": "P"
+        },
+        {
+          "id": "OPENING_CENTER-C",
+          "kind": "OPENING_CENTER",
+          "asset": "C",
+          "xyz": [
+            46.76537180435969,
+            26.999999999999996,
+            96.96
+          ],
+          "port": "P"
+        },
+        {
+          "id": "PIPE_AXIS_POINT-C",
+          "kind": "PIPE_AXIS_POINT",
+          "asset": "C",
+          "xyz": [
+            45.89934640057525,
+            26.499999999999996,
+            96.97
+          ],
+          "port": "P"
+        }
+      ],
+      "walls": [
+        {
+          "port": [
+            "B",
+            "P"
+          ],
+          "shape": "RECTANGLE",
+          "center": [
+            52.96152422706632,
+            29.999999999999996
+          ],
+          "z": [
+            96,
+            99
+          ],
+          "rayMaxM": 100,
+          "completeSideCoverage": true,
+          "domain": "EXACT_MODEL",
+          "sourceClass": "SIMULATED",
+          "halfM": [
+            1,
+            20
+          ],
+          "rotationRad": 0,
+          "aperture": {
+            "center": [
+              51.96152422706632,
+              29.999999999999996,
+              96.9
+            ],
+            "radiusM": 0.24,
+            "face": "U-",
+            "thicknessM": 0
+          },
+          "solidFaces": [],
+          "reference": "Independently declared finite side and aperture survey"
+        },
+        {
+          "port": [
+            "C",
+            "P"
+          ],
+          "shape": "RECTANGLE",
+          "center": [
+            47.58452384864868,
+            26.42642356364895
+          ],
+          "z": [
+            96,
+            99
+          ],
+          "rayMaxM": 100,
+          "completeSideCoverage": true,
+          "domain": "EXACT_MODEL",
+          "sourceClass": "SIMULATED",
+          "halfM": [
+            1,
+            20
+          ],
+          "rotationRad": -0.6108652381980153,
+          "aperture": {
+            "center": [
+              46.76537180435969,
+              26.999999999999996,
+              96.96
+            ],
+            "radiusM": 0.24,
+            "face": "U-",
+            "thicknessM": 0
+          },
+          "solidFaces": [],
+          "reference": "Independently declared finite side and aperture survey"
+        }
+      ],
+      "sections": [
+        {
+          "port": [
+            "A",
+            "P"
+          ],
+          "externalRadiusM": [
+            0.125,
+            0.125
+          ],
+          "internalDiameterM": [
+            0.21,
+            0.21
+          ],
+          "wallM": [
+            0.02,
+            0.02
+          ],
+          "uniformCircular": true,
+          "material": "PVC",
+          "sourceClass": "SIMULATED",
+          "reference": "Independent synthetic measured section"
+        },
+        {
+          "port": [
+            "B",
+            "P"
+          ],
+          "externalRadiusM": [
+            0.125,
+            0.125
+          ],
+          "internalDiameterM": [
+            0.21,
+            0.21
+          ],
+          "wallM": [
+            0.02,
+            0.02
+          ],
+          "uniformCircular": true,
+          "material": "PVC",
+          "sourceClass": "SIMULATED",
+          "reference": "Independent synthetic measured section"
+        },
+        {
+          "port": [
+            "C",
+            "P"
+          ],
+          "externalRadiusM": [
+            0.125,
+            0.125
+          ],
+          "internalDiameterM": [
+            0.21,
+            0.21
+          ],
+          "wallM": [
+            0.02,
+            0.02
+          ],
+          "uniformCircular": true,
+          "material": "PVC",
+          "sourceClass": "SIMULATED",
+          "reference": "Independent synthetic measured section"
+        }
+      ]
+    },
+    "curve-upper-bound": {
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          100
+        ],
+        [
+          "B",
+          60,
+          0,
+          100
+        ],
+        [
+          "C",
+          0,
+          60,
+          100
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          96.4
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "A",
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT",
+            "CURVED"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1",
+              "mode": "REQUIRED"
+            }
+          },
+          "from": [
+            "A",
+            "P"
+          ]
+        }
+      ]
+    },
+    "identical-evidence-a": {
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          100
+        ],
+        [
+          "B",
+          60,
+          0,
+          100
+        ],
+        [
+          "C",
+          0,
+          60,
+          100
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          96.4
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.4
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "A",
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT",
+            "CURVED"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1",
+              "mode": "REQUIRED"
+            }
+          },
+          "from": [
+            "A",
+            "P"
+          ]
+        }
+      ]
+    },
+    "identical-evidence-b": {
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          100
+        ],
+        [
+          "B",
+          60,
+          0,
+          100
+        ],
+        [
+          "C",
+          0,
+          60,
+          100
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          96.4
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.4
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "A",
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT",
+            "CURVED"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1",
+              "mode": "REQUIRED"
+            }
+          },
+          "from": [
+            "A",
+            "P"
+          ]
+        }
+      ]
+    },
+    "noncompliant-advisory": {
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          100
+        ],
+        [
+          "B",
+          60,
+          0,
+          100
+        ],
+        [
+          "C",
+          0,
+          60,
+          100
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          96.4
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "A",
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1",
+              "mode": "ADVISORY"
+            }
+          },
+          "from": [
+            "A",
+            "P"
+          ]
+        }
+      ]
+    },
+    "noncompliant-required": {
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          100
+        ],
+        [
+          "B",
+          60,
+          0,
+          100
+        ],
+        [
+          "C",
+          0,
+          60,
+          100
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          96.4
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "A",
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1",
+              "mode": "REQUIRED"
+            }
+          },
+          "from": [
+            "A",
+            "P"
+          ]
+        }
+      ]
+    },
+    "missing-invert": {
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          100
+        ],
+        [
+          "B",
+          60,
+          0,
+          100
+        ],
+        [
+          "C",
+          0,
+          60,
+          100
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          96.4
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "A",
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1",
+              "mode": "REQUIRED"
+            }
+          },
+          "from": [
+            "A",
+            "P"
+          ]
+        }
+      ]
+    },
+    "conflicting-invert": {
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          100
+        ],
+        [
+          "B",
+          60,
+          0,
+          100
+        ],
+        [
+          "C",
+          0,
+          60,
+          100
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          96.4
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "A",
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1",
+              "mode": "REQUIRED"
+            }
+          },
+          "from": [
+            "A",
+            "P"
+          ]
+        }
+      ],
+      "extraInverts": [
+        [
+          "I-A-OTHER",
+          "A",
+          0,
+          0,
+          97.3
+        ]
+      ]
+    },
+    "matching-budget": {
+      "covers": [
+        [
+          "A",
+          0,
+          0,
+          100
+        ],
+        [
+          "B",
+          60,
+          0,
+          100
+        ],
+        [
+          "C",
+          0,
+          60,
+          100
+        ]
+      ],
+      "inverts": [
+        [
+          "A",
+          0,
+          0,
+          97
+        ],
+        [
+          "B",
+          60,
+          0,
+          96.4
+        ],
+        [
+          "C",
+          0,
+          60,
+          96.85
+        ]
+      ],
+      "scopes": [
+        {
+          "id": "A",
+          "receivers": [
+            [
+              "B",
+              "P"
+            ],
+            [
+              "C",
+              "P"
+            ]
+          ],
+          "families": [
+            "STRAIGHT"
+          ],
+          "regime": "MONOTONE_GRAVITY",
+          "closed": true,
+          "obligation": true,
+          "criteria": {
+            "grade": {
+              "value": [
+                0.005,
+                0.02
+              ],
+              "unit": "1",
+              "mode": "REQUIRED"
+            }
+          },
+          "from": [
+            "A",
+            "P"
+          ]
+        }
+      ],
+      "search": {
+        "searchNodes": 1
+      }
+    }
+  }
+}

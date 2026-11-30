@@ -1,0 +1,18 @@
+{
+  "version": "TASK07-CORRECTIVE-v1",
+  "approvedBase": "6c916c93affa0337a43f0ae4927e3ad4f853e9d5",
+  "inputHash": "71e8fb48342e1832f351f82a8e3b259949c9865008a18199c4f58105cfc5e925",
+  "referenceHash": "035f390cbe4e45ede8ab01c8401e078f32b77a90a8096d32e5e4c804b3f8ea55",
+  "stages": [
+    "R0",
+    "R1",
+    "R2"
+  ],
+  "targets": {
+    "precision": 0.9,
+    "recall": 0.9,
+    "horizontalP95M": 1,
+    "depthP95M": 1,
+    "observationReduction": 0.25
+  }
+}

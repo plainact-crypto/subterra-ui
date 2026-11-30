@@ -149,3 +149,7 @@ The Technical Director approved TASK 05 at `0483605b925cc817f139612bf975d7916390
 ## TASK 07 — Published-data validation and TRL 4 evidence
 
 The Technical Director approved TASK 06 at `69bbedd4b5d7186270fd8a2b4840f3fb466bca65` within the analytical framework scope. The published adapter preserves unknown observations. The municipal comparison measures agreement with partial historical GIS positives. An exploratory opening-angle policy has synthetic controls and a curved-span failure. Field performance and TRL 4 remain open. [TASK 07 report](TASK_07_INDEPENDENT_DATASET_VALIDATION.md)
+
+### TASK 07 corrective gate
+
+The Technical Director approved the TASK 07 evidence package and authorized the consolidated bounded-rule correction on its exact head. The corrective run demonstrated conditional inference and targeted capture with a retained false exclusion. Precision and recall targets were missed. Technical Director review is pending. [Corrective report](TASK_07_CORRECTIVE_ENGINEERING.md)

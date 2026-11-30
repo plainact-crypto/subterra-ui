@@ -215,7 +215,7 @@ function requiredEdges(docs){
  }
  return required;
 }
-function solve(edges,docs,required,search,candidatesComplete){
+function solve(edges,docs,required,search,candidatesComplete,policy=null){
  const conflicts=[],used=new Map(),listed=new Set(edges.filter(e=>!e.constraints.length).map(e=>e.id)),missing=[];
  for(const [id,records] of required){
   const ports=records[0].inspection.portIds;
@@ -225,13 +225,15 @@ function solve(edges,docs,required,search,candidatesComplete){
    if(used.has(port))conflicts.push({code:"REQUIRED_DIRECT_SPANS_SHARE_PORT",portId:port,edgeIds:sorted([id,used.get(port)]),documents:[...records,...required.get(used.get(port))]});
    else used.set(port,id);
   }
+  if(policy?.rejected.has(id))conflicts.push({code:"DECLARED_MODEL_CONTRADICTS_DOCUMENTARY_REQUIREMENT",
+   edgeIds:[id],documents:records});
   if(!listed.has(id))missing.push(id);
  }
  if(conflicts.length)return {status:"CONFLICT",hypotheses:[],hypothesisCount:0,evaluatedHypotheses:0,visitedNodes:0,conflicts,reasons:[]};
  const reasons=[];
  if(!candidatesComplete)reasons.push("CANDIDATE_SEARCH_INCOMPLETE");
  if(missing.length||docs.unscoped.length)reasons.push("DOCUMENTED_CONSTRAINT_UNRESOLVED_IN_MODEL");
- const scoped=edges.filter(e=>e.constraints.length===0);
+ const scoped=edges.filter(e=>e.constraints.length===0&&!policy?.rejected.has(e.id));
  if(scoped.length>search.physicalEdges)reasons.push("PHYSICAL_EDGE_LIMIT");
  if(reasons.length)return {status:"INCOMPLETE",hypotheses:null,hypothesisCount:null,evaluatedHypotheses:0,visitedNodes:0,conflicts,reasons};
  const optional=scoped.filter(e=>!required.has(e.id)),occupied=new Set(used.keys()),selected=[...required.keys()],hypotheses=[];
@@ -239,7 +241,11 @@ function solve(edges,docs,required,search,candidatesComplete){
  function visit(i){
   if(visitedNodes===search.searchNodes){stopped=true;return;}
   visitedNodes++;
-  if(i===optional.length){hypotheses.push({edgeIds:sorted(selected)});return;}
+  if(i===optional.length){
+   if(!policy||policy.obligations.every(({edgeIds})=>selected.some(id=>edgeIds.has(id))))
+    hypotheses.push({edgeIds:sorted(selected)});
+   return;
+  }
   const e=optional[i];
   visit(i+1);
   if(!stopped&&e.portIds.every(port=>!occupied.has(port))){
@@ -309,7 +315,7 @@ function applyEdgeEvidence(candidate,edge){
  if(!supported)candidate.reasons.push("CONTINUITY_UNRESOLVED");
  candidate.reasons=unique([...candidate.reasons,...feasibility.reasons]);
 }
-function assess(p,rawLimits,adapters){
+function prepare(p,rawLimits,adapters){
  const search=limits(rawLimits),coverOnly=search.mode==="COVER_PAIRS_ONLY";
  const assets=sorted(p.manholes,a=>a.id),compatible=assets.filter(a=>a.cover.normalized);
  const inventoryPairCount=assets.length*(assets.length-1)/2,assetPairCount=compatible.length*(compatible.length-1)/2;
@@ -376,9 +382,36 @@ function assess(p,rawLimits,adapters){
    }
   }
  }
- const enumeration=ready&&!coverOnly?solve(edges,docs,required,search,generatedAll):
+ return {p,search,coverOnly,assets,inventoryPairCount,assetPairCount,ready,portLists,ports,docs,required,frame,
+  candidates,edges,pairs,incidence,generatedAll,truncationReason};
+}
+function enumerate(domain,policy=null){
+ const {ready,coverOnly,edges,docs,required,search,generatedAll}=domain;
+ return ready&&!coverOnly?solve(edges,docs,required,search,generatedAll,policy):
   {status:!ready?"AWAITING_SURVEY":"NOT_APPLICABLE_COVER_SCAN",hypotheses:null,hypothesisCount:null,evaluatedHypotheses:0,
    visitedNodes:0,conflicts:[],reasons:[!ready?"SURVEY_INVENTORY_REQUIRED":"COVER_SCAN_OMITS_PHYSICAL_PORT_MATCHING"]};
+}
+function assess(p,rawLimits,adapters){
+ const domain=prepare(p,rawLimits,adapters);
+ return describe(domain,enumerate(domain));
+}
+function generate(p,rawLimits,adapters){
+ const domain=prepare(p,rawLimits,adapters);
+ const pending={status:"NOT_RUN",hypotheses:null,hypothesisCount:null,evaluatedHypotheses:0,visitedNodes:0,conflicts:[],reasons:[]};
+ const network=describe(domain,pending);
+ return {network,match(excluded,obligations){
+  const eligible=domain.edges.filter(edge=>!edge.constraints.length);
+  const omitted=eligible.filter(edge=>!excluded.has(edge.id)&&obligations.some(({portId,edgeIds})=>
+   edge.portIds.includes(portId)&&!edgeIds.has(edge.id)));
+  const rejected=new Set([...excluded,...omitted.map(edge=>edge.id)]);
+  return {...enumerate(domain,{rejected,obligations}),modeledEdgeIds:sorted(eligible.filter(edge=>!rejected.has(edge.id)).map(edge=>edge.id)),
+   obligationOmissions:omitted.map(edge=>({edgeId:edge.id,scopeIds:obligations.filter(({portId,edgeIds})=>
+    edge.portIds.includes(portId)&&!edgeIds.has(edge.id)).map(({scopeId})=>scopeId)}))};
+ }};
+}
+function describe(domain,enumeration){
+ const {p,search,coverOnly,assets,inventoryPairCount,assetPairCount,ready,portLists,ports,docs,required,frame,
+  candidates,edges,pairs,incidence,generatedAll,truncationReason}=domain;
  const edgeIndex=classifyEdges(edges,required,enumeration);
  for(const candidate of candidates)applyEdgeEvidence(candidate,edgeIndex.get(candidate.edgeId));
  const unresolvedPorts=sorted(ports.values(),port=>port.id).map(port=>{
@@ -446,5 +479,5 @@ function lifecycle(previous,result){
   !result.search.candidateSearchComplete?"CURRENT_SEARCH_SCOPE_INCOMPLETE":modeledPairs.has(c.assetPairId)?"PORT_INVENTORY_NOW_REPRESENTED":"CURRENT_INVENTORY_OR_COORDINATE_SCOPE_CHANGED"],previousStatus:c.status,status:null});
  return sorted(changes,c=>c.id);
 }
-root.SubterraNetwork=Object.freeze({VERSION,LIMITS,limits,completeCoverScanOptions,FLOW_METHODS,validFlowObservation,assess,signature,lifecycle});
+root.SubterraNetwork=Object.freeze({VERSION,LIMITS,limits,completeCoverScanOptions,FLOW_METHODS,validFlowObservation,assess,generate,signature,lifecycle});
 })(window);
