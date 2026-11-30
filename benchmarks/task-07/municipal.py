@@ -8,7 +8,8 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CASE = 'municipal-gis-first-100'
+def case_id(version):
+    return 'municipal-gis-first-100' if version == 1 else 'municipal-gis-eligible-pool'
 
 
 def read(path):
@@ -27,10 +28,10 @@ def text(value):
     return value.strip() if isinstance(value, str) else ''
 
 
-def features(path, expected_count):
+def features(path, expected_count, more_expected=False):
     raw = read(path)
     rows = raw.get('features', [])
-    if raw.get('error') or raw.get('exceededTransferLimit') or len(rows) != expected_count:
+    if raw.get('error') or bool(raw.get('exceededTransferLimit')) != more_expected or len(rows) != expected_count:
         raise ValueError(f'Incomplete source response: {path}')
     if (raw.get('spatialReference') or {}).get('latestWkid') not in (None, 2272):
         raise ValueError(f'Unexpected horizontal source CRS: {path}')
@@ -41,6 +42,8 @@ def features(path, expected_count):
 
 
 def observations(args):
+    if read(args.input).get('spatialReference', {}).get('latestWkid') != 2272:
+        raise ValueError('Municipal observation grid must carry EPSG:2272')
     rows = features(args.input, read(args.count)['count'])
     id_count = Counter(text(row['attributes'].get('STRUCT_ID')) for row in rows)
     eligible = []
@@ -61,13 +64,13 @@ def observations(args):
         else:
             eligible.append([identifier, *xy])
 
-    selected = eligible[:100]
+    selected = eligible[:100] if args.version == 1 else eligible
     if len(selected) < 2:
         raise ValueError('Insufficient unique municipal GIS positions')
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
     derived = out / 'observations.json'
-    write(derived, {'schema': 'subterra-benchmark-observations/1', 'cases': {CASE: {
+    write(derived, {'schema': 'subterra-benchmark-observations/1', 'cases': {case_id(args.version): {
         'sourceClass': 'HISTORICAL_RECORD', 'surveyComplete': False, 'inventory': [],
         'frame': None, 'covers': [],
         'gisPlan': {'horizontalCrs': 'EPSG:2272', 'horizontalUnit': 'us-ft',
@@ -87,20 +90,22 @@ def reference(args):
     observation_hash = fingerprint(observed_file)
     if observation_hash != read(out / 'observation-seal.json')['derivedSha256']:
         raise ValueError('Observations changed after the freeze')
-    scope = {r[0] for r in read(observed_file)['cases'][CASE]['gisPlan']['positions']}
+    scope = {r[0] for r in read(observed_file)['cases'][case_id(args.version)]['gisPlan']['positions']}
     expected = read(args.count)['count']
     if expected <= 2000 or expected > 4000:
         raise ValueError('Pipe count changed outside the frozen two-page fetch specification')
-    rows = features(args.pages[0], 2000) + features(args.pages[1], expected - 2000)
+    rows = features(args.pages[0], 2000, more_expected=True) + features(args.pages[1], expected - 2000)
     ids = [row['attributes']['OBJECTID'] for row in rows]
     if sorted(set(ids)) != ids:
         raise ValueError('Pipe page overlap or out-of-order source records')
     counted = Counter()
+    type_counts = Counter(text(row['attributes'].get('SEWER_TYPE')) or '(blank)' for row in rows)
     edges = set()
+    codes = {'S'} if args.version == 1 else {'S', 'Sanitary'}
     for row in rows:
         a = row['attributes']
         ends = tuple(sorted(text(a.get(k)) for k in ('MH_ID_US', 'MH_ID_DS')))
-        if text(a.get('SEWER_TYPE')) != 'S':
+        if text(a.get('SEWER_TYPE')) not in codes:
             counted['notSanitaryCodeS'] += 1
         elif not all(ends):
             counted['blankEndpoint'] += 1
@@ -113,17 +118,19 @@ def reference(args):
         else:
             edges.add(ends)
     answer = out / 'reference.json'
-    write(answer, {'schema': 'subterra-benchmark-reference/1', 'cases': {CASE: {
-        'edges': None, 'assetEdges': sorted(edges), 'assetReferenceScope': 'CLOSED_PUBLISHED_GIS_SCOPE'
+    write(answer, {'schema': 'subterra-benchmark-reference/1', 'cases': {case_id(args.version): {
+        'edges': None, 'assetEdges': sorted(edges),
+        'assetReferenceScope': 'CLOSED_PUBLISHED_GIS_SCOPE' if args.version == 1 else 'PARTIAL_PUBLISHED_GIS_POSITIVES'
     }}})
     write(out / 'reference-audit.json', {
         'sourcePageSha256': [fingerprint(p) for p in args.pages], 'derivedSha256': fingerprint(answer),
-        'sourceRecords': len(rows), 'scoredAssetEdges': len(edges), 'exclusions': dict(counted)
+        'sourceRecords': len(rows), 'scoredAssetEdges': len(edges), 'sewerTypeCounts': dict(type_counts),
+        'exclusions': dict(counted)
     })
     protocol = read(ROOT / 'benchmarks/task-06/protocol-v2.json')
-    protocol['evaluationVersion'] = 'TASK07-MUNICIPAL-GIS-v1'
+    protocol['evaluationVersion'] = f'TASK07-MUNICIPAL-GIS-v{args.version}'
     protocol['datasets'] = [{
-        'id': CASE, 'kind': 'published',
+        'id': case_id(args.version), 'kind': 'published', 'rankOpeningDirections': args.version >= 2,
         'input': {'path': str(observed_file.resolve()), 'sha256': observation_hash},
         'reference': {'path': str(answer.resolve()), 'sha256': fingerprint(answer)}
     }]
@@ -135,6 +142,7 @@ if __name__ == '__main__':
     sub = parser.add_subparsers(dest='phase', required=True)
     for phase, function in [('observe', observations), ('reference', reference)]:
         phase_parser = sub.add_parser(phase)
+        phase_parser.add_argument('--version', type=int, choices=(1, 2), required=True)
         phase_parser.add_argument('--out', type=Path, required=True)
         phase_parser.add_argument('--count', type=Path, required=True)
         phase_parser.set_defaults(function=function)
