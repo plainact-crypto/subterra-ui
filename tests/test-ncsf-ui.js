@@ -36,6 +36,7 @@ new Function("window",fs.readFileSync(path.join(root,"v2-network.js"),"utf8"))(w
 const code=fs.readFileSync(path.join(root,"v2-engine.js"),"utf8");
 new Function("window",code)(window);
 new Function("window",fs.readFileSync(path.join(root,"v2-checklist.js"),"utf8"))(window);
+new Function("window",fs.readFileSync(path.join(root,"v2-project-storage.js"),"utf8"))(window);
 const app=fs.readFileSync(path.join(root,"v2-app.js"),"utf8");
 new Function("window","document","localStorage","fetch","FormData","Blob","URL","setTimeout",app)
  (window,document,localStorage,fetch,FormData,Blob,URL,setTimeout);
