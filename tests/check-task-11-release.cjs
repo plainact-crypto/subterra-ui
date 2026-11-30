@@ -86,7 +86,8 @@ async function main() {
       }
       const required = [...Array.from(document.querySelectorAll('script[src]'), el => el.src),
         document.querySelector('link[rel=stylesheet]').href, new URL('index.html', location.href).href,
-        new URL('data/field-catalog-v2.json?v=2.0', location.href).href];
+        ...['data/field-catalog-v2.json?v=2.0', 'demo/Ridgeway_Gravity_15.json?v=1',
+          'data/demo/NCSF_87_MH_Pipe56_Four_Rounds.json?v=2.1'].map(file=>new URL(file,location.href).href)];
       return { entries, required };
     });
     assert.equal(shell.entries.length, 1);
@@ -95,6 +96,7 @@ async function main() {
     const browserBuild = context.browser()?.version() ?? browserVersion;
     console.log('PASS AT-11-01 — current release shell served under a subpath caches all ' + shell.required.length + ' required assets');
 
+    await button(page, 'Start Real Project').click();
     await fill(form(page, 'create'), { name: 'SUBTERRA TASK 11 synthetic demonstration', crs: frame.horizontalCrs,
       frameId: frame.id, frameVersion: frame.version, horizontalDatum: frame.horizontalDatum,
       verticalKind: frame.verticalKind, verticalDatum: frame.verticalReference, northReference: frame.northReference,

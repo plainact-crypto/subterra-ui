@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const E=window.SubterraV2,I=window.SubterraIntegrity,S=window.SubterraSurvey,N=window.SubterraNetwork,C=window.SubterraChecklist,
-    Storage=window.SubterraProjectStorage,D=window.SubterraDeliverables;
+    Storage=window.SubterraProjectStorage,D=window.SubterraDeliverables,Competition=window.SubterraCompetitionDemo;
   const NCSF={
     projectId:"NCSF-87-MH-PIPE56-SIM-V21",pair:["NCSF-MH-42","NCSF-MH-45"],stage:3,
     bundleHash:"eb5dbdccd7f5ed6947c8b38f9ed8832e6d3df8b21622ad9b817b78e4596470fc",
@@ -12,7 +12,7 @@
   const state={p:null,catalog:null,checklistMode:"focused",checklistOpen:null,tab:"survey",filter:"",section:"ALL",lastError:null,mapScope:"sector",demoBundle:null,historicalComparison:null,network:null,candidateId:null,networkLimits:{},
     geometry:null,geometryConfig:null,geometryForm:{},geometrySnapshotId:null,geometryYaw:35,geometryTilt:24,
     uncertainty:null,uncertaintyDraft:null,measurementPlan:null,engineeringArchive:null,engineeringCache:null,engineeringCapture:null,
-    storedBytes:null,storageRecovery:false,storageDirty:false,offlineState:"Preparing offline workspace"};
+    competition:null,formOpen:false,storedBytes:null,storageRecovery:false,storageDirty:false,offlineState:"Preparing offline workspace"};
   const safe=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const n=(v,d=2)=>Number.isFinite(v)?Number(v).toFixed(d):"—";
   const color=score=>{
@@ -74,7 +74,7 @@
   }
   function update(p,message,snapshot=null,uncertaintySnapshot=null,replacement=false){
     let storageError=null;
-    try{
+    if(!state.competition||replacement)try{
       state.storedBytes=Storage.write(localStorage,state.storedBytes,p,
         {checkpoint:replacement||!!state.p&&state.p.id!==p.id,preserveActive:!state.storageRecovery});
       state.storageDirty=false;
@@ -84,6 +84,7 @@
       storageError=error;
       state.storageDirty=true;
     }
+    if(replacement){state.competition=null;state.formOpen=false;}
     if(state.p?.id!==p.id){state.networkLimits={};state.candidateId=null;state.geometryForm={};state.checklistOpen=null;state.checklistMode="focused";
       state.uncertaintyDraft=null;state.measurementPlan=null;state.engineeringArchive=null;state.engineeringCapture=null;}
     state.p=p;
@@ -111,21 +112,84 @@
     state.demoBundle={...bundle,originalText:text};
     return state.demoBundle;
   }
+  const isNcsf=p=>p?.id===NCSF.projectId&&p.demo?.scenarioId==="NCSF-87-MH-PIPE56-R00-R03"&&p.demo.synthetic===true&&demoStage(p)!==null;
   async function loadSimulationStage(index,askBeforeReplace=false){
-    const bundle=await simulationBundle();
+    const before=state.p,bundle=await simulationBundle();
+    if(before!==state.p)throw Error("The active project changed while loading the NCSF demo.");
     if(!Number.isInteger(index)||index<0||index>=bundle.stages.length)throw Error("Invalid simulation round");
-    if(askBeforeReplace&&state.p&&!window.confirm("Replace your active project with the prebuilt NCSF demo? Export your project first if required."))return;
-    if(state.p?.demo?.synthetic&&demoStage(state.p)!==null){
-      const current=JSON.stringify(state.p);
-      const expected=JSON.stringify(E.importSimulationStage(bundle.originalText,demoStage(state.p)));
-      if(current!==expected&&!window.confirm("Switching to a prebuilt simulated round replaces edits made to this demo stage. Continue?"))return;
-    }
+    if(state.storageDirty)throw Error("Export the unsaved project and reload before replacing it.");
+    if(askBeforeReplace&&(state.storedBytes!==null||state.storageRecovery||before&&!state.competition)){
+      if(!window.confirm("Open the NCSF simulation in place of the active local project? A valid saved project is retained as the previous copy."))return;
+    }else if(isNcsf(before)&&!state.competition){
+      const expected=E.importSimulationStage(bundle.originalText,demoStage(before));
+      if(I.hash(before)!==I.hash(expected)&&!window.confirm("Replay replaces edits made to this NCSF round. Continue?"))return;
+    }else if(state.competition&&before!==state.competition.baseline&&
+      !window.confirm("Leave the competition demo and discard its unsaved edits?"))return;
     const project=E.importSimulationStage(bundle.originalText,index);
-    if(project.demo?.synthetic!==true||project.id!==NCSF.projectId)throw Error("Not a valid synthetic NCSF scenario");
-
+    if(!isNcsf(project))throw Error("Not a valid synthetic NCSF scenario");
     state.mapScope="sector";state.historicalComparison=null;
     state.tab=index===0?"survey":index===3?"rounds":"verify";
     update(project,"SIMULATION ONLY — "+bundle.stages[index].id+" loaded. "+bundle.stages[index].title+". No new site measurements exist.",null,null,true);
+  }
+  async function repairPinnedNcsf(){
+    const before=state.p,index=demoStage(before);
+    if(!isNcsf(before)||S.summary(before).frame)return;
+    const bundle=await simulationBundle();
+    const legacy=Storage.restore(JSON.stringify(bundle.stages[index].project));
+    if(I.hash(before)!==I.hash(legacy)){
+      state.lastError="This unframed NCSF copy contains edits. Export it to keep those edits, or confirm replacement with the pinned NCSF round.";
+      return;
+    }
+    // The unmodified legacy stage has a pinned importer. Keep the old disk bytes until an explicit save.
+    state.p=E.importSimulationStage(bundle.originalText,index);
+    state.lastError="Opened the unmodified NCSF round in its pinned simulated survey frame.";
+  }
+  function clearCompetitionInspection(){
+    state.network=null;state.engineeringCache=null;state.candidateId=null;state.geometry=null;state.geometryConfig=null;
+    state.geometryForm={};state.geometrySnapshotId=null;state.historicalComparison=null;state.engineeringArchive=null;
+    state.uncertainty=null;state.uncertaintyDraft=null;state.measurementPlan=null;
+    state.checklistMode="focused";state.checklistOpen=null;state.engineeringCapture=null;
+  }
+  async function openCompetition(index,tab="competition"){
+    const before=state.p,current=state.competition;
+    if(state.storageDirty)throw Error("Export unsaved changes before opening the competition demo.");
+    if(current&&before!==current.baseline&&!window.confirm("Switching this demo round discards edits made during the preview. Continue?"))return;
+    const bundle=await Competition.load();
+    if(before!==state.p||current!==state.competition)throw Error("The active view changed while loading the demo.");
+    const project=Competition.project(bundle,index);
+    state.competition={bundle,baseline:project,local:current?current.local:before,index,
+      returnTab:current?current.returnTab:state.tab,returnLimits:current?current.returnLimits:state.networkLimits};
+    clearCompetitionInspection();
+    state.p=project;state.tab=tab;state.networkLimits=bundle.search;state.mapScope="site";state.formOpen=false;
+    render();fieldStatus();
+  }
+  function returnFromCompetition(){
+    const preview=state.competition;
+    if(!preview)return;
+    if(state.p!==preview.baseline&&!window.confirm("Return to the local workspace and discard edits in the demo preview?"))return;
+    clearCompetitionInspection();
+    state.p=preview.local;state.competition=null;state.tab=preview.returnTab;state.networkLimits=preview.returnLimits;
+    state.mapScope="sector";state.formOpen=false;
+    render();fieldStatus();
+  }
+  function exploreCompetitionGeometry(){
+    const network=reportNetwork(state.p);
+    const selected=Competition.review(network,engineeringResult(state.p,network)).focus;
+    if(!selected)return;
+    const config={candidateId:selected.id,reference:"INTERNAL_INVERT",straight:true,search:state.networkLimits};
+    const ground=["RIM-GROUND-MH-07-OUT","RIM-GROUND-MH-09-W"];
+    if(selected.from.assetId==="MH-07"&&selected.to.assetId==="MH-09"&&ground.every(id=>
+      state.p.points.some(p=>p.observationId===id&&p.normalized)))
+      config.surface={mode:"LINEAR_PROFILE",documentationRef:"Ridgeway synthetic ground survey · linear profile scenario",sampleIds:ground};
+    state.geometry=E.assessGeometry(state.p,config);state.geometryConfig=config;state.geometrySnapshotId=null;
+    state.geometryForm={candidateId:config.candidateId,reference:config.reference,scenario:"straight",
+      ...(config.surface?{surfaceMode:config.surface.mode,sampleIds:JSON.stringify(ground),surfaceDoc:config.surface.documentationRef}:{})};
+  }
+  function openCompetitionNetwork(){
+    const network=reportNetwork(state.p);
+    const review=Competition.review(network,engineeringResult(state.p,network));
+    state.candidateId=(review.focus??review.unresolved[0])?.id??null;
+    state.tab="network";render();
   }
   function isPipe56Sector(p){
     return p?.id===NCSF.projectId&&p.demo?.synthetic===true&&demoStage(p)===NCSF.stage&&
@@ -214,6 +278,13 @@
   }
   const importControl=()=>'<label class="file-control">Import project or backup<input type="file" id="importProject" accept=".json,application/json"/></label>';
   const recoveryControl=()=>'<button class="btn secondary" data-action="restore-local">Restore Previous Local Project</button>';
+  function demoControls(){
+    return '<nav class="demo-controls" aria-label="Choose an engineering workspace">'+
+      '<button class="btn btn-primary" data-action="competition-complete">Complete Engineering Demo</button>'+
+      '<button class="btn secondary" data-action="competition-replay">Replay Survey Rounds</button>'+
+      '<button class="btn secondary" data-action="load-ncsf-demo">NCSF 87-Manhole Demo</button>'+
+      '<button class="btn secondary" data-action="start-real">Start Real Project</button></nav>';
+  }
   function projectView(){
     return '<section class="start"><div class="eyebrow">SUBTERRA ENGINEERING / VERSION 2</div><h1>Start with what the surveyor actually measures.</h1>'+
       '<p class="intro">The first input is accurate <strong>Total Station X, Y, Z for every visible manhole</strong>. SUBTERRA proposes a low-evidence connection and asks for targeted measurements between at least two manholes. No historical GIS route is used in the first pass.</p>'+
@@ -225,13 +296,15 @@
       field("Total Station instrument / serial",txt("instrumentId","Instrument identifier",false))+
       field("Surveyor",txt("surveyor","Survey team",false))+'</div>','Create Field Survey Project')+
       '<div class="demo-cta"><div class="demo-label">READY COMPETITION PROJECT · SIMULATED</div><h2>NC State Fairgrounds · 87 manholes · Pipe 56</h2><p>Four preserved synthetic survey rounds with a live evaluation under the current rubric. Historical manhole records anchor a <strong>fictional</strong> Total Station survey. All pen, CCTV and sonde measurements are generated; no field visit occurred.</p><button type="button" class="btn btn-primary" data-action="load-ncsf-demo">Open NCSF Project & Start Simulation</button></div>'+
-      '<div class="header-actions">'+importControl()+recoveryControl()+'</div><div class="start-foot">Old application data are not imported. This is a new survey-first product. No AI is used for geometry or scoring.</div></section>';
+      '<div class="header-actions">'+importControl()+recoveryControl()+
+      (state.p?'<button class="btn secondary" data-action="cancel-real">Return to Current Workspace</button>':"")+
+      '</div>'+demoControls()+'<div class="start-foot">Old application data are not imported. This is a new survey-first product. No AI is used for geometry or scoring.</div></section>';
   }
   function mapSvg(p,r,candidate=null,networkMode=false){
     const all=p.manholes.filter(m=>m.cover.normalized).map(m=>({id:m.id,...m.cover.normalized}));
     if(!all.length)return '<div class="map-empty">Survey visible manholes with Total Station XYZ to see the plan.</div>';
     const route=networkMode?(candidate?{geometry:candidate.geometry.vertices,lengthM:candidate.features.planLength.value,bearingDeg:candidate.features.bearing.value}:null):r.route;
-    const focus=p.demo?.synthetic===true&&state.mapScope!=="site"&&route&&p.pair?.length===2;
+    const focus=isNcsf(p)&&state.mapScope!=="site"&&route&&p.pair?.length===2;
     const a=all.find(m=>m.id===p.pair?.[0]),b=all.find(m=>m.id===p.pair?.[1]);
     const mid=focus&&a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null;
     const radius=focus&&a&&b?Math.max(145,Math.hypot(b.x-a.x,b.y-a.y)*1.4):Infinity;
@@ -464,7 +537,7 @@
       '<article class="round-card"><b>'+safe(x.id)+'</b><span>'+safe(new Date(x.at).toLocaleString())+
       '</span><strong>'+n(x.result.score,1)+'/100</strong><small>'+safe(x.result.status)+' · '+safe(E.snapshotStatus(x))+'</small></article>').join("");
     let demo="";
-    if(p.demo?.synthetic&&demoStage(p)!==null){
+    if(isNcsf(p)){
       demo='<section class="demo-round-buttons"><h3>Replay the four simulated rounds</h3>'+
         '<p class="muted">Select a frozen synthetic snapshot. The 103 historical GIS pipe lines were not used in the calculations.</p>'+
         [0,1,2,3].map(i=>'<button class="btn '+(p.demo.stage===i?'btn-primary':'secondary')+
@@ -486,6 +559,7 @@
     }
     return '<div class="block"><div class="step">04 · EVIDENCE-BASED ITERATION</div><h2>Reconstruction Rounds</h2>'+
       '<p class="muted">Each round freezes its raw XYZ and attribute observations. Demo evidence is SIMULATED, not independently verified field truth.</p>'+
+      (state.competition?Competition.roundPicker(state.competition.bundle,state.competition.index):"")+
       '<div class="rounds">'+(rows||'<p>No completed verification rounds.</p>')+'</div>'+demo+
       '<div class="next-footer"><button class="btn btn-primary" data-action="next-round">Save Next Assessment Round</button>'+
       '<button class="btn secondary" data-tab="verify">Add more observations</button></div></div>';
@@ -496,7 +570,7 @@
       n(p.accepted.score,1)+'/100</h2><p class="muted">Accepted with '+(Array.isArray(p.accepted.remaining)?p.accepted.remaining.length:0)+
       ' outstanding requirements. This is not a field certificate.</p><button class="btn secondary" data-action="resume">Resume Verification</button></section>';
     let demo="";
-    if(p.demo?.synthetic&&demoStage(p)!==null){
+    if(isNcsf(p)){
       demo='<div class="demo-next"><b>SIMULATED · ROUND-0'+p.demo.stage+' / ROUND-03</b>'+
         '<p>No contemporary Total Station, smart pen, CCTV or sonde fieldwork occurred.</p>';
       if(p.demo.stage<3){
@@ -655,7 +729,31 @@
       (state.geometry?window.SubterraGeometryView.render(state.geometry,state.geometryYaw,state.geometryTilt):"")+
       (state.geometryConfig?uncertaintyPanel(p,state.geometryConfig):"")+'</div>';
   }
+  function tabs(networkMode,geometryMode){
+    return '<div class="tabs"><button data-tab="survey" class="'+(state.tab==="survey"?"active":"")+'">1 · Total Station</button>'+
+      '<button data-tab="verify" class="'+(state.tab==="verify"?"active":"")+'">2 · Field Verification</button>'+
+      '<button data-tab="catalog" class="'+(state.tab==="catalog"?"active":"")+'">3 · Field Survey Checklist</button>'+
+      '<button data-tab="rounds" class="'+(state.tab==="rounds"?"active":"")+'">4 · Rounds</button>'+
+      '<button data-tab="network" class="'+(networkMode?"active":"")+'">5 · Network</button>'+
+      '<button data-tab="geometry" class="'+(geometryMode?"active":"")+'">6 · Geometry &amp; Depth</button>'+
+      '<button data-tab="exports" class="'+(state.tab==="exports"?"active":"")+'">7 · Deliverables</button></div>';
+  }
+  function competitionHeader(p){
+    return '<header class="demo-masthead"><div class="demo-hero-inner"><div>'+
+      '<div class="eyebrow">COMPETITION DEMONSTRATION · SIMULATED SURVEY</div><h1>'+safe(p.name)+'</h1>'+
+      '<p>Explore a gravity sewer survey from cover XYZ to bounded connection hypotheses, profiles and engineering deliverables.</p></div>'+
+      '<div class="demo-hero-actions">'+demoControls()+'<div class="demo-supplement">'+
+      (state.competition.local?'<button class="btn secondary" data-action="return-local">Return to Local Project</button>':"")+
+      '<button class="btn secondary" data-action="export">Export JSON</button>'+importControl()+
+      '</div></div></div></header>';
+  }
   function main(p,r){
+    const preview=state.competition;
+    if(preview&&state.tab==="competition"){
+      const network=reportNetwork(p);
+      return competitionHeader(p)+'<main class="demo-overview-layout">'+tabs(false,false)+
+        Competition.render(p,preview.bundle,network,engineeringResult(p,network),r.score,preview.index)+'</main>';
+    }
     const networkMode=state.tab==="network",geometryMode=state.tab==="geometry",checklistMode=state.tab==="catalog";
     const network=networkMode||geometryMode?reportNetwork(p):null;
     const candidate=network?.candidates.find(c=>c.id===state.candidateId)??null;
@@ -664,18 +762,18 @@
       r.route?.hiddenAlignmentUnquantified?"Hidden alignment unresolved — hypothesis":"Trace evidence recorded — check provenance";
     const sim=p.simulationFlag;
     const simBanner=sim?'<div class="sim-banner"><strong>SIMULATED — NOT A REAL FIELD SURVEY</strong><span>'+
-      (p.demo?.synthetic&&demoStage(p)!==null?'NCSF · 87 historical manhole coordinates · ROUND-0'+demoStage(p)+'/03. ':'')+
+      (isNcsf(p)?'NCSF · 87 historical manhole coordinates · ROUND-0'+demoStage(p)+'/03. ':'')+
       (r.survey.historicalVerticalDatum?.status==='UNCONFIRMED'?' Historical vertical datum unconfirmed. Working elevation reference is simulated. ':'')+
       'Simulated evidence cannot establish field accuracy.</span></div>':'';
-    const mapToggle=p.demo?.synthetic&&demoStage(p)!==null?'<button class="btn secondary small" data-action="map-scope">'+
+    const mapToggle=isNcsf(p)?'<button class="btn secondary small" data-action="map-scope">'+
       (state.mapScope==="sector"?"View All 87 Manholes":"Zoom to Pipe 56")+'</button>':'';
-    return '<header class="app-header"><div><div class="eyebrow">SANITARY / STORMWATER · XYZ RECONSTRUCTION ENGINE</div>'+
+    const header='<header class="app-header"><div><div class="eyebrow">SANITARY / STORMWATER · XYZ RECONSTRUCTION ENGINE</div>'+
       '<h1>'+safe(p.name)+'</h1><p>'+safe(p.network.toUpperCase())+' · '+safe(r.survey.frame?.horizontalCrs??'FRAME REQUIRED')+' · '+
       safe(r.survey.frame?.verticalReference)+' · '+(sim?'SYNTHETIC TS DATA':'Total Station First')+'</p></div>'+
-      '<div class="header-actions"><button class="btn secondary" data-action="load-ncsf-demo">NCSF Demo</button>'+
+      '<div class="header-actions">'+demoControls()+
       '<button class="btn secondary" data-action="export">Export JSON</button>'+
-      importControl()+'</div></header>'+
-      simBanner+
+      importControl()+'</div></header>';
+    return (preview?competitionHeader(p):header)+simBanner+
       '<div class="workspace'+(checklistMode?' workspace-checklist':'')+'"><div class="confidence-wrapper">'+(networkMode||geometryMode?
         '<aside class="confidence-col"><div class="panel-head">NETWORK INVENTORY</div><p>'+network.assets.length+
         ' surveyed assets · '+network.ports.length+' recorded ports</p><p class="technical-note">Initial candidates remain provisional until supported by attributable evidence.</p></aside>':
@@ -684,20 +782,14 @@
       '<span>'+safe(networkMode?"Provisional inspection":status)+'</span>'+mapToggle+'</div>'+mapSvg(mapProject,r,candidate,networkMode)+
       (networkMode?'':'<div class="map-legend"><span><i style="background:'+color(r.score)+'"></i>One active route · score '+
       (r.score===null?"—":n(r.score,1))+'</span><span>'+safe(r.status.replaceAll("_"," "))+'</span></div>')+'</div>')+
-      '<div class="tabs"><button data-tab="survey" class="'+(state.tab==="survey"?"active":"")+'">1 · Total Station</button>'+
-      '<button data-tab="verify" class="'+(state.tab==="verify"?"active":"")+'">2 · Field Verification</button>'+
-      '<button data-tab="catalog" class="'+(state.tab==="catalog"?"active":"")+'">3 · Field Survey Checklist</button>'+
-      '<button data-tab="rounds" class="'+(state.tab==="rounds"?"active":"")+'">4 · Rounds</button>'+
-      '<button data-tab="network" class="'+(networkMode?"active":"")+'">5 · Network</button>'+
-      '<button data-tab="geometry" class="'+(geometryMode?"active":"")+'">6 · Geometry &amp; Depth</button>'+
-      '<button data-tab="exports" class="'+(state.tab==="exports"?"active":"")+'">7 · Deliverables</button></div>'+
+      tabs(networkMode,geometryMode)+
       (state.tab==="exports"?engineeringExports(p):geometryMode?geometryTab(p,network):networkMode?networkTab(p,network,candidate):state.tab==="verify"?(r.route?verifyTab(p,r):surveyTab(p,r)):
       state.tab==="catalog"?catalogTab(p):state.tab==="rounds"?roundsTab(p,r):surveyTab(p,r))+
       '<footer class="application-footer">SUBTERRA v2.8 · Deterministic calculations · No AI · Simulation is NOT a real survey. Live mobile sync is not implemented.</footer></main>'+
       '<aside class="tasks-wrapper">'+(networkMode||geometryMode?'':tasks(p,r))+'</aside></div>';
   }
   function render(){
-    if(!state.p){el.innerHTML=projectView()+'<div class="notification" id="notification" hidden></div>';return;}
+    if(!state.p||state.formOpen){el.innerHTML=projectView()+'<div class="notification" id="notification" hidden></div>';return;}
     let r;try{r=E.assess(state.p);}catch(err){el.innerHTML='<div class="start"><h1>Input validation error</h1><p>'+safe(err.message)+'</p><button data-action="reset">Start new project</button></div>';return;}
     el.innerHTML=main(state.p,r)+'<div class="notification" id="notification" hidden></div>';
   }
@@ -707,7 +799,12 @@
   }
   function doForm(name,data){
     const p=state.p;
-    if(name==="create"){const a=E.project({...data,frame:frameFromForm(data),targetXY:Number(data.targetXY),targetZ:Number(data.targetZ)});state.tab="survey";update(a,"New v2 project created. Survey ALL visible manholes first.",null,null,true);return;}
+    if(name==="create"){
+      if(state.storageDirty)throw Error("Export unsaved changes before creating a project.");
+      if(state.storedBytes!==null&&!window.confirm("Replace the active local project with this new project? A valid prior copy is kept for recovery."))return;
+      if(state.storedBytes===null&&state.competition&&p!==state.competition.baseline&&
+         !window.confirm("Discard edits to the demo preview and create a real project?"))return;
+      const a=E.project({...data,frame:frameFromForm(data),targetXY:Number(data.targetXY),targetZ:Number(data.targetZ)});state.tab="survey";update(a,"New v2 project created. Survey ALL visible manholes first.",null,null,true);return;}
     if(!p)throw Error("Create a project first");
     if(name==="frame"){update(E.registerFrame(p,frameFromForm(data)),"Survey frame registered.");return;}
     if(name==="benchmark"){update(E.documentBenchmark(p,data.frameId,data.documentRef),"Benchmark document reference recorded.");return;}
@@ -836,13 +933,23 @@
   });
   document.addEventListener("click",e=>{
     const target=e.target.closest("[data-tab],[data-action]");if(!target)return;
-    if(target.dataset.tab){
-      state.tab=target.dataset.tab;
-      if(state.tab==="catalog")state.checklistMode="focused";
-      render();return;
-    }
     const action=target.dataset.action,p=state.p;
     try{
+      if(target.dataset.tab){
+        state.tab=target.dataset.tab;
+        if(state.tab==="catalog")state.checklistMode="focused";
+        if(state.competition&&["geometry","exports"].includes(state.tab)&&!state.geometry)exploreCompetitionGeometry();
+        render();return;
+      }
+      if(action==="competition-complete"||action==="competition-replay"||action==="competition-stage"){
+        const index=action==="competition-stage"?Number(target.dataset.index):action==="competition-replay"?0:3;
+        void openCompetition(index).catch(err=>notify(err.message||String(err)));return;
+      }
+      if(action==="competition-geometry"){exploreCompetitionGeometry();state.tab="geometry";render();return;}
+      if(action==="competition-inspect"){openCompetitionNetwork();return;}
+      if(action==="return-local"){returnFromCompetition();return;}
+      if(action==="start-real"){state.formOpen=true;render();return;}
+      if(action==="cancel-real"){state.formOpen=false;render();return;}
       if(action==="checklist-item"){
         const {item:id,mode}=target.dataset;
         state.checklistOpen=state.checklistOpen?.id===id&&state.checklistOpen.mode===mode?null:{id,mode};
@@ -938,13 +1045,13 @@
         if(!state.catalog)throw Error("The catalog mapping is unavailable");
         downloadJson("SUBTERRA_Catalog_Implementation_v1.json",state.catalog,2);return;
       }
-      if(action==="load-ncsf-demo"){void loadSimulationStage(0,!!p).catch(err=>notify(err.message||String(err)));return;}
+      if(action==="load-ncsf-demo"){void loadSimulationStage(isNcsf(p)&&!S.summary(p).frame?demoStage(p):0,true).catch(err=>notify(err.message||String(err)));return;}
       if(action==="demo-next"){
-        if(!p?.demo?.synthetic)throw Error("No synthetic demonstration project is active");
+        if(!isNcsf(p))throw Error("No NCSF demonstration project is active");
         void loadSimulationStage(demoStage(p)+1,false).catch(err=>notify(err.message||String(err)));return;
       }
       if(action==="demo-stage"){
-        if(!p?.demo?.synthetic)throw Error("No synthetic demonstration project is active");
+        if(!isNcsf(p))throw Error("No NCSF demonstration project is active");
         void loadSimulationStage(Number(target.dataset.index),false).catch(err=>notify(err.message||String(err)));return;
       }
       if(action==="historic-compare"){void compareHistoricalPipe56().catch(err=>notify(err.message||String(err)));return;}
@@ -989,7 +1096,7 @@
         notify("Complete cover-pair scan prepared for inspection.");return;
       }
       if(action==="port-candidate-scan"){
-        state.networkLimits={};state.network=null;state.candidateId=null;render();return;
+        state.networkLimits=state.competition?.bundle.search??{};state.network=null;state.candidateId=null;render();return;
       }
       if(action==="inspect-network-sector"){
         const candidate=reportNetwork(p).candidates.find(c=>c.id===state.candidateId);
@@ -1015,6 +1122,7 @@
       }
       if(action==="resume"){update({...p,accepted:null},"Verification rounds resumed.");return;}
       if(action==="reset"){
+        if(state.competition){state.formOpen=true;render();return;}
         if(window.confirm("Replace this local v2 project? Export a JSON copy first if required.")){
           if(state.storageDirty)throw Error("Export the unsaved project and reload before replacing it.");
           state.storedBytes=Storage.write(localStorage,state.storedBytes,null,{checkpoint:true,preserveActive:!state.storageRecovery});
@@ -1068,6 +1176,7 @@
       const p=Storage.restore(await file.text());
       if(state.p!==before)throw Error("The active project changed while reading the backup. Select the file again.");
       if(state.storageDirty)throw Error("Export the unsaved project and reload before replacing it.");
+      if(state.competition&&state.storedBytes!==null&&!window.confirm("Replace the saved local project with this validated project file?"))return;
       state.tab="survey";update(p,"SUBTERRA v2 project imported",null,null,true);
     }catch(err){notify(err.message||String(err));}
     finally{e.target.value="";}
@@ -1087,13 +1196,18 @@
       state.catalog=C.mapping(JSON.parse(bytes));
     }catch(err){state.lastError=String(err.message||err);}
     const directDemo=/(?:[?&])demo=ncsf(?:&|$)/i.test(window.location?.search||"");
-    if(directDemo&&!state.p?.demo?.synthetic){
-      try{await loadSimulationStage(0,!!state.p);}
-      catch(err){render();notify("NCSF demo could not be opened: "+String(err.message||err));}
-    }else{
-      if(state.p?.demo?.synthetic){state.mapScope="sector";state.tab=state.p.demo.stage>0?"rounds":"survey";}
-      render();if(state.lastError)notify(state.lastError);
-    }
+    try{
+      if(isNcsf(state.p)){
+        await repairPinnedNcsf();
+        state.mapScope="sector";state.tab=state.p.demo.stage>0?"rounds":"survey";
+      }else if(directDemo){
+        await loadSimulationStage(0,!!state.p||state.storageRecovery);
+      }else if(Competition&&!state.p&&!state.storageRecovery&&state.storedBytes===null&&!localStorage.getItem(Storage.RECOVERY)){
+        await openCompetition(3);
+        return;
+      }
+    }catch(error){state.lastError=String(error.message||error);}
+    render();if(state.lastError)notify(state.lastError);
   }
   init();
 })();

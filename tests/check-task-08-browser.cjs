@@ -23,7 +23,9 @@ const button=(page,name)=>page.getByRole('button',{name,exact:true});
 async function main(){
   await fs.mkdir(output,{recursive:true});
   const profile=await fs.mkdtemp(path.join(os.tmpdir(),'subterra-field-profile-'));
-  let networkClosed=false,workerRelease="task08.3",rejectInstallAsset=false;
+  const workerSource=await fs.readFile(path.join(root,"v2-field-worker.js"),"utf8");
+  const shellRelease=/const release=namespace\+"([^"]+)"/.exec(workerSource)[1];
+  let networkClosed=false,workerRelease=shellRelease,rejectInstallAsset=false;
   const server=http.createServer(async (req,res)=>{
     if(networkClosed){req.socket.destroy();return;}
     const url=new URL(req.url,'http://localhost');
@@ -32,7 +34,7 @@ async function main(){
     try {
       if(rejectInstallAsset&&file.endsWith("field-catalog-v2.json")){res.writeHead(503).end();return;}
       let data=await fs.readFile(file);
-      if(file.endsWith("v2-field-worker.js"))data=data.toString().replace("task08.3",workerRelease);
+      if(file.endsWith("v2-field-worker.js"))data=data.toString().replace(shellRelease,workerRelease);
       res.writeHead(200,{'Content-Type':types[path.extname(file)]??'text/plain','Cache-Control':'no-store'}).end(data);
     }catch{res.writeHead(404).end();}
   });
@@ -223,7 +225,7 @@ async function main(){
     workerRelease='task08.failed-test';
     rejectInstallAsset=true;
     assert.equal(await updateState(),'redundant');
-    assert.ok((await page.evaluate(()=>caches.keys())).some(name=>name.endsWith('task08.3')));
+    assert.ok((await page.evaluate(()=>caches.keys())).some(name=>name.endsWith(shellRelease)));
     assert.deepEqual(await storage(page),complete);
     workerRelease='task08.successful-test';
     rejectInstallAsset=false;
@@ -239,7 +241,7 @@ async function main(){
     watch(page);
     await page.goto(url);
     await page.getByRole('heading',{name:project.name,exact:true}).waitFor();
-    await page.waitForFunction(async()=> (await caches.keys()).every(name=>!name.endsWith('task08.3')));
+    await page.waitForFunction(async old=> (await caches.keys()).every(name=>!name.endsWith(old)),shellRelease);
     assert.ok((await page.evaluate(()=>caches.keys())).some(name=>name.endsWith('task08.successful-test')));
     assert.equal(await storageBytes(page),bytesBeforeRestart);
     assert.deepEqual(failures,[]);

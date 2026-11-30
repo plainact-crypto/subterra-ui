@@ -2,13 +2,15 @@
 "use strict";
 const scope=new URL(self.registration.scope);
 const namespace="subterra-field-"+scope.pathname+"-";
-const release=namespace+"task08.3";
+const release=namespace+"competition.2";
 const paths=[
- "index.html","v2.css?v=2.10",
+ "index.html","v2.css?v=2.11",
  ...["integrity","survey","network","geometry","engine","geometry-view","checklist","checklist-view","uncertainty","uncertainty-view",
   "measurements","measurements-view"].map(name=>"v2-"+name+".js?v=2.8"),
  ...["inference-math","inference","inference-view"].map(name=>"v2-"+name+".js?v=2.9"),
- ...["project-storage","deliverables","app"].map(name=>"v2-"+name+".js?v=2.10"),
+ ...["project-storage","deliverables"].map(name=>"v2-"+name+".js?v=2.10"),
+ "v2-app.js?v=2.11","v2-competition-demo.js?v=1",
+ "demo/Ridgeway_Gravity_15.json?v=1","data/demo/NCSF_87_MH_Pipe56_Four_Rounds.json?v=2.1",
  "data/field-catalog-v2.json?v=2.0"
 ];
 const urls=new Set(paths.map(path=>new URL(path,scope).href));

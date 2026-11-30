@@ -6,9 +6,13 @@ SUBTERRA is a browser-local, deterministic survey workspace for provisional grav
 
 Use the operator guide to initialize Chromium, run the synthetic demonstration, and export or restore a backup. The technical annex maps the official competition requirements to verified evidence or open gaps. [Operator guide](docs/TASK_11_DEMONSTRATION.md) · [Release verification](docs/TASK_11_RELEASE_VERIFICATION.md) · [Technical annex](docs/TASK_11_TECHNICAL_ANNEX.md)
 
+## Competition engineering demo
+
+A fresh browser opens Ridgeway, a completed synthetic survey with 15 manholes, conditional matches and an unresolved outlet. Replay the four survey rounds, inspect candidates, or open the 3D profile and deliverables. The preview leaves any saved project intact. [Judge walkthrough](docs/COMPETITION_ENGINEERING_DEMO.md) · [Desktop screenshot](docs/images/competition-demo-desktop.png) · [Mobile screenshot](docs/images/competition-demo-mobile.png)
+
 ## Running locally
 
-Serve the repository root with a static HTTP server, for example `python3 -m http.server 8000 --bind 127.0.0.1`. Open `http://127.0.0.1:8000/` for the ordinary workflow or add `?demo=ncsf` to open a fresh NCSF demo. Project data stays in browser storage. Save an export before importing another project or switching the active project.
+Serve the repository root with a static HTTP server, for example `python3 -m http.server 8000 --bind 127.0.0.1`. Open `http://127.0.0.1:8000/` for the saved workspace or the default competition demo. Choose **Start Real Project** for a new field survey, or add `?demo=ncsf` to open the pinned NCSF demo. Project data stays in browser storage. Native export retains the project and its assessment history.
 
 1. Declare the primary survey frame with horizontal CRS and datum, vertical datum or benchmark, north reference, frame revision, and survey control ID. Use metres with Easting, Northing and upward elevation. The supported inputs are explicit local coordinates and WGS 84 UTM. Obtain projected inputs before importing geographic data.
 2. Record each visible cover XYZ or import `id,x,y,z,sigmaXY,sigmaZ`. CSV carries source-frame revision, units, observation definition, provenance, uncertainty and evidence references. Explicitly declare frame and units for unlabelled rows. Unclassified records use `UNKNOWN_SOURCE`. The shipped synthetic sample carries `SIMULATED`. Incompatible observations remain available in coordinate quarantine.
