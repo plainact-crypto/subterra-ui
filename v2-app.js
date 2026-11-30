@@ -34,7 +34,7 @@
     const online=window.navigator?.onLine!==false;
     const status=[online?state.offlineState:"Offline · External basemap unavailable · Survey plan available"];
     if(!online&&state.offlineState!=="Offline workspace ready")status.push(state.offlineState);
-    if(state.storageRecovery)status.push("Previous project open for recovery");
+    if(state.storageRecovery)status.push(state.p?"Previous project open for recovery":"Stored project requires recovery");
     if(state.storageDirty)status.push("Changes unsaved · Download a backup before leaving");
     bar.textContent=status.join(" · ");
     bar.hidden=false;

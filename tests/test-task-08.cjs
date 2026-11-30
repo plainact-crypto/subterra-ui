@@ -61,10 +61,11 @@ checked('AT08-10 corrupt imports and interrupted writes preserve the active proj
     assert.equal(memory.getItem(P.KEY),first);
   }
   assert.throws(()=>P.restore('{"schema":'),/Unexpected end/);
+  memory.setItem(P.RECOVERY,JSON.stringify({...p,name:'Earlier recovery checkpoint'}));
   failKey=P.KEY;
   assert.throws(()=>P.write(memory,first,{...p,name:'New name'},{checkpoint:true}),/quota/);
   assert.equal(memory.getItem(P.KEY),first);
-  assert.equal(P.previous(memory).id,p.id);
+  assert.equal(P.previous(memory).name,'Earlier recovery checkpoint');
   failKey=null;
   const replacement=P.write(memory,first,{...p,name:'New name'},{checkpoint:true});
   assert.equal(P.load(memory).project.name,'New name');

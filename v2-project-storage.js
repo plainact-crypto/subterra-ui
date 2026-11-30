@@ -41,9 +41,23 @@ function write(store,expected,p,{checkpoint=false,preserveActive=true}={}){
  const bytes=p===null?null:JSON.stringify(p);
  if(bytes===expected)return expected;
  // The active write is atomic. Keep a valid previous active file before a replacement.
- if(checkpoint&&preserveActive&&expected!==null)store.setItem(RECOVERY,expected);
- if(bytes===null)store.removeItem(KEY);
- else store.setItem(KEY,bytes);
+ const saveRecovery=checkpoint&&preserveActive&&expected!==null;
+ const older=saveRecovery?store.getItem(RECOVERY):null;
+ if(saveRecovery)store.setItem(RECOVERY,expected);
+ try{
+  if(bytes===null)store.removeItem(KEY);
+  else store.setItem(KEY,bytes);
+ }catch(error){
+  if(saveRecovery){
+   try{
+    if(older===null)store.removeItem(RECOVERY);
+    else store.setItem(RECOVERY,older);
+   }catch(rollback){
+    throw Error("The active project was retained. The previous checkpoint could not be restored: "+rollback.message);
+   }
+  }
+  throw error;
+ }
  return bytes;
 }
 root.SubterraProjectStorage=Object.freeze({KEY,RECOVERY,backup,restore,load,previous,write});
